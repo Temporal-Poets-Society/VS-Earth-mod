@@ -14,7 +14,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Earth.Core.Tests.Common\Earth.Core.Tests.Common.csproj" />
-    <Compile Include="../../src/EarthParams.cs;../../src/EarthParams.Model.cs;../../src/EarthMapConfig.cs;../../src/EarthCrafting.cs;../../src/EarthWorldOptions.cs;../../src/EarthConfigStore.cs;../../src/WorldParamsBuilder.cs" />
+    <Compile Include="../../src/Root/EarthParams.cs;../../src/Root/EarthParams.Model.cs;../../src/Root/EarthMapConfig.cs;../../src/Mod/EarthCrafting.cs;../../src/Root/EarthWorldOptions.cs;../../src/Root/WorldOptions.cs;../../src/Root/EarthConfigStore.cs;../../src/Root/WorldParamsBuilder.cs" />
     <Reference Include="$(NetCoreRuntimeDir)\System.*.dll" Exclude="$(NetCoreRuntimeDir)\System.Private.*.dll;$(NetCoreRuntimeDir)\System.IO.Compression.Native.dll" Private="false" />
     <Reference Include="$(NetCoreRuntimeDir)\System.Private.CoreLib.dll" Private="false" />
     <Reference Include="$(NetCoreRuntimeDir)\System.Private.Xml.dll" Private="false" />
@@ -24,4 +24,6 @@
     <Reference Include="protobuf-net"><HintPath>$(VintageStoryPath)\Lib\protobuf-net.dll</HintPath></Reference>
     <Reference Include="Newtonsoft.Json"><HintPath>$(VintageStoryPath)\Lib\Newtonsoft.Json.dll</HintPath></Reference>
   </ItemGroup>
+  <!-- (1.23 port P3a) refuses a game below 1.23; absent in a copy built outside the repo -->
+  <Import Project="$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets')" />
 </Project>

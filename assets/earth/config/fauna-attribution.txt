@@ -1,5 +1,11 @@
 Earth regional fauna, rules version 4 (catalogue of 2026-11-17)
 
+Added on 2026-12-15: Updated Hieronymus's reptiles collection 1.2.2 (164 reptiles, salamanders and frogs) and More
+Animals 1.7.1 (4 birds). Their homes come from GARD 1.7, GBIF finds and published descriptions, named per rule
+(evidence) and in ranges-attribution.txt; what follows is about the mammals and birds before them.
+Added on 2026-12-18: Flocks 0.22.3 and Feverstone Wilds 3.3.0. Their homes come from PHYLACINE 1.2.1 (bison, giraffe,
+wood mouse), GBIF finds and published descriptions, named per rule (evidence).
+
 What the ranges mean
 Living mammal ranges are PHYLACINE "present-natural" ranges: an estimate of each
 species' natural range without human impact. They are counterfactual by design:
@@ -75,3 +81,8 @@ optional mods and are not included in this derived range catalogue.
 Source hashes, coverage tests and held taxa: docs/research/regional-fauna-2026-09-29/;
 reviewed provider versions: docs/research/fauna-packs-2026-11-17/ in the Earth
 source repository.
+
+The game's freshwater fish (freshwater-fish.json): Tedesco, P.A., Beauchard, O., Bigorne, R., et al. (2017): A global
+database on freshwater fish species occurrence in drainage basins. Scientific Data 4, 170141.
+https://doi.org/10.1038/sdata.2017.141 (data: figshare 5245072). Licence: CC0 1.0. Used: the river basins each species
+is native to, on a quarter-degree grid, with a few corrections named in tools/fish/build.py.

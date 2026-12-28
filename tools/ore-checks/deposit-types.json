@@ -1,0 +1,15 @@
+{
+  "note": "Which known deposits belong to a type, and which of today's atlas host-rock maps it is compared with. 'typed': the list was typed from the literature, not read from a sourced database.",
+  "types": [
+    {"id": "porphyry-copper", "name": "Porphyry copper", "layer": ["Cu"], "words": "porphyry", "src": ["usgs-gcra-pcu"], "host": "copper"},
+    {"id": "massive-sulphide", "name": "Sea-floor massive sulphide (VMS)", "words": "vms", "src": ["usgs-vms-2009"], "host": "copper"},
+    {"id": "sediment-copper", "name": "Copper in sandstone and shale", "layer": ["Cu"], "src": ["usgs-gcra-sedcu"], "host": "copper"},
+    {"id": "ophiolite-chromite", "name": "Chromite in old ocean floor", "src": ["usgs-podchrome-2012"], "host": "chromium"},
+    {"id": "laterite-nickel", "name": "Nickel in tropical weathered rock", "src": ["usgs-laterite-2011"], "host": "nickel"},
+    {"id": "shale-zinc", "name": "Zinc and lead in shale basins (SEDEX)", "words": "sedex", "src": ["usgs-sedexmvt-2009"], "host": "zinc"},
+    {"id": "carbonate-zinc", "name": "Zinc and lead in limestone (MVT)", "words": "mvt", "src": ["usgs-sedexmvt-2009"], "host": "zinc"},
+    {"id": "iron", "name": "Iron, all hard-rock kinds", "layer": ["Fe"], "host": "iron", "typed": true},
+    {"id": "granite-tin", "name": "Tin around granites", "layer": ["Sn"], "not_words": "placer", "host": "tin", "typed": true},
+    {"id": "hard-rock-gold", "name": "Gold in hard rock", "layer": ["Au"], "not_shape": "blanket", "host": "gold", "typed": true}
+  ]
+}

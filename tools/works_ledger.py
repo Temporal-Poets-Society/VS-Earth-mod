@@ -46,7 +46,7 @@ ENTRIES = [
                "passes through stays (the Kiel Canal's lakes). The Nieuwe Waterweg is kept (table B).",
          source="OpenStreetMap (ODbL; Overpass 12 November 2026, QLever 13 November), cut to the GLO-90 water mask.",
          confidence="high for the 29 named canals; smaller canals the mask draws as river stay (not in the list)",
-         rules="`Works1318` 2 and later (the Corinth, White Sea-Baltic and Ismailia canals from 4)",
+         rules="`Works1318` 2 and later (the Corinth, White Sea-Baltic and Ismailia canals from 4); `CanalCutRules` 1 fills the deepest cuts (Corinth, Danube-Black Sea, Albert, Kiel)",
          decision="[0069](decisions/0069-river-flow-field-canals-and-shore-zones.md) rule 6, 0064"),
     dict(id="suez-panama", title="The Suez and Panama canals, the Bitter Lakes, Lake Timsah and Gatun Lake",
          work="The Suez Canal (1859-1869; the Bitter Lakes and Lake Timsah, dry before, flooded by it) and the Panama "
@@ -239,10 +239,14 @@ def literal(path, name):
     raise SystemExit(f"{path}: no {name}")
 
 
-def const(path, pattern):
-    m = re.search(pattern, open(os.path.join(ROOT, path), encoding="utf-8").read())
+def const(name, pattern):
+    """A whole-number constant from the one file under src/ named name, whichever folder holds it."""
+    paths = [os.path.join(d, name) for d, _, fs in os.walk(os.path.join(ROOT, "src")) if name in fs]
+    if len(paths) != 1:
+        raise SystemExit(f"src: {len(paths)} files named {name}, expected one")
+    m = re.search(pattern, open(paths[0], encoding="utf-8").read())
     if not m:
-        raise SystemExit(f"{path}: {pattern} not found")
+        raise SystemExit(f"{paths[0]}: {pattern} not found")
     return int(m.group(1))
 
 
@@ -265,10 +269,10 @@ def build():
         raise SystemExit("tools/lakes-1318/bake-report.json is not works-1318-4.bin's bake: bake it again with --report")
     km2_of = {a["key"]: a["km2"] for a in report["areas"]}
     rules = {
-        "Works1318": const("src/Core/Works1318.cs", r"public const int RulesVersion = (\d+);"),
-        "RiverEnds": const("src/Core/RiverEnds.cs", r"public const int Version = (\d+);"),
-        "DamRules": const("src/Core/DamRemoval.cs", r"public const int NewestRules = Rules(\d+);"),
-        "ChannelRules": const("src/Core/TerrainModel.cs", r"public const int ChannelRulesVersion = (\d+);"),
+        "Works1318": const("Works1318.cs", r"public const int RulesVersion = (\d+);"),
+        "RiverEnds": const("RiverEnds.cs", r"public const int Version = (\d+);"),
+        "DamRules": const("DamRemoval.cs", r"public const int NewestRules = Rules(\d+);"),
+        "ChannelRules": const("TerrainModel.cs", r"public const int ChannelRulesVersion = (\d+);"),
     }
 
     L = []

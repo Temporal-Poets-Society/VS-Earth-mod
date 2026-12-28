@@ -1,6 +1,7 @@
 """
 Bakes CHELSA v2.1 monthly mean air temperatures (tas, 1981-2010, 30 arc-seconds) into earthdata/temperature.bin: the
-yearly mean, coldest and warmest month on Earth's 2' terrain grid (decision 0009, climate rules v2).
+yearly mean, coldest and warmest month on Earth's 2' terrain grid (decision 0009, climate rules v2). Worlds read
+temperature-1318.bin (--paleo, decision 0087); temperature.bin is for tests and tools, not in the package.
 
 CHELSA's temperatures already follow the terrain (its downscaling includes the lapse rate and effects such as the trade-
 wind inversion over Hawaii's summits). Each 2' cell averages its 4 x 4 CHELSA pixels together with CHELSA's own elevation

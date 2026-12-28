@@ -4,7 +4,7 @@
   "mismatched": 2,
   "missing": 0,
   "extraSourceFiles": [
-    "src/Core/TerrainExpansion.cs"
+    "src/Terrain/Core/TerrainExpansion.cs"
   ],
   "files": [
     {
@@ -64,7 +64,7 @@
       "matches": true
     },
     {
-      "relative": "src/Core/RegionalFaunaCatalog.cs",
+      "relative": "src/Fauna/Core/RegionalFaunaCatalog.cs",
       "original": "C:\\VS mods\\Earth\\obj\\river-index-0.12.1\\src\\Core\\RegionalFaunaCatalog.cs",
       "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
       "expected": "8da6458377d0750612f1f4d38eb23a55f58dde19710951a45ba707c384cfa0d3",
@@ -72,7 +72,7 @@
       "matches": true
     },
     {
-      "relative": "src/Core/RegionalFaunaClimate.cs",
+      "relative": "src/Fauna/Core/RegionalFaunaClimate.cs",
       "original": "C:\\VS mods\\Earth\\obj\\river-index-0.12.1\\src\\Core\\RegionalFaunaClimate.cs",
       "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
       "expected": "c67db7a2a9419dc618029a4b50f348eff26f0ec57c83963b9d5fcfca24c57e88",
@@ -104,7 +104,7 @@
       "matches": true
     },
     {
-      "relative": "src/Core/RegionalTreeCatalog.cs",
+      "relative": "src/Trees/Core/RegionalTreeCatalog.cs",
       "original": "C:\\VS mods\\Earth\\obj\\river-index-0.12.1\\src\\Core\\RegionalTreeCatalog.cs",
       "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
       "expected": "91d21c71ba32dbb593703f26c00a456608d4142228973ea79282c29b27838141",
@@ -168,7 +168,7 @@
       "matches": true
     },
     {
-      "relative": "src/EarthFauna.cs",
+      "relative": "src/Fauna/EarthFauna.cs",
       "original": "C:\\VS mods\\Earth\\obj\\river-index-0.12.1\\src\\EarthFauna.cs",
       "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
       "expected": "be150276f454d9f15a42213d612d23c4423ebcf5a7a3cb6f2993c1ec90e5a30e",
@@ -232,7 +232,7 @@
       "matches": true
     },
     {
-      "relative": "src/EarthTrees.cs",
+      "relative": "src/Trees/EarthTrees.cs",
       "original": "C:\\VS mods\\Earth\\obj\\river-index-0.12.1\\src\\EarthTrees.cs",
       "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
       "expected": "4dbc4689445c243653bfdde80d3975986778f015cbfec2f0d08cf54d1a9a0f36",

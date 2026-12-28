@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SU-0013 phase 2, gate G3 (Fable 15): the order of Earth's mod systems in a built EarthMap.dll, read from its type
+       table without loading the game. The game starts mod systems in Assembly.GetTypes() order, stably sorted by
+       ExecuteOrder, so a file moved to another folder can reorder systems that share an ExecuteOrder. See Program.cs. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RollForward>LatestMajor</RollForward>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+</Project>

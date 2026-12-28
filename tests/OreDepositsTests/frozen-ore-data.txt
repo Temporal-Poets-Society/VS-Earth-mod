@@ -1,0 +1,13 @@
+# EA-0166: the ore data released worlds read, frozen. SHA-256 of each file with its line endings as LF, the files as Earth 2.2.0 shipped them.
+# A change to one of these changes what saved worlds generate in new chunks: put it in a new version (a new ore-layers-vN.json, a new ore-deposits-vN folder with the ore rules that read it, a new deposit file under a new rules version) instead.
+d66debc3ce346b99b0535a8a7b1740c8c4c79b52d4c851f74c82eb939915b0a4  assets/earth/config/ore-deposits-v1/base-metals.json
+66766b9de9fca8de54f6ddbc921d1cedf2487050b88a5d421524e39077c9eee5  assets/earth/config/ore-deposits-v1/coal-evaporites.json
+70f51c6920403e620be71c231d9eb58c847ffe2d5553ee1ffed69f29a3c3eb97  assets/earth/config/ore-deposits-v1/iron-ferro.json
+f179106d5682dbe4c5014786ed59e929a41d5a9672de68e839672be625bf1908  assets/earth/config/ore-deposits-v1/precious-gems.json
+4b78578dab77b3b85ddddc81a80103afe44964761acbf4496e55cb8eb88c0f31  assets/earth/config/ore-heatmaps-v1.json
+39e5d1d113cdcba3d8a11bde4177deb87672863459e2e8c0b7164dd4e90b2d2c  assets/earth/config/ore-heatmaps-v2.json
+8d5e5888af2dd98de5fd06715e0ac448ffda251d68439842797be9503626077e  assets/earth/config/ore-layers-v4.json
+ddedfd0fbeacec9a8cf589c98f64cfa50d1e8731a19c4e4b6f1a422f96cf1698  assets/earth/worldgen/deposits/earth-aluminosilicates.json
+de49045b5fc9bb6935cd0ca00cc7ed31122b96dcbe7c01ce95d829e9c7dc2668  assets/earth/worldgen/deposits/earth-gems.json
+2563dcf9ca96e97444ca73149e62e16f27c28025f37ac6e8268a5d6b20dc1dfe  assets/earth/worldgen/deposits/earth-layers.json
+94fba40279ed37e9d8fec0f215e392a6d915353149b5ee5bd682bfe1bb2815d0  assets/earth/worldgen/deposits/earth-ores.json

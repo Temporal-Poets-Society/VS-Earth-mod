@@ -1,0 +1,27 @@
+# Pre-0.9 forest-type groups of vanilla tree generators (RegionalTreePicker.legacyGroups), used without a catalogue and by
+# tier 3, in this order; matched exactly (ordinal).
+# Written by tests/SpawnDistributionTests write-v-tables from the compiled-in tables of Earth 02a9e801 (SU-0013 V-Data, docs/architecture/target.md 20.4).
+generator	group
+game:fir	fir
+game:scotspine	pine
+game:mountainpine	pine
+game:larch	larch
+game:deepforestlarch	larch
+game:silverbirch	birch
+game:riverbirch	birch
+game:himalayanbirch	birch
+game:dwarfbirch	birch
+game:englishoak	oak
+game:oldenglishoak	oak
+game:norwaymaple	maple
+game:sugarmaple	maple
+game:sugarmaplesmall	maple
+game:mountainmaple	maple
+game:crimsonkingmaple	maple
+game:japanesemaple	maple
+game:walnut	walnut
+game:acacia	arid
+game:deadacacia	arid
+game:ebony	arid
+game:bristleconepine	arid
+game:pricklymoses	arid

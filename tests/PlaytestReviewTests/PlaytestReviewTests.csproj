@@ -1,7 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <!-- (EA-0246) the config holds the real ores' own numbers as the game's JSON type -->
+  <PropertyGroup>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+  </PropertyGroup>
+  <ItemGroup><Reference Include="Newtonsoft.Json"><HintPath>$(VintageStoryPath)\Lib\Newtonsoft.Json.dll</HintPath></Reference></ItemGroup>
   <ItemGroup><ProjectReference Include="..\Earth.Core.Tests.Common\Earth.Core.Tests.Common.csproj" /></ItemGroup>
   <ItemGroup><Compile Include="../RegionalTreesTests/Harness.cs" Link="Harness.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../../tools/PeakBake/GeoNamesBake.cs" Link="GeoNamesBake.cs" /></ItemGroup>
-  <ItemGroup><Compile Include="../../src/EarthParams.cs" Link="EarthParams.cs" /><Compile Include="../../src/EarthParams.Model.cs" Link="EarthParams.Model.cs" /><Compile Include="../../src/EarthMapConfig.cs" Link="EarthMapConfig.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../src/Root/EarthParams.cs" Link="EarthParams.cs" /><Compile Include="../../src/Root/EarthParams.Model.cs" Link="EarthParams.Model.cs" /><Compile Include="../../src/Root/EarthMapConfig.cs" Link="EarthMapConfig.cs" /></ItemGroup>
 </Project>

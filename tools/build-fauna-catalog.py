@@ -9,12 +9,12 @@ When the current cache holds a living taxon's raster, its rule also gets 'curren
 --fetch downloads missing pinned files from the v1.2.1 tag (present-natural and current) into those caches.
 The raster base URLs, licence and SHA-256 of every raster used are written to catalogue-summary.json.
 Rules version 3 adds the "1318" profile (decision 0054): tools/fauna-1318.json lists, per living taxon, the regions (and boxes)
-it had lost by about 1318; they become each rule's lost1318Regions/lost1318Envelopes/evidence1318.
+it had lost by about 1318 (an extinct one only when placement.json says it was still alive then); they become each rule's lost1318Regions/lost1318Envelopes/evidence1318.
 The provider releases and their entity inventory are the dated snapshot in PACKS (tools/inventory-fauna-packs.py writes it).
 Rules come from the inventory's adult entities; a tools/fauna-taxa.json entry with its own "tokens" adds a rule the inventory
 does not derive (a species only in baby or tame entities, e.g. the domestic dog), and must match an inventoried entity code.
 """
-import argparse, base64, csv, hashlib, json, re, sys, urllib.request, fnmatch
+import argparse, base64, csv, hashlib, importlib.util, json, re, sys, urllib.request, fnmatch
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'obj/fauna-inspect/pylibs'))
@@ -161,6 +161,7 @@ for r in rules:
 
 # Decision 0054: regions each living taxon had lost by about 1318, keyed by "provider:token-token".
 f1318=json.loads((ROOT/'tools/fauna-1318.json').read_text(encoding='utf-8'))
+alive=json.loads((ROOT/'assets/earth/config/placement.json').read_text(encoding='utf-8'))['fauna']['aliveIn1318']
 by_key={}
 for binomial,t in f1318['taxa'].items():
     for k in t['keys']:
@@ -172,7 +173,7 @@ for r in rules:
     if k not in by_key: continue
     used.add(k)
     binomial,t=by_key[k]
-    if r.get('extinct') or 'mask' not in r: raise SystemExit('fauna-1318.json: '+k+' is not a living raster rule')
+    if 'mask' not in r if not r.get('extinct') else r['taxon'] not in alive: raise SystemExit('fauna-1318.json: '+k+' is neither a living raster rule nor an extinct one alive in 1318')
     if t.get('lost1318Regions'): r['lost1318Regions']=sorted(t['lost1318Regions'])
     if t.get('lost1318Envelopes'): r['lost1318Envelopes']=t['lost1318Envelopes']
     r['evidence1318']=t['evidence']+(' Sources: '+' '.join(t['sources']) if t.get('sources') else '')
@@ -181,6 +182,10 @@ if unknown: raise SystemExit('fauna-1318.json: keys match no rule: '+', '.join(u
 
 providers=[{'id':r['id'],'version':r['version']} for r in releases if not r['id'].startswith('floral')]
 output={'version':4,'sources':manual['sources'],'providers':providers,'entries':rules}
+# the packs of tools/fauna-packs.json, which need no raster
+spec=importlib.util.spec_from_file_location('build_fauna_packs',ROOT/'tools/build-fauna-packs.py')
+fauna_packs=importlib.util.module_from_spec(spec); spec.loader.exec_module(fauna_packs)
+fauna_packs.add(output)
 (ROOT/'assets/earth/config/fauna-species.json').write_text(json.dumps(output,separators=(',',':'),ensure_ascii=False)+'\n',encoding='utf-8')
 held=[r for r in rules if r.get('quarantined')]
 counts={'rules':len(rules),'enabled':len(rules)-len(held),'held':len(held),'extinct':sum(bool(r.get('extinct')) for r in rules),

@@ -1,5 +1,5 @@
 """Predicted planes (EA-0077, code review 14 November 2026 ER-02): how Earth's client climate files are coded from
-2.0.0-rc.14 on, as src/Core/PlaneCoding.cs reads them. The bakes (bake_rain.py, bake_aridity.py, bake_chelsa.py,
+2.0.0-rc.14 on, as src/Kernel/Core/PlaneCoding.cs reads them. The bakes (bake_rain.py, bake_aridity.py, bake_chelsa.py,
 bake_earth.py) write their files through the writers here, and tools/repack-client-data.py turns the plain files into
 these, checking every value.
 
@@ -240,7 +240,7 @@ def _encode_tile(job):
 
 
 def write_tiled(path, magic, version, width, height, tile, tiles, types, refs=None, steps=None, coding=PREDICTED, workers=None):
-    """A TiledGrid file (src/Core/TiledGrid.cs): header magic, version (coding << 16 | content version), width, height,
+    """A TiledGrid file (src/Data/Core/TiledGrid.cs): header magic, version (coding << 16 | content version), width, height,
     tile, tile count, then (offset, length) per tile from the north-west and the tiles. tiles: per tile (row-major)
     None for a tile without data, or its planes (tile x tile arrays). Plain coding is brotli of the raw planes; predicted
     coding, a block of predicted planes (each tile checked to decode to its values). Returns the file's size."""

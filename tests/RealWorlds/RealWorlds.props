@@ -1,0 +1,33 @@
+<Project>
+  <!-- (EA-0119, Codex's review of a87bf928, finding 2) For test projects whose terrain fixtures are real 2.x worlds: the
+       params WorldParamsBuilder makes for a new world and the model EarthParams.BuildModel builds from them, as the server
+       does, instead of a bare TerrainModel with every rules number at 0 (which no world this build runs holds). EarthParams
+       compiles with the game's protobuf-net and API, whose runtime is .NET 10, as in SavedWorldDigestTests. Import this
+       from the project file; the project references Earth.Core.Tests.Common as before. -->
+  <PropertyGroup>
+    <RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NetCoreRuntimeDir>$([System.IO.Directory]::GetDirectories('$(NetCoreRoot)shared\Microsoft.NETCore.App', '10.*')[0])</NetCoreRuntimeDir>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == '' and Exists('$(MSBuildThisFileDirectory)..\..\.local\vs\VintagestoryAPI.dll')">$(MSBuildThisFileDirectory)..\..\.local\vs</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <!-- the .NET 10 runtime the game's libraries need, as SavedWorldDigestTests' own template says -->
+    <UserRuntimeConfig>$(MSBuildThisFileDirectory)runtimeconfig.template.json</UserRuntimeConfig>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)RealWorlds.cs" Link="RealWorlds.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FixtureValues.cs" Link="FixtureValues.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)..\..\src\Root\EarthParams.cs;$(MSBuildThisFileDirectory)..\..\src\Root\EarthParams.Model.cs;$(MSBuildThisFileDirectory)..\..\src\Root\EarthMapConfig.cs;$(MSBuildThisFileDirectory)..\..\src\Mod\EarthCrafting.cs;$(MSBuildThisFileDirectory)..\..\src\Root\EarthWorldOptions.cs;$(MSBuildThisFileDirectory)..\..\src\Root\WorldOptions.cs;$(MSBuildThisFileDirectory)..\..\src\Root\EarthConfigStore.cs;$(MSBuildThisFileDirectory)..\..\src\Root\WorldParamsBuilder.cs" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.*.dll" Exclude="$(NetCoreRuntimeDir)\System.Private.*.dll;$(NetCoreRuntimeDir)\System.IO.Compression.Native.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.Private.CoreLib.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.Private.Xml.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.Private.Uri.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\netstandard.dll;$(NetCoreRuntimeDir)\mscorlib.dll" Private="false" />
+    <Reference Include="VintagestoryAPI"><HintPath>$(VintageStoryPath)\VintagestoryAPI.dll</HintPath></Reference>
+    <Reference Include="protobuf-net"><HintPath>$(VintageStoryPath)\Lib\protobuf-net.dll</HintPath></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(VintageStoryPath)\Lib\Newtonsoft.Json.dll</HintPath></Reference>
+  </ItemGroup>
+  <!-- (1.23 port P3a) refuses a game below 1.23; absent in a copy built outside the repo -->
+  <Import Project="$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets')" />
+</Project>

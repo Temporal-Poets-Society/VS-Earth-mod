@@ -1,0 +1,11 @@
+{
+  "says": "Thin steep sheets beside tin and tungsten.",
+  "map": "bismuthinite",
+  "resource": "bismuth",
+  "ore": "game:ore-*-bismuthinite-{rock}",
+  "grades": ["poor", "medium", "rich"],
+  "hosts": ["granite", "gneiss", "schist", "slate", "phyllite", "andesite", "basalt", "peridotite", "sandstone", "shale"],
+  "scattered": {"long": [14, 30], "broad": [1, 2], "tall": [8, 18], "lean": 0.2, "filled": 0.6, "top": [4, 45]},
+  "known": {"long": [80, 120], "broad": [2, 4], "tall": [50, 75], "lean": 0.2, "filled": 0.6, "top": [4, 25], "apart": 18},
+  "sources": ["report on the mines round Potosi, Yamaguchi University, ds.cc.yamaguchi-u.ac.jp/~msoc/research/pdf/3_13.pdf (read as a search extract): veins of Tasna and its neighbours, with bismuth, tin and tungsten, cut slate and sandstone; shale is Earth's own step from slate", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

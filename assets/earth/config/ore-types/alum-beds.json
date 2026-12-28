@@ -1,0 +1,11 @@
+{
+  "says": "White crusts in shale and sour volcanic ground.",
+  "map": "alum",
+  "resource": "alum",
+  "ore": "game:ore-alum-{rock}",
+  "grades": [],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert", "dolostone", "quartzite", "andesite", "tuff", "granite"],
+  "scattered": {"long": [16, 30], "broad": [12, 24], "tall": [2, 3], "lean": 0, "filled": 0.6, "top": [2, 20]},
+  "known": {"long": [90, 130], "broad": [70, 100], "tall": [4, 7], "lean": 0, "filled": 0.6, "top": [2, 30], "apart": 60},
+  "sources": ["rock (EA-0443): alunite, the alum stone, forms where acid springs rot volcanic rock, as at Marysvale in Utah (USGS Professional Paper 1076-A) and Tolfa in Italy, in tuff and lava rich in silica (USGS, Stable isotope geochemistry of acid sulfate alteration); granite is the block of Earth's rhyolite. Not basalt", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- (SU-0013 phase 0, plan 5.4) Test-only server mod: records the live world generation handler order and every Harmony
+       patch once the game runs, then stops the server. Never for a player's game. tools/Record-HandlerOrder.ps1 builds it,
+       zips modinfo.json with the DLL and runs it beside Earth on a headless server. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework><LangVersion>12</LangVersion><NoWarn>CA1416</NoWarn><Nullable>disable</Nullable>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences><UseSharedCompilation>false</UseSharedCompilation>
+    <NetCoreRuntimeDir>$([System.IO.Directory]::GetDirectories('$(NetCoreRoot)shared\Microsoft.NETCore.App', '10.*')[0])</NetCoreRuntimeDir>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(NetCoreRuntimeDir)\System.*.dll" Exclude="$(NetCoreRuntimeDir)\System.Private.*.dll;$(NetCoreRuntimeDir)\System.IO.Compression.Native.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.Private.CoreLib.dll;$(NetCoreRuntimeDir)\netstandard.dll;$(NetCoreRuntimeDir)\mscorlib.dll" Private="false" />
+    <Reference Include="VintagestoryAPI"><HintPath>$(VintageStoryPath)/VintagestoryAPI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(VintageStoryPath)/Lib/0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <!-- (1.23 port P3a) refuses a game below 1.23; absent in a copy built outside the repo -->
+  <Import Project="$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets')" />
+</Project>

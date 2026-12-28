@@ -1,0 +1,136 @@
+# SU-0013 plan 7.1: the matrix, as data. name | params file (relative to this folder) | changes (ParamsText notation, ;) | quick
+# Written by: dotnet EarthRuler.dll matrix make <earth tree> <store> <this folder> (earth C:\VS mods\work\su-0013\phase0b\zones\ruler\EarthMap.dll sha256 EE2DBDE4E71833559152254454D53117F09C8FD1A165E1305897155C38547BD8 mvid cf20beb2-3d6a-4079-8301-f60cbbcaeaed probe 3), then committed.
+release-2.0.0 | ../../SavedWorldDigestTests/worlds/2.0.0.params.txt |  | quick
+release-2.0.1 | ../../SavedWorldDigestTests/worlds/2.0.1.params.txt |  | quick
+release-2.0.3 | ../../SavedWorldDigestTests/worlds/2.0.3.params.txt |  | quick
+release-2.1.0 | ../../SavedWorldDigestTests/worlds/2.1.0.params.txt |  | quick
+release-2.1.1 | ../../SavedWorldDigestTests/worlds/2.1.1.params.txt |  | quick
+release-2.1.2 | ../../SavedWorldDigestTests/worlds/2.1.2.params.txt |  | quick
+release-2.1.3 | ../../SavedWorldDigestTests/worlds/2.1.3.params.txt |  | quick
+release-2.1.4 | ../../SavedWorldDigestTests/worlds/2.1.4.params.txt |  | quick
+release-2.2.0 | ../../SavedWorldDigestTests/worlds/2.2.0.params.txt |  | quick
+new-earth-200 | params/new-earth-200.params.txt |  | quick
+new-earth | params/new-earth.params.txt |  | quick
+new-earth-50 | params/new-earth-50.params.txt |  | quick
+new-earth-25 | params/new-earth-25.params.txt |  | quick
+new-earth-10 | params/new-earth-10.params.txt |  | quick
+tab-earthWorldSize-vanilla | params/new-earth.params.txt | Zones=null;BlocksPerDegreeZ=d:4081C2D82D82D82E;Coasts=i:0;EquatorZ=d:40E9000000000000;RingLength=d:4109000000000000;RingStart=d:40D9000000000000
+tab-earthWorldSize-200 | params/new-earth.params.txt | Zones=null;BlocksPerDegreeZ=d:408167D27D27D27D;Coasts=i:0;EquatorZ=d:40E8800000000000;RingLength=d:4108800000000000
+tab-earthWorldSize-50 | params/new-earth.params.txt | Zones=null;BlocksPerDegreeZ=d:40A1655555555555;EquatorZ=d:4108780000000000;RingLength=d:4128780000000000;RiverWidthMultiplier=d:0000000000000000
+tab-earthWorldSize-25 | params/new-earth.params.txt | Zones=null;BlocksPerDegreeZ=d:40B16305B05B05B0;CoarseRiverRules=i:0;EquatorZ=d:4118740000000000;RingLength=d:4138740000000000;StreamLayerMinDischarge=d:4034000000000000;StreamMinDischarge=d:4034000000000000;StreamRules=i:1
+tab-earthWorldSize-10 | params/new-earth.params.txt | Zones=null;BlocksPerDegreeZ=d:40C5BE4FA4FA4FA5;CoarseRiverRules=i:0;EquatorZ=d:412E940000000000;RingLength=d:414E940000000000;StreamLayerMinDischarge=d:4034000000000000;StreamMinDischarge=d:4034000000000000;StreamRules=i:1
+tab-earthWorldSize-5 | params/new-earth.params.txt | Zones=null;BlocksPerDegreeZ=d:40D5BDBBBBBBBBBC;CoarseRiverRules=i:0;EquatorZ=d:413E930000000000;RingLength=d:415E930000000000;StreamLayerMinDischarge=d:4034000000000000;StreamMinDischarge=d:4034000000000000;StreamRules=i:1
+tab-earthWorldHeight-256 | params/new-earth.params.txt | Zones=null;MapHeight=i:256;TopY=d:406FC00000000000
+tab-earthWorldHeight-1024 | params/new-earth.params.txt | Zones=null;MapHeight=i:1024;RockFloorDepth=i:160;TopY=d:408FF00000000000
+tab-earthHeightCurve-log250 | params/new-earth.params.txt | Zones=null;LandH0=d:406F400000000000;TerrainProfile=s:110/log250/normal
+tab-earthHeightCurve-log500 | params/new-earth.params.txt | Zones=null;LandH0=d:407F400000000000;TerrainProfile=s:110/log500/normal
+tab-earthHeightCurve-log2000 | params/new-earth.params.txt | Zones=null;LandH0=d:409F400000000000;TerrainProfile=s:110/log2000/normal
+tab-earthHeightCurve-linear | params/new-earth.params.txt | Zones=null;LandH0=d:4069000000000000;LinearLand=b:True;TerrainProfile=s:110/linear/normal
+tab-earthVerticalBudget-128 | params/new-earth.params.txt | Zones=null;GutterSeabedY=i:80;SeaLevel=i:128;TerrainProfile=s:128/log1000/normal
+tab-earthVerticalBudget-160 | params/new-earth.params.txt | Zones=null;GutterSeabedY=i:112;SeaLevel=i:160;TerrainProfile=s:160/log1000/normal
+tab-earthCanals-true | params/new-earth.params.txt | Zones=null;Canals=s:suez,panama
+tab-earthSuezCanal-true | params/new-earth.params.txt | Zones=null;Canals=s:suez
+tab-earthPanamaCanal-true | params/new-earth.params.txt | Zones=null;Canals=s:panama
+tab-earthGlo90Download-needed | params/new-earth.params.txt | Zones=null
+tab-earthGlo90Download-first | params/new-earth.params.txt | Zones=null
+tab-earthGlo90Download-copernicus | params/new-earth.params.txt | Zones=null
+tab-earthRockFloor-off | params/new-earth.params.txt | Zones=null
+tab-earthRockFloor-96 | params/new-earth.params.txt | Zones=null;RockFloorDepth=i:96
+tab-earthRockFloor-128 | params/new-earth.params.txt | Zones=null;RockFloorDepth=i:128
+tab-earthRockFloor-160 | params/new-earth.params.txt | Zones=null;RockFloorDepth=i:160
+tab-earthRockFloor-192 | params/new-earth.params.txt | Zones=null;RockFloorDepth=i:192
+tab-earthRockFloor-256 | params/new-earth.params.txt | Zones=null;RockFloorDepth=i:256
+tab-earthRocks-groundcolumns | params/new-earth.params.txt | Zones=null;BauxiteRules=i:1;CraftingRules=i:1;GeologyRulesVersion=i:5;GroundColumns=i:3;GroundDepth=s:log4000;OreLayers=i:5;RealBauxite=b:True;RegionalGeology=b:True;SoilRules=i:3;Topsoil=i:0;VanillaStrataRules=i:0
+tab-earthRocks-regional | params/new-earth.params.txt | Zones=null;BauxiteRules=i:1;CraftingRules=i:1;GeologyRulesVersion=i:5;GroundDepth=s:log4000;RealBauxite=b:True;RegionalGeology=b:True;VanillaStrataRules=i:0
+tab-earthGroundDepth-terrain | params/new-earth.params.txt | Zones=null
+tab-earthGroundDepth-log2000 | params/new-earth.params.txt | Zones=null
+tab-earthGroundDepth-linear2000 | params/new-earth.params.txt | Zones=null
+tab-earthOreDeposits-vanilla | params/new-earth.params.txt | Zones=null
+tab-earthSoil-climate | params/new-earth.params.txt | Zones=null;SoilRules=i:3;Topsoil=i:0
+tab-earthSoil-vanilla | params/new-earth.params.txt | Zones=null;Topsoil=i:1
+tab-earthRiverRapids-off | params/new-earth.params.txt | Zones=null;NoRiverRapids=b:True
+tab-earthRiverWidth-50 | params/new-earth.params.txt | Zones=null;RiverWidthMultiplier=d:3FE0000000000000
+tab-earthRiverWidth-1000 | params/new-earth.params.txt | Zones=null;RiverWidthMultiplier=d:0000000000000000
+tab-earthSmallestStream-1 | params/new-earth.params.txt | Zones=null;StreamMinDischarge=d:4034000000000000
+tab-earthRoads-false | params/new-earth.params.txt | Zones=null;RoadDensity=d:0000000000000000;RoadFile=null;RoadRules=i:0
+tab-earthRoadDensity-25 | params/new-earth.params.txt | Zones=null;RoadDensity=d:3FD0000000000000
+tab-earthMountainSprings-streams | params/new-earth.params.txt | Zones=null;SpringRules=i:2
+tab-earthMountainSprings-vanilla | params/new-earth.params.txt | Zones=null;SpringRules=i:0
+tab-earthSurfacePonds-wetlands | params/new-earth.params.txt | Zones=null;PondRules=i:1
+tab-earthSurfacePonds-vanilla | params/new-earth.params.txt | Zones=null;PondRules=i:0
+tab-earthNature-vanilla | params/new-earth.params.txt | Zones=null;FaunaRangeProfile=s:natural;FaunaRulesVersion=i:0;PlacementRules=i:0;RegionalFauna=b:False;RegionalTrees=b:False;TreeRulesVersion=i:0;VanillaFaunaRanges=i:0
+tab-earthAnimalRanges-vanilla | params/new-earth.params.txt | Zones=null;FaunaRangeProfile=s:natural;FaunaRulesVersion=i:0;RegionalFauna=b:False;VanillaFaunaRanges=i:0
+tab-earthVesselSeeds-vanilla | params/new-earth.params.txt | Zones=null;VanillaVesselSeeds=b:True
+tab-earthBiomes-vanilla | params/new-earth.params.txt | Zones=null;AlpineSurfaceRules=i:0;BranchRaise=i:0;FireRules=i:0;ForestFires=i:0;ForestRules=i:0;GrassWinterRules=i:0;GrazedMeadows=i:0;GroundCoverRules=i:0;MeadowFill=i:0;MeadowRange=i:0;MoistureRules=i:0;RiverMeadows=i:0;RoadMeadows=i:0;SiteRules=i:0;VanillaBiomes=i:1;WetlandRules=i:0;ZoneRules=i:0
+tab-earthBranchHeight-0 | params/new-earth.params.txt | Zones=null;BranchRaise=i:0
+tab-earthBranchHeight-80 | params/new-earth.params.txt | Zones=null;BranchRaise=i:80
+tab-earthForestPattern-vanilla | params/new-earth.params.txt | Zones=null;ForestPattern=i:1
+tab-earthRiverMeadows-0 | params/new-earth.params.txt | Zones=null;RiverMeadows=i:-1
+tab-earthRiverMeadows-300 | params/new-earth.params.txt | Zones=null;RiverMeadows=i:300
+tab-earthMeadowFill-0 | params/new-earth.params.txt | Zones=null;MeadowFill=i:-1
+tab-earthMeadowFill-20 | params/new-earth.params.txt | Zones=null;MeadowFill=i:20
+tab-earthMeadowRange-40 | params/new-earth.params.txt | Zones=null;MeadowRange=i:40
+tab-earthMeadowRange-60 | params/new-earth.params.txt | Zones=null;MeadowRange=i:60
+tab-earthMeadowRange-120 | params/new-earth.params.txt | Zones=null;MeadowRange=i:120
+tab-earthMeadowRange-160 | params/new-earth.params.txt | Zones=null;MeadowRange=i:160
+tab-earthMeadowRange-240 | params/new-earth.params.txt | Zones=null;MeadowRange=i:240
+tab-earthMeadowRange-320 | params/new-earth.params.txt | Zones=null;MeadowRange=i:320
+tab-earthMeadowRange-unlimited | params/new-earth.params.txt | Zones=null;MeadowRange=i:-1
+tab-earthRoadMeadows-0 | params/new-earth.params.txt | Zones=null;RoadMeadows=i:-1
+tab-earthRoadMeadows-300 | params/new-earth.params.txt | Zones=null;RoadMeadows=i:300
+tab-earthForestFires-0 | params/new-earth.params.txt | Zones=null;ForestFires=i:-1
+tab-earthForestFires-300 | params/new-earth.params.txt | Zones=null;ForestFires=i:300
+tab-earthIncludeExtinctAnimals-true | params/new-earth.params.txt | Zones=null;IncludeExtinctAnimals=b:True
+tab-earthChickensEverywhere-false | params/new-earth.params.txt | Zones=null;ChickensByRange=b:True
+tab-earthWeather-vanilla | params/new-earth.params.txt | Zones=null;Weather=b:False
+tab-earthRainFrequency-0 | params/new-earth.params.txt | Zones=null;RainFrequency=d:0000000000000000
+tab-earthRainFrequency-3 | params/new-earth.params.txt | Zones=null;RainFrequency=d:4008000000000000
+tab-earthStormFrequency-0 | params/new-earth.params.txt | Zones=null;StormFrequency=d:0000000000000000
+tab-earthStormFrequency-5 | params/new-earth.params.txt | Zones=null;StormFrequency=d:4014000000000000
+tab-earthElevation-glo90coarse | params/new-earth.params.txt | Zones=null;ChannelRules=i:0;DamRules=i:0;FineElevation=i:0;FlowRules=i:0;LakeOutlines=i:0;LakeRules=i:0;RiverOutlines=i:0;Works1318=i:4
+tab-earthElevation-glo90 | params/new-earth.params.txt | Zones=null
+tab-earthElevation-builtin | params/new-earth.params.txt | Zones=null;ChannelRules=i:0;CoarseElevation=i:0;DamRules=i:0;FineElevation=i:0;FlowRules=i:0;LakeOutlines=i:0;LakeRules=i:0;RiverCourses=i:0;RiverOutlines=i:0;Works1318=i:4
+exp-groundcolumns | params/new-earth.params.txt | Zones=null;BauxiteRules=i:1;CraftingRules=i:1;GeologyRulesVersion=i:5;GroundColumns=i:3;GroundDepth=s:log4000;OreLayers=i:5;RealBauxite=b:True;RegionalGeology=b:True;SoilRules=i:3;Topsoil=i:0;VanillaStrataRules=i:0
+exp-regionalrocks | params/new-earth.params.txt | Zones=null;BauxiteRules=i:1;CraftingRules=i:1;GeologyRulesVersion=i:5;GroundColumns=i:3;GroundDepth=s:log4000;OreLayers=i:5;RealBauxite=b:True;RegionalGeology=b:True;SoilRules=i:3;Topsoil=i:0;VanillaStrataRules=i:0
+exp-oremaps | params/new-earth.params.txt | Zones=null;CraftingRules=i:1;DepositDepthRules=i:0;OreRulesVersion=i:3;RegionalOres=b:True
+exp-oremaps-regionalrocks | params/new-earth.params.txt | Zones=null;CraftingRules=i:1;DepositDepthRules=i:0;GeologyRulesVersion=i:5;GroundDepth=s:log4000;OreRules=i:6;OreRulesVersion=i:3;RegionalGeology=b:True;RegionalOres=b:True;VanillaStrataRules=i:0
+exp-oremaps-groundcolumns | params/new-earth.params.txt | Zones=null;CraftingRules=i:1;DepositDepthRules=i:0;GeologyRulesVersion=i:5;GroundColumns=i:3;GroundDepth=s:log4000;OreLayers=i:5;OreRules=i:6;OreRulesVersion=i:3;RegionalGeology=b:True;RegionalOres=b:True;SoilRules=i:3;Topsoil=i:0;VanillaStrataRules=i:0
+rules-GeologyRulesVersion-3 | params/new-earth.params.txt | Zones=null;GeologyRulesVersion=i:3
+rules-GeologyRulesVersion-4 | params/new-earth.params.txt | Zones=null;GeologyRulesVersion=i:4
+rules-RiverFalls-0 | params/new-earth.params.txt | Zones=null;RiverFalls=i:0
+rules-RiverChannels-0 | params/new-earth.params.txt | Zones=null;RiverChannels=i:0
+rules-Islands-0 | params/new-earth.params.txt | Zones=null;Islands=i:0
+rules-RiverEnds-0 | params/new-earth.params.txt | Zones=null;RiverEnds=i:0
+rules-ClimateRules-2 | params/new-earth.params.txt | Zones=null;ClimateRules=i:2
+rules-LakeShores-0 | params/new-earth.params.txt | Zones=null;LakeShores=i:0
+rules-RiverDeltas-0 | params/new-earth.params.txt | Zones=null;RiverDeltas=i:0
+rules-RiverWidths-0 | params/new-earth.params.txt | Zones=null;RiverWidths=i:0
+rules-GutterSeabed-2 | params/new-earth.params.txt | Zones=null;GutterSeabed=i:2
+rules-ClimateData-0 | params/new-earth.params.txt | Zones=null;ClimateData=i:0
+rules-RiverPoolLayout-0 | params/new-earth.params.txt | Zones=null;RiverPoolLayout=i:0
+rules-RiverPoolLayout-10 | params/new-earth.params.txt | Zones=null;RiverPoolLayout=i:10
+rules-FineRain-0 | params/new-earth.params.txt | Zones=null;FineRain=i:0
+rules-Summits-0 | params/new-earth.params.txt | Zones=null;Summits=i:0
+rules-Glaciers-0 | params/new-earth.params.txt | Zones=null;Glaciers=i:0
+rules-StraitRules-0 | params/new-earth.params.txt | Zones=null;StraitRules=i:0
+rules-ReservoirRules-0 | params/new-earth.params.txt | Zones=null;ReservoirRules=i:0
+rules-RockSet-1 | params/new-earth.params.txt | Zones=null;RockSet=i:1
+rules-WaterTableRules-0 | params/new-earth.params.txt | Zones=null;WaterTableRules=i:0
+rules-OreRules-5 | params/new-earth.params.txt | Zones=null;OreRules=i:5
+rules-LakeOutlets-0 | params/new-earth.params.txt | Zones=null;LakeOutlets=i:0
+rules-SeaReferee-0 | params/new-earth.params.txt | Zones=null;SeaReferee=i:0
+rules-Works1318-0 | params/new-earth.params.txt | Zones=null;Works1318=i:0
+rules-PerennialRules-0 | params/new-earth.params.txt | Zones=null;PerennialRules=i:0
+rules-AridityRules-0 | params/new-earth.params.txt | Zones=null;AridityRules=i:0
+# (SU-0013 O2's precondition, Fable's G4 of O1 finding 11) ground columns on at each other depth choice: exp-groundcolumns with only GroundDepth changed, so a linear curve runs through the columns, the rounding and the ore plans
+exp-groundcolumns-terrain | params/new-earth.params.txt | Zones=null;BauxiteRules=i:1;CraftingRules=i:1;GeologyRulesVersion=i:5;GroundColumns=i:3;GroundDepth=s:terrain;OreLayers=i:5;RealBauxite=b:True;RegionalGeology=b:True;SoilRules=i:3;Topsoil=i:0;VanillaStrataRules=i:0
+exp-groundcolumns-linear2000 | params/new-earth.params.txt | Zones=null;BauxiteRules=i:1;CraftingRules=i:1;GeologyRulesVersion=i:5;GroundColumns=i:3;GroundDepth=s:linear2000;OreLayers=i:5;RealBauxite=b:True;RegionalGeology=b:True;SoilRules=i:3;Topsoil=i:0;VanillaStrataRules=i:0
+exp-groundcolumns-log2000 | params/new-earth.params.txt | Zones=null;BauxiteRules=i:1;CraftingRules=i:1;GeologyRulesVersion=i:5;GroundColumns=i:3;GroundDepth=s:log2000;OreLayers=i:5;RealBauxite=b:True;RegionalGeology=b:True;SoilRules=i:3;Topsoil=i:0;VanillaStrataRules=i:0
+# (SU-0013 O2, Fable's design review C12) a world with a seam gutter (earth.json SeamGutter: 2 x (Cylinder World's band 256 + GutterMargin 512), rounded to 64 = 1536 blocks; decision 0030 left it out of new worlds by default): regional geology's warp across the gutter's edges
+release-2.0.0-10 | ../../SavedWorldDigestTests/worlds/2.0.0.params.txt | BlocksPerDegreeZ=d:40C5BE4FA4FA4FA5;EquatorZ=d:412E940000000000;RingLength=d:414E940000000000 |
+release-2.0.0-1000 | ../../SavedWorldDigestTests/worlds/2.0.0.params.txt | BlocksPerDegreeZ=d:405B99999999999A;EquatorZ=d:40C3800000000000;RingLength=d:40E3800000000000;GeologyTransitionBlocks=d:4080000000000000 |
+exp-groundcolumns-seamgutter | params/new-earth.params.txt | Zones=null;BauxiteRules=i:1;CraftingRules=i:1;GeologyRulesVersion=i:5;GroundColumns=i:3;GroundDepth=s:log4000;OreLayers=i:5;RealBauxite=b:True;RegionalGeology=b:True;SoilRules=i:3;Topsoil=i:0;VanillaStrataRules=i:0;Gutter=d:4098000000000000
+# (SU-0013 K1) channels without outline coasts, streams and both open-land patterns
+k1-coastfree-200 | params/new-earth-200.params.txt | Zones=null
+k1-streams-openland-25 | params/new-earth-25.params.txt | Zones=null;RoadRules=i:1;StreamLayerMinDischarge=d:3FF0000000000000
+k1-streams-openland-25-vanilla | params/new-earth-25.params.txt | Zones=null;ForestPattern=i:1;RoadRules=i:1;StreamLayerMinDischarge=d:3FF0000000000000

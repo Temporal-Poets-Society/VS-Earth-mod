@@ -7,6 +7,9 @@ Earth Map data sources (all free to use and redistribute):
   Provided by the NOAA PSL, Boulder, Colorado, USA, https://psl.noaa.gov
 - NCEP/NCAR Reanalysis 1, 2 m air temperature long-term means 1991-2020 (oceans).
   Provided by the NOAA PSL, Boulder, Colorado, USA, https://psl.noaa.gov
+- CRU TS 4.08 wet-day frequency, 1991-2020 (Climatic Research Unit, University of East Anglia; Harris et al. 2020,
+  doi:10.1038/s41597-020-0453-3). Contains public sector information licensed under the Open Government Licence v3.0.
+  Used for how many days the rain falls on (weatherwetdays.bin).
 - GPCP Version 2.3 Combined Precipitation Data Set, long-term means 1991-2020 (oceans).
   Provided by the NOAA PSL, Boulder, Colorado, USA, https://psl.noaa.gov
 - Natural Earth 1:10m lakes (+ Europe and North America supplements). Public domain. naturalearthdata.com
@@ -19,9 +22,11 @@ Earth Map data sources (all free to use and redistribute):
   Grill G. (2013): Global river hydrography and network routing: baseline data and new approaches to study the world's
   large river systems. Hydrological Processes, 27(15): 2171-2186. Data is available at www.hydrosheds.org. Used under
   the HydroSHEDS license (free for scientific, educational and commercial use, with attribution).
-- HydroLAKES v1.0 (reservoir pour points, to leave modern dams out; and for lake-depths-1.bin, in the mod: each lake's
-  mean depth, Depth_avg, measured for the largest lakes and modelled for the rest, from 1 km2, matched by its pour point
-  to the water mask's lakes, decision 0100). Messager, M.L.,
+- HydroLAKES v1.0 (reservoir pour points, to leave modern dams out; and for lake-depths-1.bin and lake-depths-2.bin, in
+  the mod: each lake's mean depth, Depth_avg, measured for the largest lakes and modelled for the rest, from 1 km2,
+  matched by its pour point to the water mask's lakes, decision 0100; for -2.bin also the large natural lakes by their
+  surface elevation and area, decision 0111; and for grid-lake-depths-1.bin, in the mod: the same mean depths, and the outflow Dis_avg, for the 2'
+  grid's lakes, decision 0126). Messager, M.L.,
   Lehner, B., Grill, G., Nedeva, I., Schmitt, O. (2016): Estimating the volume and age of water stored in global lakes
   using a geo-statistical approach. Nature Communications, 7: 13603. Data is available at www.hydrosheds.org. Used under
   the HydroSHEDS license (CC BY 4.0 for HydroLAKES).
@@ -71,8 +76,9 @@ Earth Map data sources (all free to use and redistribute):
   rasterised to 6 arc-second cells by their surface tag. shores-osm-1.bin is a derived database under ODbL.
 - Wikidata (which Natural Earth lakes are reservoirs). CC0. www.wikidata.org
 - CHELSA V2.1 climatologies 1981-2010, monthly mean near-surface air temperature (tas) and CHELSA's orography (for
-  temperature.bin, worlds with climate rules v2; and January's and July's tas for streams-glo90-1.bin: whether frost or
-  dryness stops a stream GIRES has without flow). Karger, D.N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H.,
+  temperature-1318.bin, worlds with climate rules v2, each month moved to around 1318 (below); its unmoved twin,
+  temperature.bin, is not in the mod, only in Earth's repository; and January's and July's tas for streams-glo90-1.bin:
+  whether frost or dryness stops a stream GIRES has without flow). Karger, D.N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H.,
   Soria-Auza, R.W., Zimmermann, N.E., Linder, H.P., Kessler, M. (2017): Climatologies at high resolution for the earth's
   land surface areas. Scientific Data 4, 170122. https://doi.org/10.1038/sdata.2017.122 -- and Karger, D.N. et al. (2021):
   Climatologies at high resolution for the earth's land surface areas, Version 2.1. EnviDat.
@@ -130,7 +136,7 @@ Earth Map data sources (all free to use and redistribute):
 - WWLLN Global Lightning Climatology (WGLC), monthly climatology at 0.5 degrees. Kaplan, J.O. and Lau, K.H.-K. (2021):
   The WGLC global gridded lightning climatology and time series. Earth System Science Data 13, 3219-3237; data on
   Zenodo, https://doi.org/10.5281/zenodo.20277101 (CC BY 4.0 in the record's metadata, CC BY-SA 4.0 in its text).
-  Used only to fit the ten constants of src/Core/Thunder.cs (tools/fit_thunder.py); none of its data is in this folder.
+  Used only to fit the ten constants of src/Weather/Core/Thunder.cs (tools/fit_thunder.py); none of its data is in this folder.
 - GHCN-Daily (Global Historical Climatology Network - Daily), NOAA National Centers for Environmental Information. Menne,
   M.J., Durre, I., Vose, R.S., Gleason, B.E., Houston, T.G. (2012): An overview of the Global Historical Climatology
   Network-Daily Database. Journal of Atmospheric and Oceanic Technology 29, 897-910, doi:10.1175/JTECH-D-11-00103.1;
@@ -140,7 +146,7 @@ Earth Map data sources (all free to use and redistribute):
   fog of weather rules 7 (tools/ghcnd_weathertypes.py); none of its data is in this folder.
 - METAR reports from the Iowa Environmental Mesonet's archive, Iowa State University, https://mesonet.agron.iastate.edu/
   (accessed 8 November 2026). The share of routine reports with precipitation, month by month at the airports next to
-  those stations in 2017-2023, gave the rain rate of src/Core/WeatherModel.cs (tools/iem_metar_precip.py), and (accessed
+  those stations in 2017-2023, gave the rain rate of src/Weather/Core/WeatherModel.cs (tools/iem_metar_precip.py), and (accessed
   again 14 November 2026) how long the rain lasts, on how many days and at what hours it falls, for weather rules 8
   (tools/iem_metar_events.py), and the thunder days of 48 airports, 27 of them in tropical Africa and the other tropics,
   for weather rules 9 (tools/iem_metar_thunder.py); none of the reports is in this folder.
@@ -176,9 +182,16 @@ Decision 0057 geothermal sites, baked by tools/bake_geothermal_sites.py into dat
   Landform and summit elevation kept for volcano bodies (geothermal rules 2).
 - Activity in the game's time: Global Volcanism Program, Smithsonian Institution, Volcanoes of the World, Holocene
   eruption list, same service (GVP-VOTW:Smithsonian_VOTW_Holocene_Eruptions), retrieved 7 November 2026. Changed: reduced
-  to one flag per volcano, a confirmed eruption starting 1300-1700 or at least five since.
+  to one flag per volcano, a confirmed eruption starting 1300-1700 or at least five since. The 298 active ones, or with a lava lake, above the
+  sea without a listed sulfur place are sulfur places in assets/earth/config/ore-places-2.json (tools/ore-types/places_of_ores.py).
 - Hot springs and geysers (data/geothermal-sites.bin): GeoNames allCountries, CC BY 4.0, the download above; feature
   codes SPNT and GYSR without an OpenStreetMap spring within 1 km (287).
+- Hot springs and geysers (data/geothermal-sites.bin): Wikidata, CC0, https://www.wikidata.org, hot springs (Q177380) of 24 December 2026 with
+  no other spring within 1 km (627).
+- Check of the springs: Tamburello, G., Chiodini, G., Ciotoli, G., Procesi, M., Rouwet, D., Sandri, L., Carbonara, N., Masciantonio, C. (2022):
+  Global thermal spring distribution and relationship to endogenous and exogenous factors. Nature Communications 13, 6378,
+  https://doi.org/10.1038/s41467-022-34115-w, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: Dataset 1 used only to
+  decide which springs of the other lists to keep.
 - Hot springs and geysers (data/geothermal-osm.bin, embedded in the mod): (c) OpenStreetMap contributors, https://www.openstreetmap.org/copyright.
   That list is a derivative database of OpenStreetMap and is available under the Open Database License 1.0,
   https://opendatacommons.org/licenses/odbl/1-0/. Changed: natural=hot_spring and natural=geyser of 7 November 2026
@@ -195,3 +208,135 @@ GRanD 4474). NASA describes the modern diversion reservoir: https://science.nasa
   simplified to about 18 m and cut at whole degrees; and, at Maasvlakte, the Copernicus GLO-90 water mask's land on what
   the 1250 and 1500 maps have as sea (Maasvlakte 2, built 2008-2013 after the 2000 map, and the dunes heaped on
   Maasvlakte 1), which is sea in 1318 too.
+
+Real ores (EA-0246, EA-0407, EA-0437, EA-0438, EA-0440): ore-levels-7.bin (data store), and ore-places-2.json and ore-directions-3.bin in the mod's
+assets/earth/config, made by tools/ore-maps and tools/ore-types/pack_for_game.py. Changed: the sources' outlines, rock kinds and
+deposit lists joined and rated in cells of 0.1 degrees, four levels for each ore; positions, names and sizes of places merged.
+Where nobody has mapped the rock, most of it under the ice of Greenland and Antarctica and on far islands, the levels are made up: copied from mapped
+land with the same kind of crust. rock-unmapped-3.bin (assets/earth/config) is the rock of that mapped land, from Earth's rock set.
+Which rock 34 islands and groups have is published; tools/ore-maps/island-rocks.json names the source of each.
+The rock under them is Earth's rock set (assets/earth/config, geology-attribution.txt). The known places are Earth's own list,
+checked against the lists below; the directions come from that rock set and ETOPO 2022 (above). Sources:
+- National geology maps, joined by Macrostrat (carto map, zoom 7). https://macrostrat.org (CC BY 4.0; each source map
+  credited). Not used in ore-levels-7.bin, ore-directions-3.bin and rock-unmapped-3.bin: Macrostrat's maps 190, 1087, 41 and 125.
+- Geological map of Argentina 1:2,500,000 (in ore-levels-7.bin): Lizuain Fuentes, A. and Panza, J. L. A., 2018, Mapa Geologico del Sector
+  Continental e Insular Americano de la Republica Argentina, Servicio Geologico Minero Argentino (SEGEMAR), Buenos Aires (CC BY 4.0).
+  https://sigam.segemar.gov.ar/geonetwork39/srv/api/records/9987cbd01e1bca5a6979257c7618524b5d8c5ce0
+- Geological provinces and last mountain building. https://doi.org/10.5281/zenodo.5093930 (CC BY 4.0).
+- Bedrock age and kind. https://doi.org/10.4095/223767 (Open Government Licence - Canada).
+- 192 tracts of arc rock where porphyry copper is possible and 48 of sediment-hosted copper.
+  https://doi.org/10.3133/sir20105090Z (USGS work; metadata names no use constraint).
+- Chinese coal mining areas. https://pubs.usgs.gov/of/2014/1219/ (USGS release).
+- Coal-bearing areas of the Americas. https://pubs.usgs.gov/of/2008/1257/ (USGS release).
+- Coal fields of the United States. https://pubs.usgs.gov/of/2012/1205/ (USGS release).
+- Coal fields of India and Bangladesh. https://pubs.usgs.gov/of/2011/1296/ (use constraints: none; acknowledge USGS
+  and the cited sources).
+- 266 coal fields of the former Soviet Union, positions. https://pubs.usgs.gov/of/2001/ofr-01-104/ (access and use
+  constraints: none (read 14 December 2026)).
+- Coal-bearing areas of Africa, 231 outlines. https://pubs.usgs.gov/of/2008/1258/ (access constraints: none; not to be
+  used finer than about 1:5,000,000 or to assess African coal; mostly public domain, its metadata says it may contain
+  copyrighted items as noted in the text; its page and metadata name none).
+- Coal basins and areas of Mongolia. https://pubs.usgs.gov/of/2015/1144/ (use constraints: none; acknowledge USGS as
+  source).
+- Coal basins of the former Soviet Union, 579 outlines with coal, from the survey map of 1976 at 1:7,500,000.
+  https://pubs.usgs.gov/of/2001/ofr-01-104/fsucoal/metadata/faq/basins.htm (access and use constraints: none).
+- Coal-bearing strata of Britain, contains British Geological Survey materials (c) UKRI.
+  https://www.bgs.ac.uk/datasets/coal-resources-for-new-technologies/ (Open Government Licence).
+- Coal and lignite of Saxony and North Rhine-Westphalia.
+  https://luis.sachsen.de/geologie/rohstoffgeologische-karten.html (Datenlizenz Deutschland, attribution 2.0).
+- Documented coal deposits of Poland. https://geologia.pgi.gov.pl (public-sector information, with attribution and
+  date).
+- Coal fields of Victoria and New South Wales. https://discover.data.vic.gov.au/en_AU/dataset/victorian-coal-fields
+  (CC BY 4.0).
+- Minerals of China: potash and coal outlines, deposits, mines. https://doi.org/10.5066/P9HK2K8I (CC0).
+- Minerals of South and South-west Asia: potash and coal outlines, deposits. https://doi.org/10.5066/P9OCRYYO (CC0).
+- Minerals of the Indo-Pacific: coal outlines, mines. https://doi.org/10.5066/P13YRCDU (CC0).
+- Minerals of Africa: potash and platinum outlines, Gabon's rated ground, deposits, mines.
+  https://doi.org/10.5066/P97EQWXP (CC0).
+- Minerals of Latin America: coal areas, mines. https://doi.org/10.3133/ofr20171079 (USGS release).
+- Ore belts and deposits of North-east Asia, OFR 2006-1150. https://pubs.usgs.gov/of/2006/1150/ (USGS release).
+- Gold provinces and districts of Brazil, Klein and others. https://doi.org/10.29396/jgsb.2024.v7.n2.5 (CC BY 4.0, as
+  its article page says).
+- Coal basins of Australia, Geoscience Australia. https://researchdata.edu.au/australian-coal-basins/3795217 (CC BY
+  3.0 AU).
+- Salt domes, where they stand: Salt Diapirs in the Gulf Coast, USGS. https://doi.org/10.5066/P9KH3WB4 (USGS release;
+  metadata names no limits on use).
+- Salt domes of northern Germany: InSpEE (INSPIRE), (c) BGR, Hannover (GeoNutzV, with credit).
+- Salt diapirs of Spain and Portugal: IESDB. https://doi.org/10.20350/digitalCSIC/14586 (CC BY 4.0).
+
+Roads of 1318 (decision 0110, EA-0422): roads-1318-world-23.bin (data store), made by the Earth Data Atlas. Released under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/), because Viabundus version 2 and the Ibn Battuta atlas ask for the same licence.
+
+What was changed: in Europe, roads known or likely to be in use in 1318 were chosen from the sources, joined into one network
+between the towns of 1318 and laid again on the Copernicus GLO-90 heights; names were cut to the towns a road joins. Outside
+Europe the roads are computed: the easiest ways between the towns of 1318, drawn towards the recorded routes below. They are Earth's
+own work, not the work or the view of the sources' authors, who do not endorse them. Every road names its source in the file;
+"(course modelled)" means a computed road that follows that source's route.
+
+Roads and towns:
+
+- Viabundus Pre-modern Street Map 2, Bart Holterman et al. (ed.), released 25 April 2025, https://www.viabundus.eu,
+  https://doi.org/10.5281/zenodo.16611998. CC BY-SA 4.0. Roads, towns and crossings.
+- Itiner-e static version 2024: P. de Soto, A. Pažout, T. Brughmans and others, A High-Resolution Dataset of Roads of the
+  Roman Empire, version 1.3, https://doi.org/10.5281/zenodo.17122148; article in Scientific Data (2025),
+  https://doi.org/10.1038/s41597-025-06140-z. CC BY 4.0. Roads, names and crossings.
+- al-Ṯurayyā Gazetteer Project (M. Seydi, M. Romanov and others), https://github.com/althurayya/althurayya.github.io. CC BY 4.0.
+  Places and routes, after G. Cornu, Atlas du monde arabo-islamique à l'époque classique (1983).
+- E. Oksanen and S. Brookes (2024), The Routes and Roads of the Gough Map: GIS Database [data-set]. York: Archaeology Data Service
+  [distributor], https://doi.org/10.5284/1124312. CC BY 4.0.
+- OpenHistoricalMap contributors, https://www.openhistoricalmap.org. CC0 1.0. A few roads standing by 1318. Ways with an ODbL
+  tag, or that name OpenStreetMap as source, were left out; no road of the file follows a way with a CC BY tag.
+
+Recorded routes that draw the computed roads:
+
+- Cheng Jun and Zhang Ping (2018), Routes GIS Dataset of Tourists along the Silk Road in the Mongol-Yuan Dynasty, V1,
+  Science Data Bank, https://doi.org/10.11922/sciencedb.622. CC BY 4.0.
+- Xu Xueqiang and Zhang Ping (2018), The Datasets of the East-central Silk Road Routes in the Tang Dynasty (618-907), V1,
+  Science Data Bank, https://doi.org/10.11922/sciencedb.587. CC BY 4.0.
+- Hu Yumeng, Yan Bo and Zhang Ping (2018), Traffic data of the Silk Road in the Han dynasty, V1, Science Data Bank,
+  https://doi.org/10.11922/sciencedb.611. CC BY 4.0.
+- A. Pažout (2026), Geospatial data for the Medieval road system in the Levant (Bilād al-Šām), version 1.1 (project VIA-TARIQ),
+  https://doi.org/10.5281/zenodo.21981430. CC BY 4.0.
+- Ibn Battuta's stops: A. Çetinkaya and H. Gökalp (2026), Atlas of Islamic History (İslam Tarih Atlası),
+  https://github.com/alicetinkaya76/islamic-civilization-atlas, https://doi.org/10.5281/zenodo.19312622. CC BY-SA 4.0.
+- Trans-Saharan routes, Harvard WorldMap, layer of S. P. Blier,
+  https://www.arcgis.com/home/item.html?id=44816254f33245cf8b27dbc0f99b3256. No licence stated; credited.
+- The Hajj of Mansa Musa, Harvard WorldMap, layer of the user tforkan99,
+  https://www.arcgis.com/home/item.html?id=7f5f4a27b4da4bcc9d44cde1930b277b. No licence stated; credited.
+- Qhapaq Ñan, the Inca road network: Ministerio de Cultura del Perú, Proyecto Qhapaq Ñan,
+  https://geoservicios.cultura.gob.pe/geoserver/qhapaq_nan/wfs. No licence named; credited.
+- National Historic Trails, US National Park Service and Bureau of Land Management,
+  https://www.nps.gov/subjects/nationaltrailssystem/maps.htm. US public domain.
+- Natchez Trace Parkway, Wikimedia Commons map data,
+  https://commons.wikimedia.org/wiki/Data:Natchez_Trace_Parkway_(Mississippi).map. CC0 1.0, as the page says.
+- 276 routes compiled for Earth from published descriptions. The source of each stands in ROUTE-SOURCES-1318.csv, beside the road file
+  in the data release.
+
+Ground, water, people and crossings:
+
+- Heights and water: produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
+  2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Copernicus DEM licence (`eula_F.pdf`).
+  https://doi.org/10.5270/ESA-c5d3d65
+- HydroRIVERS: B. Lehner and G. Grill (2013), Hydrological Processes 27(15), 2171-2186, https://doi.org/10.1002/hyp.9740.
+  HydroSHEDS licence: free also for commercial use, with credit.
+- Wetlands, salt lakes and salt pans: GLWD v2, B. Lehner and others (2025), Earth System Science Data 17, 2277-2329,
+  https://doi.org/10.5194/essd-17-2277-2025, data https://doi.org/10.6084/m9.figshare.28519994. CC BY 4.0.
+- Glaciers: Randolph Glacier Inventory 6.0, RGI Consortium (2017), https://doi.org/10.7265/N5-RGI-60. CC BY 4.0.
+- Which land is desert: CHELSA V2.1, D. N. Karger and others, https://doi.org/10.16904/envidat.228. CC0 1.0.
+- ETOPO 2022, NOAA National Centers for Environmental Information, https://doi.org/10.25921/fd45-gt74. US public domain. Heights
+  where GLO-90 has none.
+- Earth's own drawn water of 1318 (lakes, dams, canals), with its sources, as in the ATTRIBUTION.txt of `earth-glo90` and in Earth's.
+  The outlines of canals dug after 1318, where the roads cross dry land, and of Whittlesey Mere come from OpenStreetMap,
+  © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright. No road is taken from OpenStreetMap.
+- Wikidata, https://www.wikidata.org. CC0 1.0. Towns, bridges and crossings.
+- Pleiades, https://pleiades.stoa.org, © Ancient World Mapping Center and Institute for the Study of the Ancient World. CC BY 3.0.
+  Bridges.
+- GeoNames, https://www.geonames.org. CC BY 4.0. Where the places and stations of the compiled routes lie.
+- Towns of China in 1318: Yuanshi (History of the Yuan, 1370), chapters 58-63, read at Wikisource,
+  https://zh.wikisource.org/wiki/元史_(維基文庫點校本). The text is in the public domain; only names, ranks and dependence are taken.
+- 31 post roads of China: Xiong Mengxiang, Xijin zhi (mid-14th century), read in 析津志輯佚,
+  https://zh.wikisource.org/wiki/析津志輯佚. The author's text is in the public domain; only the names and order of stations are taken.
+- Towns of Europe around 1300: E. Buringh (2020), European urban population, 700-2000, version 1.1,
+  https://doi.org/10.17026/dans-xzy-u62q. CC0 1.0.
+- Land lived on in 1300: K. Klein Goldewijk (2017), Anthropogenic land-use estimates for the Holocene; HYDE 3.2,
+  https://doi.org/10.17026/dans-25g-gez3. CC0 1.0.

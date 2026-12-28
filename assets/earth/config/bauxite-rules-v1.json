@@ -1,0 +1,6 @@
+{
+  "_comment": "Decision 0119, EA-0244: a world whose bauxite was chosen on the Earth tab's Ores (EarthParams.BauxiteRules 1 and RealBauxite; regional rock or ground columns, without the ore maps). Real bauxite: the deposit catalogue's bauxite bodies, the entries whose every ore is this code (43 in catalogue v1: Weipa, Boke, Trombetas, Jamaica, the Darling Range, Les Baux, Parnassos, Bakony, the North Urals and the others), each at its real place, depth and volume at the world's scale as the ore maps plan them (decision 0065), placed into whatever ground or rock lies there; vanilla's bauxite strata and Earth's own laterite and terra rossa bauxite are off. Vanilla bauxite: vanilla's bauxite strata, also under ground columns, and none of Earth's. Core.RealBauxite reads this file; each version is its own file and worlds keep the version they were made with.",
+  "version": 1,
+  "catalogue": 1,
+  "code": "earth-bauxite"
+}

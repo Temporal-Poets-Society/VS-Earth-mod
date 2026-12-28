@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SU-0013 N (D78 point 7, target.md 4.1 row 14): the self-test probe's places, moved from EarthMapConfig's in-code
+       default to tests/SelfTestProbe/places.txt, still equal the base's list. Compiles the probe's resolver, not the probe. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RollForward>LatestMajor</RollForward>
+    <LangVersion>12</LangVersion><Nullable>disable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../SelfTestProbe/SelfTestPlaces.cs" />
+  </ItemGroup>
+</Project>

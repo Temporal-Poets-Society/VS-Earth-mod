@@ -31,11 +31,11 @@ namespace EarthMap.Core
             if (!OnMap(mapX, mapZ, x, z, Margin)) return false;
             int sea = m.SeaLevel;
             var c = m.GetColumn(x, z);
-            if (c.Water != TerrainModel.WaterNone || c.Gutter || c.IceBottom <= c.Top || c.Top < sea || c.Top > sea + maxAboveSea) return false;
+            if (c.Water != TerrainColumns.WaterNone || c.Gutter || c.IceBottom <= c.Top || c.Top < sea || c.Top > sea + maxAboveSea) return false;
             foreach (var (dx, dz) in new[] { (12, 0), (-12, 0), (0, 12), (0, -12) })
             {
                 var d = m.GetColumn(x + dx, z + dz);
-                if (d.Water != TerrainModel.WaterNone || Math.Abs(d.Top - c.Top) > 3) return false;
+                if (d.Water != TerrainColumns.WaterNone || Math.Abs(d.Top - c.Top) > 3) return false;
             }
             return true;
         }
@@ -79,14 +79,14 @@ namespace EarthMap.Core
                 Observe?.Invoke("climate",la,lo);
                 m.Geometry.FromGeo(la, lo, out double x, out double z);
                 var top=m.GetColumn(x,z);
-                if(top.Water==TerrainModel.WaterNone && top.Top>=m.SeaLevel && top.Top<=m.SeaLevel+LowlandAboveSea) Observe?.Invoke("lowland",la,lo);
+                if(top.Water==TerrainColumns.WaterNone && top.Top>=m.SeaLevel && top.Top<=m.SeaLevel+LowlandAboveSea) Observe?.Invoke("lowland",la,lo);
                 if (!Spawnable(m, mapX, mapZ, x, z, LowlandAboveSea)) continue;
                 Observe?.Invoke("gentle",la,lo);
                 int land = 0;
                 for (int k = 0; k < 8; k++)
                 {
                     var c = m.GetColumn(x + 256 * Math.Cos(k * Math.PI / 4), z + 256 * Math.Sin(k * Math.PI / 4));
-                    if (c.Water == TerrainModel.WaterNone && !c.Gutter) land++;
+                    if (c.Water == TerrainColumns.WaterNone && !c.Gutter) land++;
                 }
                 if (land < 8) continue;
                 Observe?.Invoke("interior",la,lo);

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SU-0013 phase 0 (plan 5.2): runs tools/DepGraph over src, checks the tool against facts known from the code, and
+       compares today's graph with the ratchet values in ratchet.json: a value above its ratchet, or a missing one, fails
+       (review 4). Record new values with the argument write (see Program.cs), in a commit of its own. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RollForward>LatestMajor</RollForward>
+    <UseAppHost>false</UseAppHost>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == '' and Exists('$(MSBuildProjectDirectory)\..\..\.local\vs\VintagestoryAPI.dll')">$(MSBuildProjectDirectory)\..\..\.local\vs</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- the fixture tree is the tool's input, compiled by the tool, not part of this project -->
+    <Compile Remove="fixture\**" />
+    <ProjectReference Include="..\..\tools\DepGraph\DepGraph.csproj" />
+    <None Include="ratchet.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('ratchet.json')" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>VintageStoryPath</_Parameter1><_Parameter2>$(VintageStoryPath)</_Parameter2></AssemblyAttribute>
+    <!-- (SU-0013 weather pilot, step 0) the tree this project measures: its own checkout, never the current directory -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>RepoRoot</_Parameter1><_Parameter2>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..'))</_Parameter2></AssemblyAttribute>
+  </ItemGroup>
+  <!-- (1.23 port P3a) refuses a game below 1.23; absent in a copy built outside the repo -->
+  <Import Project="$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets')" />
+</Project>

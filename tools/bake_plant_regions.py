@@ -49,6 +49,7 @@ for s in manual['species']:
     key = (s['provider'], s['token'])
     if key in species: fail(f'duplicate species token {key}')
     if s.get('range', 'wcvp') not in ('wcvp', 'packRegion', 'climateOnly'): fail(f'{key}: unknown range {s.get("range")}')
+    if s.get('forest') not in (None, 'open', 'closed') or bool(s.get('forest')) != bool(s.get('forestWhy')): fail(f'{key}: forest is open or closed, with forestWhy')
     species[key] = s
 
 # ---------------------------------------------------------------- provider inventory
@@ -165,7 +166,7 @@ for key in sorted(token_codes):
             'name': s['name'], 'packTaxon': s['taxon']}
     if kind == 'wcvp':
         t = taxa[compact(s['taxon'])]
-        rule.update({'taxa': [t['name']], 'taxonIds': [t['id']], 'wcvpArea': t['area'], 'regions': t['regions']})
+        rule.update({'taxa': [t['name']], 'taxonIds': [t['id']], 'wcvpArea': t['area'], 'regions': sorted(set(t['regions']) | set(s.get('added', [])))})     # 'added': grown wild there by 1318, its note says why
     elif kind == 'packRegion':
         if pack['regions'] is None: fail(f'{key}: pack has no floristic region')
         regions = set(pack['regions'])
@@ -178,6 +179,7 @@ for key in sorted(token_codes):
     rule['water'] = bool(token_water.get(key))
     rule['codes'] = sorted(token_codes[key])
     if s.get('note'): rule['note'] = s['note']
+    if s.get('forest'): rule.update({'forest': s['forest'], 'forestWhy': s['forestWhy']})
     rules.append(rule)
     rule_of[key] = rule
 for e in inventory:

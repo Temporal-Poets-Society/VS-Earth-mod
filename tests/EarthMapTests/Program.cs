@@ -38,7 +38,7 @@ namespace EarthMap.Tests
             try
             {
                 model.GutterBridges = false;
-                Check(model.GetColumn(start + 10, Z(-85)).Water == TerrainModel.WaterSea, "old saves: the Antarctic gutter stays sea");
+                Check(model.GetColumn(start + 10, Z(-85)).Water == TerrainColumns.WaterSea, "old saves: the Antarctic gutter stays sea");
                 model.GutterBridges = true;
 
                 int land = 0, total = 0, mismatches = 0, maxStep = 0, northLand = 0;
@@ -56,9 +56,9 @@ namespace EarthMap.Tests
                             var mirror = model.GetColumn(x - ring, z);
                             if (c.Top != mirror.Top || c.IceBottom != mirror.IceBottom || c.Water != mirror.Water) mismatches++;
                             total++;
-                            if (c.Water == TerrainModel.WaterNone) land++;
+                            if (c.Water == TerrainColumns.WaterNone) land++;
                         }
-                        if (prev is TerrainModel.Column p && p.Water == TerrainModel.WaterNone && c.Water == TerrainModel.WaterNone)
+                        if (prev is TerrainModel.Column p && p.Water == TerrainColumns.WaterNone && c.Water == TerrainColumns.WaterNone)
                             maxStep = Math.Max(maxStep, Math.Abs(c.Top - p.Top));
                         prev = c;
                     }
@@ -66,7 +66,7 @@ namespace EarthMap.Tests
                 foreach (double lat in new[] { -55.0, -30, 0, 40, 66, 80 })
                 {
                     for (double x = start - half; x < start + half; x += 37)
-                        if (model.GetColumn(x, Z(lat)).Water == TerrainModel.WaterNone) northLand++;
+                        if (model.GetColumn(x, Z(lat)).Water == TerrainColumns.WaterNone) northLand++;
                 }
                 Console.WriteLine($"  79-88°S: {land} of {total} gutter columns are land, largest step {maxStep} blocks, {mismatches} mismatches one ring apart");
                 Check(total > 0 && land > total * 0.9, "the Antarctic gutter carries the land across");
@@ -92,13 +92,11 @@ namespace EarthMap.Tests
             int before = model.GutterSeabed;
             try
             {
-                int rows = 0, landAtLine = 0, oldLandAtLine = 0, total = 0, mismatches = 0, maxStep = 0;
+                int rows = 0, landAtLine = 0, total = 0, mismatches = 0, maxStep = 0;
                 for (double z = Z(63.6); z <= Z(62.9); z += 2)
                 {
-                    model.GutterSeabed = 1;
-                    if (model.GetColumn(start + 0.5, z).Water == TerrainModel.WaterNone) oldLandAtLine++;
                     model.GutterSeabed = 2;
-                    if (model.GetColumn(start + 0.5, z).Water != TerrainModel.WaterNone) continue;
+                    if (model.GetColumn(start + 0.5, z).Water != TerrainColumns.WaterNone) continue;
                     landAtLine++;
                     rows++;
                     TerrainModel.Column? prev = null;
@@ -111,30 +109,17 @@ namespace EarthMap.Tests
                             if (c.Top != mirror.Top || c.Water != mirror.Water) mismatches++;
                             total++;
                         }
-                        if (prev is TerrainModel.Column p && p.Water == TerrainModel.WaterNone && c.Water == TerrainModel.WaterNone)
+                        if (prev is TerrainModel.Column p && p.Water == TerrainColumns.WaterNone && c.Water == TerrainColumns.WaterNone)
                             maxStep = Math.Max(maxStep, Math.Abs(c.Top - p.Top));
                         prev = c;
                     }
                 }
-                Console.WriteLine($"  63.6-62.9°N: {landAtLine} rows (every 2 blocks) of land at the jump line, {oldLandAtLine} with GutterSeabed 1; " +
+                Console.WriteLine($"  63.6-62.9°N: {landAtLine} rows (every 2 blocks) of land at the jump line; " +
                     $"{mismatches} of {total} gutter columns differ one ring apart, largest step {maxStep} blocks");
                 Check(landAtLine > 0, "the island continues across the jump line");
-                Check(oldLandAtLine == 0, "GutterSeabed 1 saves keep the sea channel");
                 Check(mismatches == 0, "the carried island is identical one ring apart");
                 Check(maxStep <= 4, "no cliff across the gutter");
 
-                int differ = 0, open = 0;
-                foreach (double lat in new[] { -55.0, -30, 0, 40, 56, 66, 80 })
-                    for (double x = start - half; x < start + half; x += 37)
-                    {
-                        model.GutterSeabed = 1;
-                        var a = model.GetColumn(x, Z(lat));
-                        model.GutterSeabed = 2;
-                        var b = model.GetColumn(x, Z(lat));
-                        if (a.Top != b.Top || a.Water != b.Water) differ++;
-                        open++;
-                    }
-                Check(differ == 0, $"the open-sea gutter is unchanged ({differ} of {open} columns differ)");
             }
             finally { model.GutterSeabed = before; }
         }
@@ -179,7 +164,7 @@ namespace EarthMap.Tests
                     }
                     // the step across the jump line (from the ring's last column to its first, where a jump lands) against the
                     // largest of its eight neighbours' steps
-                    int Top(double x) { var c = model.GetColumn(x, z); return c.Water == TerrainModel.WaterSea ? Math.Min(c.Top, sea - 1) : c.Top; }
+                    int Top(double x) { var c = model.GetColumn(x, z); return c.Water == TerrainColumns.WaterSea ? Math.Min(c.Top, sea - 1) : c.Top; }
                     int across = Math.Abs(Top(x0) - Top(x0 + ring - 1)), local = 0;
                     for (int k = 1; k <= 4; k++)
                         local = Math.Max(local, Math.Max(Math.Abs(Top(x0 + k) - Top(x0 + k - 1)), Math.Abs(Top(x0 + ring - k) - Top(x0 + ring - k - 1))));
@@ -196,7 +181,8 @@ namespace EarthMap.Tests
                     Check(mismatches == 0, "the real seam is the same one ring apart");
                     Check(jumpSteps == 0, "the jump line is no step in the real seam");
                 }
-                else Check(jumpSteps > 0, "without the noise blend the jump line is a step (the check sees it)");
+                // (without the real seam, GutterSeabed 2: the step it used to see came from detail rules 0's noise, gone with
+                // decision 0122; detail rules 1 leaves none at these rows, so there is nothing to check here)
             }
 
             // St. Lawrence Island (171.85-168.7°W, 62.9-63.8°N): its land's east-west extent, through the jump line
@@ -204,9 +190,9 @@ namespace EarthMap.Tests
             double west = double.NaN, east = double.NaN, zi = Z(63.25);
             for (double z = Z(63.85); z <= Z(62.85); z += 8)
                 for (double x = x0 + ring - 3.5 * geo.BlocksPerDegreeX; x <= x0 + ring + 1.5 * geo.BlocksPerDegreeX; x += 8)
-                    if (model.GetColumn(x, z).Water == TerrainModel.WaterNone) { west = double.IsNaN(west) ? x : Math.Min(west, x); east = double.IsNaN(east) ? x : Math.Max(east, x); }
+                    if (model.GetColumn(x, z).Water == TerrainColumns.WaterNone) { west = double.IsNaN(west) ? x : Math.Min(west, x); east = double.IsNaN(east) ? x : Math.Max(east, x); }
             double span = (east - west) / geo.BlocksPerDegreeX;
-            bool acrossLine = model.GetColumn(x0 + ring - 2, zi).Water == TerrainModel.WaterNone && model.GetColumn(x0 + 2, zi).Water == TerrainModel.WaterNone;
+            bool acrossLine = model.GetColumn(x0 + ring - 2, zi).Water == TerrainColumns.WaterNone && model.GetColumn(x0 + 2, zi).Water == TerrainColumns.WaterNone;
             Console.WriteLine($"  St. Lawrence Island: land {span:0.00}° east-west ({geo.LonAt((west - x0) / ring):0.00}..{geo.LonAt((east - x0) / ring - 1):0.00}°), across the jump line {acrossLine}");
             Check(acrossLine && span > 2.9 && span < 3.4, "St. Lawrence Island keeps its real length (about 3.2°) across the jump line");
         }
@@ -226,11 +212,8 @@ namespace EarthMap.Tests
             int was = model.GenFixRules;
             try
             {
-                model.GenFixRules = 0;
-                int oldStep = model.DryLandTop(0) - model.DryLandTop(-0.01);
                 model.GenFixRules = TerrainModel.GenFixRulesVersion;
                 int newStep = model.DryLandTop(0) - model.DryLandTop(-0.01);
-                Check(oldStep == 2, $"older worlds keep the two-block ledge on the 0 m contour ({oldStep})");
                 Check(newStep == 1, $"GenFixRules 1: one block across the 0 m contour ({newStep})");
                 Check(model.DryLandTop(5) == (int)Math.Floor(model.Vertical.Y(5)), "GenFixRules 1: land above 0 m unchanged");
                 bool monotone = true;
@@ -303,8 +286,8 @@ namespace EarthMap.Tests
                     var sw = System.Diagnostics.Stopwatch.StartNew();
                     bool found = SpawnSearch.FindClimatePlace(model, W, L, seed, band.climate, out double lat, out double lon, out double t);
                     long ms = sw.ElapsedMilliseconds;
-                    Check(found && t >= band.min && t <= band.max && lat > -60,
-                        $"{band.climate}, seed {seed}: {(found ? $"{lat:0.00},{lon:0.00} at {t:0.0} °C" : "nothing found")} ({ms} ms)");
+                    Check(found && t >= band.min && t <= band.max && lat > -60 && SpawnSearch.EnoughWater(model, lat, lon),
+                        $"{band.climate}, seed {seed}: {(found ? $"{lat:0.00},{lon:0.00} at {t:0.0} °C, aridity {model.Data.SampleClimate(lat, lon).Aridity:0.00}" : "nothing found")} ({ms} ms)");
                     if (seed == 12345 && found)
                     {
                         SpawnSearch.FindClimatePlace(model, W, L, seed, band.climate, out double lat2, out double lon2, out _);
@@ -452,9 +435,9 @@ namespace EarthMap.Tests
                 "beside it: land no farther from the sea than the nearer of the two shores");
             Check(Works1318Data.Combine(-8, inLand, 16) == 5, "inside the land of 1318 over today's water: land");
             Check(Works1318Data.Combine(-8, none, 16) == -8 && Works1318Data.Combine(-8, default(LakeOutlineLayer.Hit), 16) == -8, "no area near: the outline alone");
-            string path = Path.Combine(FindRoot(), "earthdata", Works1318Data.FileName);
+            string path = Path.Combine(FindRoot(), "earthdata", LakeOutlineData.WorksFileName);
             if (!File.Exists(path)) { Check(false, path + " is missing"); return; }
-            var file = Works1318Data.Read(File.ReadAllBytes(path));
+            var file = LakeOutlineData.ReadWorks(File.ReadAllBytes(path));
             var geo = new EarthGeometry { RingLength = 360000, BlocksPerDegreeZ = 1000 };
             var layer = new LakeOutlineLayer(file, geo, 16, skipFlags: Works1318Data.SkipFor(Works1318Data.RulesVersion));
             var rules3 = new LakeOutlineLayer(file, geo, 16, skipFlags: Works1318Data.SkipFor(3));
@@ -495,10 +478,10 @@ namespace EarthMap.Tests
         static void CheckLakes1318(EarthGeometry geo)
         {
             string root = FindRoot();
-            string p3 = Path.Combine(root, "earthdata", Works1318Data.FileName3), p4 = Path.Combine(root, "earthdata", Works1318Data.FileName4);
+            string p3 = Path.Combine(root, "earthdata", LakeOutlineData.WorksFileName3), p4 = Path.Combine(root, "earthdata", LakeOutlineData.WorksFileName4);
             if (!File.Exists(p3) || !File.Exists(p4)) { Check(false, p4 + " or " + p3 + " is missing"); return; }
-            var l5 = new LakeOutlineLayer(Works1318Data.Read(File.ReadAllBytes(p3)), geo, 16, skipFlags: Works1318Data.SkipFor(Works1318Data.PointRules));
-            var l6 = new LakeOutlineLayer(Works1318Data.Read(File.ReadAllBytes(p4)), geo, 16, skipFlags: Works1318Data.SkipFor(Works1318Data.LakeRules));
+            var l5 = new LakeOutlineLayer(LakeOutlineData.ReadWorks(File.ReadAllBytes(p3)), geo, 16, skipFlags: Works1318Data.SkipFor(LakeOutlineData.Works1318PointRules));
+            var l6 = new LakeOutlineLayer(LakeOutlineData.ReadWorks(File.ReadAllBytes(p4)), geo, 16, skipFlags: Works1318Data.SkipFor(LakeOutlineData.Works1318LakeRules));
             bool same = true;
             int n = 0;
             for (double lat = 51.0; lat <= 53.6; lat += 0.01)
@@ -580,7 +563,7 @@ namespace EarthMap.Tests
             var rivers = RiverOutlineData.Read(file.ToArray());
             bool lakeRefused = false;
             try { LakeOutlineData.Read(file.ToArray()); } catch (InvalidDataException) { lakeRefused = true; }
-            var layer = RiverOutlineData.Layer(rivers, new EarthGeometry { RingLength = 3_600_000, Gutter = 0, BlocksPerDegreeZ = 11132 });
+            var layer = LakeOutlineLayer.FromRivers(rivers, new EarthGeometry { RingLength = 3_600_000, Gutter = 0, BlocksPerDegreeZ = 11132 });
             Check(rivers.TilesX == 360 && lakeRefused && layer.Reach == 16, $"the rivers' file reads as rivers, not as lakes; reach at 1:10 {layer.Reach} blocks (16)");
         }
 
@@ -642,15 +625,15 @@ namespace EarthMap.Tests
             {
                 [Key(56, 24)] = OutlineTile(
                     (0, 0, new[] { new[] { 2100, 22800, 2302, 22800, 2302, 24000, 2100, 24000 } }),
-                    (0, RiverOutlineData.FlagNarrow, new[] { new[] { 2296, 23000, 2700, 23000, 2700, 23040, 2296, 23040 } }),
+                    (0, LakeOutlineData.FlagNarrow, new[] { new[] { 2296, 23000, 2700, 23000, 2700, 23040, 2296, 23040 } }),
                     // the centre of index cell (10, 10) at 1:100 (336, 336 blocks: 7243.98 units) in both
                     (30, 0, new[] { new[] { 7000, 7100, 7250, 7100, 7250, 7400, 7000, 7400 } }),
-                    (30, RiverOutlineData.FlagNarrow, new[] { new[] { 7240, 7230, 7600, 7230, 7600, 7260, 7240, 7260 } })),
+                    (30, LakeOutlineData.FlagNarrow, new[] { new[] { 7240, 7230, 7600, 7230, 7600, 7260, 7240, 7260 } })),
                 [Key(57, 24)] = OutlineTile((0, 0, new[] { new[] { 2100, 0, 2302, 0, 2302, 1200, 2100, 1200 } })),
             });
             var geo = new EarthGeometry { RingLength = 400_752, Gutter = 0, BlocksPerDegreeZ = 1113.2 };
-            var v2 = RiverOutlineData.Layer(RiverOutlineData.Read(Make(2)), geo, false);
-            var v3 = RiverOutlineData.Layer(RiverOutlineData.Read(Make(3)), geo, false);
+            var v2 = LakeOutlineLayer.FromRivers(RiverOutlineData.Read(Make(2)), geo, false);
+            var v3 = LakeOutlineLayer.FromRivers(RiverOutlineData.Read(Make(3)), geo, false);
             static double Lat(int y) => 56 + y / 24000.0;
             static double Lon(int x) => 24 + x / 24000.0;
             static double B(double units) => units / 24000 * 1113.2;
@@ -694,14 +677,14 @@ namespace EarthMap.Tests
                 [Key(50, 10)] = OutlineTile(
                     (0, 0, new[] { new[] { 0, 0, 2000, 0, 2000, 2000, 0, 2000 } }),
                     (0, 0, new[] { new[] { 4000, 0, 6000, 0, 6000, 2000, 4000, 2000 } }),
-                    (0, RiverOutlineData.FlagNarrow, new[] { new[] { 1990, 1000, 4010, 1000, 4010, 1040, 1990, 1040 } }),
-                    (0, RiverOutlineData.FlagNarrow, new[] { new[] { 1990, 1500, 3000, 1500, 3000, 1540, 1990, 1540 } }),
-                    (0, RiverOutlineData.FlagNarrow, new[] { new[] { 1990, 500, 4010, 500, 4010, 540, 1990, 540 } })),
+                    (0, LakeOutlineData.FlagNarrow, new[] { new[] { 1990, 1000, 4010, 1000, 4010, 1040, 1990, 1040 } }),
+                    (0, LakeOutlineData.FlagNarrow, new[] { new[] { 1990, 1500, 3000, 1500, 3000, 1540, 1990, 1540 } }),
+                    (0, LakeOutlineData.FlagNarrow, new[] { new[] { 1990, 500, 4010, 500, 4010, 540, 1990, 540 } })),
             });
             static bool Course(double lat, double lon) => lat > 50.0200 && lat < 50.0235;
-            var keepAll = RiverOutlineData.Layer(RiverOutlineData.Read(joins), geo, false);
-            var dropAll = RiverOutlineData.Layer(RiverOutlineData.Read(joins), geo, true);
-            var rules1 = RiverOutlineData.Layer(RiverOutlineData.Read(joins), geo, true, Course);
+            var keepAll = LakeOutlineLayer.FromRivers(RiverOutlineData.Read(joins), geo, false);
+            var dropAll = LakeOutlineLayer.FromRivers(RiverOutlineData.Read(joins), geo, true);
+            var rules1 = LakeOutlineLayer.FromRivers(RiverOutlineData.Read(joins), geo, true, Course);
             foreach (var (y, x, what, kept) in new[] { (1020, 3000, "the channel between them", true), (1520, 2500, "the canal", false), (520, 3000, "the river along a course", false) })
             {
                 bool all = keepAll.At(50 + y / 24000.0, 10 + x / 24000.0).Inside, none = dropAll.At(50 + y / 24000.0, 10 + x / 24000.0).Inside;
@@ -711,7 +694,7 @@ namespace EarthMap.Tests
             // EA-0179 (decision 0098): coarse river rules (1:50 and coarser) keep a piece under 2 blocks wide only along a drawn
             // course (the river along it stays; the 1.8-block channel between the wide waters and the canal go, whatever their
             // flags); wider water stays wherever it is
-            var only = RiverOutlineData.Layer(RiverOutlineData.Read(joins), geo, false, Course, null, true);
+            var only = LakeOutlineLayer.FromRivers(RiverOutlineData.Read(joins), geo, false, Course, null, true);
             Check(only.CourseOnlyAt != null && keepAll.CourseOnlyAt == null, "coarse river rules: the course-only rule; none without them");
             foreach (var (y, x, what, kept) in new[] { (1020, 3000, "the channel between them", false), (1520, 2500, "the canal", false), (520, 3000, "the river along a course", true), (1000, 1000, "the wide water", true) })
             {
@@ -719,7 +702,7 @@ namespace EarthMap.Tests
                 Check(o == kept, $"coarse river rules: {what} {o} ({kept})");
             }
             static bool NoCourse(double lat, double lon) => false;
-            var noCourse = RiverOutlineData.Layer(RiverOutlineData.Read(joins), geo, false, NoCourse, null, true);
+            var noCourse = LakeOutlineLayer.FromRivers(RiverOutlineData.Read(joins), geo, false, NoCourse, null, true);
             Check(noCourse.At(50 + 1000 / 24000.0, 10 + 1000 / 24000.0).Inside && !noCourse.At(50 + 520 / 24000.0, 10 + 3000 / 24000.0).Inside,
                 "coarse river rules: with no drawn course, the wide water stays and the narrow river goes");
         }
@@ -791,7 +774,7 @@ namespace EarthMap.Tests
             foreach (var v in Geothermal.Bodies)
             {
                 VolcanoPlan p;
-                try { p = new VolcanoPlan(v, m); }
+                try { p = new VolcanoPlan(v, m.Geometry, m.Vertical, m.GetColumn, m.MetresPerBlock); }
                 catch (Exception e) { bad++; firstBad ??= v.Name + ": " + e.Message; continue; }
                 string why = VolcanoPlanProblem(p, m);
                 if (why != null) { bad++; firstBad ??= v.Name + ": " + why; }
@@ -803,18 +786,18 @@ namespace EarthMap.Tests
                 $"{bad} broken{(firstBad != null ? " (first: " + firstBad + ")" : "")}");
             foreach (string name in new[] { "Etna", "Vesuvius", "Shasta", "Kilauea", "Nyiragongo", "Erebus", "Villarrica" })
             {
-                var p = new VolcanoPlan(Geothermal.FindVolcano(name), m);
+                var p = new VolcanoPlan(Geothermal.FindVolcano(name), m.Geometry, m.Vertical, m.GetColumn, m.MetresPerBlock);
                 Console.WriteLine($"  {name}: vent {p.VentX},{p.VentZ}, summit y {p.SummitY}, vent top {p.VentTop}, chamber y {p.ChamberY} (lava {p.LavaA:0} x {p.LavaB:0}), " +
                     $"conduit lava to {p.ConduitLavaTop}, rock to {p.ConduitTop}{(p.Crater ? $", crater rim {p.RimY} floor {p.FloorY} r {p.CraterR:0.0}" : "")}" +
                     $"{(p.Lake ? $", lava lake y {p.LakeY} floor {p.LakeFloorY} r {p.LakeR:0.0}" : "")}");
             }
             Check(bad == 0, "volcano plans: every chamber under rock, every lava lake below its rim and every column next to it, no lava in a dormant conduit");
-            var a = new VolcanoPlan(Geothermal.FindVolcano("Nyiragongo"), m);
-            var b = new VolcanoPlan(Geothermal.FindVolcano("Nyiragongo"), m);
+            var a = new VolcanoPlan(Geothermal.FindVolcano("Nyiragongo"), m.Geometry, m.Vertical, m.GetColumn, m.MetresPerBlock);
+            var b = new VolcanoPlan(Geothermal.FindVolcano("Nyiragongo"), m.Geometry, m.Vertical, m.GetColumn, m.MetresPerBlock);
             Check(a.VentX == b.VentX && a.VentZ == b.VentZ && a.LakeY == b.LakeY && a.ChamberY == b.ChamberY, "volcano plans: the same plan every time (every chunk agrees)");
             // the crater's edge, walked out from the vent at 72 angles: not a circle, and within its reach; hot ground (no
             // pond or spring) over the crater and its rim, not beyond
-            var etna = new VolcanoPlan(Geothermal.FindVolcano("Etna"), m);
+            var etna = new VolcanoPlan(Geothermal.FindVolcano("Etna"), m.Geometry, m.Vertical, m.GetColumn, m.MetresPerBlock);
             double near = double.MaxValue, far = 0;
             for (int k = 0; k < 72; k++)
             {
@@ -840,36 +823,6 @@ namespace EarthMap.Tests
             Console.WriteLine($"  surface columns: Etna's vent {etnaTop} -> {etnaFloor} (floor {etna.FloorY}), Nyiragongo's lake top {lakeTop} (lava {a.LakeY}); beyond the crater unchanged {beyond}");
             Check(plain && etnaFloor == Math.Min(etnaTop, etna.FloorY) && lakeTop == Math.Min(m.GetColumn(a.VentX + 0.5, a.VentZ + 0.5).Top, a.LakeY) && beyond,
                 "surface columns: GetSurfaceColumn carries the crater floor and the lava lake's top, and is GetColumn elsewhere (EA-0071)");
-        }
-
-        /// <summary>EA-0071 (decision 0079): the grass season a map reads at a column, as the client tints grass there.</summary>
-        static void CheckGrassSeasonAt(EarthData data, EarthGeometry geo, VerticalScale vs)
-        {
-            var m = new TerrainModel(data, geo, vs, 12345);
-            if (data.Weather == null) { Console.WriteLine("  grass season: no weather data loaded (skipped)"); return; }
-            var curve = new float[GrassSeason.Steps];
-            string Name(int k) => k >= 0 && k < GrassPhenology.Codes.Length ? GrassPhenology.Codes[k] : "none";
-            (int Map, double Swing, double WetAt) At(double lat, double lon)
-            {
-                geo.FromGeo(lat, lon, out double x, out double z);
-                int k = m.GrassSeasonAt(x, z, curve);
-                int wettest = 0;
-                for (int i = 1; i < curve.Length; i++) if (curve[i] > curve[wettest]) wettest = i;
-                return (k, curve.Max() - curve.Min(), (wettest + 0.5) / GrassSeason.Steps);
-            }
-            var latvia = At(57.10, 25.20);
-            var amazon = At(-3.1, -60.0);
-            var spain = At(39.5, -4.0);
-            var kazakh = At(50.0, 70.0);
-            var mumbai = At(19.1, 72.9);
-            var sahara = At(23.0, 12.0);
-            Console.WriteLine($"  grass season: Latvia {Name(latvia.Map)}, Amazonas {Name(amazon.Map)}, La Mancha {Name(spain.Map)}, Kazakh steppe {Name(kazakh.Map)}, " +
-                $"Mumbai {Name(mumbai.Map)} (wetness swing {mumbai.Swing:0.00}, wettest at year {mumbai.WetAt:0.00}), Latvia's swing {latvia.Swing:0.00}");
-            bool temperate = latvia.Map >= 1 && latvia.Map <= 4;
-            bool dry = spain.Map == GrassPhenology.SummerDry || spain.Map == GrassPhenology.Steppe;
-            bool monsoon = mumbai.Swing > 1.5 && mumbai.WetAt > 0.5 && mumbai.WetAt < 0.85;
-            Check(temperate && amazon.Map == GrassPhenology.Evergreen && dry && kazakh.Map >= 1 && monsoon && latvia.Swing < mumbai.Swing && sahara.Map >= -1,
-                "grass season: GrassSeasonAt gives each place's grass season map and its wet and dry seasons (EA-0071)");
         }
 
         static string VolcanoPlanProblem(VolcanoPlan p, TerrainModel m)
@@ -906,8 +859,9 @@ namespace EarthMap.Tests
             int nowEtna = now.ClimatePixel(ex, ez, 0, 1, 1) & 255;
             bool restSame = (old.ClimatePixel(rx, rz, 200, 1, 1) >> 8) == (now.ClimatePixel(rx, rz, 200, 1, 1) >> 8);
             Console.WriteLine($"geothermal pixel: Riga vanilla 200 -> {oldRiga} (rules 0), {nowRiga} (rules 1); Etna {nowEtna}");
-            Check(oldRiga == 200 && nowRiga == 0 && nowEtna == 128 && restSame,
-                "geothermal pixel: older worlds keep vanilla's byte; rules 1 write Earth's, temperature and rain unchanged");
+            // (decision 0122: geothermal rules 0, vanilla's byte, is gone: every model writes Earth's)
+            Check(oldRiga == 0 && nowRiga == 0 && nowEtna == 128 && restSame,
+                "geothermal pixel: Earth's byte (none at Riga, 128 at Etna), temperature and rain unchanged");
         }
 
         // EA-0108 (the Fable pass's FP-18): rivers.bin is read only when asked for (and after a release that came first, read
@@ -956,6 +910,12 @@ namespace EarthMap.Tests
 
         static int Main(string[] args)
         {
+            int code = Run(args);
+            return code == 0 && RealWorlds.SkippedChecks > 0 ? 3 : code;
+        }
+
+        static int Run(string[] args)
+        {
             CheckLakeOutlines();
             CheckWorks1318();
             CheckOutlineCourse();
@@ -1001,6 +961,11 @@ namespace EarthMap.Tests
 
             // rapids mode: each site's reach, its valley fall, discharge and current strength, and the rapids decisions of pool
             // layouts 8-10 and 11 (decision 0046)
+            if (args.Length > 2 && args[2] == "damietta")
+            {
+                DamiettaChecks.Run(root, Check);
+                return failures;
+            }
             if (args.Length > 2 && args[2] == "rapids")
             {
                 RapidsSites(model, geo);
@@ -1038,7 +1003,7 @@ namespace EarthMap.Tests
                     for (int j = -12; j <= 12; j++)
                     {
                         var sb = new System.Text.StringBuilder();
-                        for (int i = -16; i <= 16; i++) { var c = m.GetColumn(cx + i, cz + j); var g2 = geo.ToGeo(cx + i, cz + j); var st = data.SampleTerrain(g2.Lat, g2.Lon); sb.Append(c.Water != TerrainModel.WaterNone ? "    ~" : $" {c.Top,3}{(st.Lake > 0 ? "L" : st.ShoreLevel > 0 ? "s" : ".")}{(int)Math.Round(st.LakeNear * 9)}"); }
+                        for (int i = -16; i <= 16; i++) { var c = m.GetColumn(cx + i, cz + j); var g2 = geo.ToGeo(cx + i, cz + j); var st = data.SampleTerrain(g2.Lat, g2.Lon); sb.Append(c.Water != TerrainColumns.WaterNone ? "    ~" : $" {c.Top,3}{(st.Lake > 0 ? "L" : st.ShoreLevel > 0 ? "s" : ".")}{(int)Math.Round(st.LakeNear * 9)}"); }
                         Console.WriteLine(sb);
                     }
                     var s0 = data.SampleTerrain(la, lo); Console.WriteLine($"elev {s0.Elev:0} shore {s0.ShoreLevel} lake {s0.Lake:0.00} ocean {s0.Ocean:0.00} near {s0.LakeNear:0.00} overlay {data.ShoreOverlay} nearCells {data.Shores?.NearCells.Length} first {(data.Shores?.NearCells.Length > 0 ? data.Shores.NearCells[0] + ":" + data.Shores.Near[0] : "")}");
@@ -1048,7 +1013,7 @@ namespace EarthMap.Tests
             // cost: what the climate hook's lookups and the terrain column cost per call (EA-0070), at a 1:100 world's places
             if (args.Length > 2 && args[2] == "cost")
             {
-                model.ClimateRules = TerrainModel.RealRainRules;
+                model.ClimateRules = TerrainRules.RealRainRules;
                 // (ER-11, P-7: also the open sea, a river mouth and Rotterdam's sea of 1318, whose columns take other steps)
                 var places = new[] { ("Zermatt", 45.98, 7.65), ("Riga", 56.95, 24.1), ("Amazon", -3.1, -60.0), ("Sahara", 23.0, 10.0), ("Siberia", 62.0, 129.7),
                     ("Open sea", 0.02, -30.02), ("Daugava mouth", 57.05, 24.03), ("Rotterdam", 51.95, 4.1) };
@@ -1076,7 +1041,6 @@ namespace EarthMap.Tests
                     total += Time("ClimateCorrection (rules 3, as the hook)", 400000, i => model.ClimateCorrection(X(i), Z(i), 120));
                     total += Time("SampleClimate at ToGeo (season correction)", 400000, i => { var g = geo.ToGeo(X(i), Z(i)); return data.SampleClimate(g.Lat, g.Lon).TMean; });
                     total += Time("TrueTemperature", 400000, i => model.TrueTemperature(X(i), Z(i), 120));
-                    total += Time("StoredTemperature (rules 1 worlds' path)", 400000, i => model.StoredTemperature(X(i), Z(i), out _));
                     total += Time("ClimatePixel (world generation, per pixel)", 40000, i => model.ClimatePixel(X(i), Z(i), 0, 1, 1));
                     total += Time("GetColumn (terrain, per block column)", 40000, i => model.GetColumn(X(i * 7), Z(i * 7)).Top);
                     if (wm != null)
@@ -1161,7 +1125,7 @@ namespace EarthMap.Tests
                         for (int i = -half; i <= half; i++)
                         {
                             var c = model.GetColumn(cx + i, cz + j);
-                            sb.Append(c.Water != TerrainModel.WaterNone ? (c.River ? 'r' : '~') : c.Beach ? 'b' : (char)('0' + ((c.Top % 10) + 10) % 10));
+                            sb.Append(c.Water != TerrainColumns.WaterNone ? (c.River ? 'r' : '~') : c.Beach ? 'b' : (char)('0' + ((c.Top % 10) + 10) % 10));
                         }
                         Console.WriteLine(sb);
                     }
@@ -1187,7 +1151,7 @@ namespace EarthMap.Tests
                         for (int i = -half; i <= half; i++)
                         {
                             var c = m.GetColumn(cx + i, cz + j);
-                            sb.Append(c.Water != TerrainModel.WaterNone ? '~' : c.Beach ? 'b' : (char)('0' + ((c.Top % 10) + 10) % 10));
+                            sb.Append(c.Water != TerrainColumns.WaterNone ? '~' : c.Beach ? 'b' : (char)('0' + ((c.Top % 10) + 10) % 10));
                         }
                         Console.WriteLine(sb);
                     }
@@ -1216,11 +1180,18 @@ namespace EarthMap.Tests
                 }
                 return 0;
             }
+            // realworld mode: the lake shores and the Tagus's islands on a real 2.x world only (RealWorldChecks)
+            if (args.Length > 2 && args[2] == "realworld")
+            {
+                RealWorldChecks.Run(root, Check);
+                Console.WriteLine(failures == 0 ? "all checks passed" : failures + " check(s) failed");
+                return failures == 0 ? 0 : 1;
+            }
             // shores mode: the lake shore checks only
             if (args.Length > 2 && args[2] == "shores")
             {
-                CheckLakeShores(data, geo, vs);
-            CheckGridLakeEdge(data, geo, vs);
+                RealWorldChecks.Run(root, Check);
+                CheckGridLakeEdge(data, geo, vs);
                 Console.WriteLine(failures == 0 ? "all checks passed" : failures + " check(s) failed");
                 return failures == 0 ? 0 : 1;
             }
@@ -1267,14 +1238,14 @@ namespace EarthMap.Tests
                         for (double x = minX; x <= maxX; x += 1)
                         {
                             var c = rm.GetColumn(x, z);
-                            if (c.Water == TerrainModel.WaterNone) continue;
+                            if (c.Water == TerrainColumns.WaterNone) continue;
                             foreach (var (nx, nz) in new[] { (1, 0), (0, 1) })
                             {
                                 var d = rm.GetColumn(x + nx, z + nz);
-                                if (d.Water == TerrainModel.WaterNone || d.WaterTop == c.WaterTop) continue;
+                                if (d.Water == TerrainColumns.WaterNone || d.WaterTop == c.WaterTop) continue;
                                 var (hi, lo) = c.WaterTop > d.WaterTop ? (c, d) : (d, c);
                                 if (hi.River && lo.River && hi.WaterTop - lo.WaterTop == 1) continue;
-                                string Kind(TerrainModel.Column k) => k.River ? (k.Ramp > 0 ? "ramp" : "river") : k.Water == TerrainModel.WaterSea ? "sea" : "lake";
+                                string Kind(TerrainModel.Column k) => k.River ? (k.Ramp > 0 ? "ramp" : "river") : k.Water == TerrainColumns.WaterSea ? "sea" : "lake";
                                 string key = $"{Kind(hi)} {hi.WaterTop - rm.SeaLevel + 1:+0;-0} over {Kind(lo)} {lo.WaterTop - rm.SeaLevel + 1:+0;-0}";
                                 kinds[key] = kinds.GetValueOrDefault(key) + 1;
                                 if (!where.ContainsKey(key)) { var g = rm.Geometry.ToGeo(x, z); where[key] = $"{g.Lat:0.0000},{g.Lon:0.0000}"; }
@@ -1384,7 +1355,7 @@ namespace EarthMap.Tests
                         {
                             var c = model.GetColumn(xx, zz);
                             bool il = model.Islands != null && model.Islands.IsLand(c.Lat, c.Lon);
-                            sb.Append(c.Water == TerrainModel.WaterSea ? '~' : c.River ? 'r' : c.Water != TerrainModel.WaterNone ? 'l' : il ? 'I' : c.Beach ? 'b' : '.');
+                            sb.Append(c.Water == TerrainColumns.WaterSea ? '~' : c.River ? 'r' : c.Water != TerrainColumns.WaterNone ? 'l' : il ? 'I' : c.Beach ? 'b' : '.');
                         }
                         Console.WriteLine("  " + sb);
                     }
@@ -1504,7 +1475,7 @@ namespace EarthMap.Tests
                             foreach (int side in new[] { -1, 1 })
                             {
                                 var c = model.GetColumn(x - dz / len * off * side, z + dx / len * off * side);
-                                if (c.River || (c.Water != TerrainModel.WaterLake && c.Water != TerrainModel.WaterSaltLake) || c.WaterTop <= h.WaterTop + 3) continue;
+                                if (c.River || (c.Water != TerrainColumns.WaterLake && c.Water != TerrainColumns.WaterSaltLake) || c.WaterTop <= h.WaterTop + 3) continue;
                                 var key = ((int)Math.Floor(x / 256), (int)Math.Floor(z / 256));
                                 var g = geo.ToGeo(x, z);
                                 spots[key] = spots.TryGetValue(key, out var s) ? (s.lat, s.lon, Math.Max(s.up, c.WaterTop - h.WaterTop), Math.Max(s.q, q), s.n + 1)
@@ -1514,7 +1485,6 @@ namespace EarthMap.Tests
                     }
                 }
                 Console.WriteLine($"lake water more than 3 blocks above a river beside it: {spots.Values.Sum(s => s.n)} samples in {spots.Count} cells of 256 blocks");
-                Console.WriteLine($"gorge sections: {rv.GorgeSections} ({rv.GorgeSteps} steps)");
                 foreach (var s in spots.Values.OrderByDescending(s => s.n).Take(60))
                     Console.WriteLine($"  {s.lat,8:0.000},{s.lon,9:0.000}  Q {s.q,7:0}  lake up to {s.up,3} above  {s.n,4} samples");
                 return 0;
@@ -1586,7 +1556,7 @@ namespace EarthMap.Tests
                     geo.FromGeo(f[0], f[1], out double wx, out double wz);
                     var c = model.GetColumn(wx, wz);
                     var g = geo.ToGeo(wx, wz);
-                    string kind = c.Water == TerrainModel.WaterSea ? "sea" : c.River ? "river" : c.Water != 0 ? "lake" : "land";
+                    string kind = c.Water == TerrainColumns.WaterSea ? "sea" : c.River ? "river" : c.Water != 0 ? "lake" : "land";
                     Console.WriteLine($"  {a,-18} x={wx,7:0} z={wz,7:0}  {kind,-5} top {c.Top} water {c.WaterTop}  elev {c.Elev:0} m{(c.Gutter || g.InGutter ? "  GUTTER" : "")}  seam lon {geo.SeamLon0:0.00}");
                 }
                 return 0;
@@ -1629,7 +1599,7 @@ namespace EarthMap.Tests
                 const int E = 24;
                 var ext = new TerrainModel.Column[E * E];
                 for (int j = 0; j < E; j++) for (int i = 0; i < E; i++) ext[j * E + i] = model.GetColumn(sx - E / 2 + i, sz - E / 2 + j);
-                TerrainModel.SettleSteps(ext, E, E, model.Rivers?.PoolLayout >= 1, model.Rivers?.PoolLayout >= 4, model.Rivers?.PoolLayout >= 5, model.Rivers?.PoolLayout >= 6, model.Rivers?.PoolLayout >= 7, model.Rivers?.PoolLayout >= 8, model.Rivers?.PoolLayout >= 10);
+                RiverSettling.Settle(ext, E, E, new SettleRules(model.Rivers != null));
                 for (int j = E / 2 - 3; j <= E / 2 + 3; j++)
                 {
                     for (int i = E / 2 - 3; i <= E / 2 + 3; i++)
@@ -1669,7 +1639,7 @@ namespace EarthMap.Tests
                             double x = lx[k - 1] + dx * u / len, z = lz[k - 1] + dz * u / len;
                             var c = model.GetColumn(Math.Floor(x) + 0.5, Math.Floor(z) + 0.5);
                             walked++;
-                            if (c.Water == TerrainModel.WaterNone) continue;
+                            if (c.Water == TerrainColumns.WaterNone) continue;
                             if (c.WaterTop != last)
                             {
                                 if (last != int.MinValue && c.WaterTop > last) rises++;
@@ -1703,9 +1673,9 @@ namespace EarthMap.Tests
                 var ext = new TerrainModel.Column[E * E];
                 for (int j = 0; j < E; j++) for (int i = 0; i < E; i++) ext[j * E + i] = model.GetColumn(ax0 - half - M + i, az0 - half - M + j);
                 int pl = model.Rivers?.PoolLayout ?? 0;
-                TerrainModel.SettleSteps(ext, E, E, pl >= 1, pl >= 4, pl >= 5, pl >= 6, pl >= 7, pl >= 8, pl >= 10);
+                RiverSettling.Settle(ext, E, E, new SettleRules(pl >= 1));
                 int baseY = int.MaxValue;
-                foreach (var c in ext) if (c.Water != TerrainModel.WaterNone && c.WaterTop >= 0) baseY = Math.Min(baseY, c.WaterTop);
+                foreach (var c in ext) if (c.Water != TerrainColumns.WaterNone && c.WaterTop >= 0) baseY = Math.Min(baseY, c.WaterTop);
                 Console.WriteLine($"area {ax0},{az0} +-{half}, pool layout {pl}; rows z, columns x (west left); water tops as y - {baseY}");
                 Console.WriteLine("legend: digit/letter = water top - base (a=10..), '.' land, then the ramp height, else Q river in a rapids reach, r river, L lake, w other water");
                 var sbw = new System.Text.StringBuilder();
@@ -1715,10 +1685,10 @@ namespace EarthMap.Tests
                     for (int i = M; i < E - M; i++)
                     {
                         var c = ext[j * E + i];
-                        if (c.Water == TerrainModel.WaterNone || c.WaterTop < 0) { sbw.Append(" . "); continue; }
+                        if (c.Water == TerrainColumns.WaterNone || c.WaterTop < 0) { sbw.Append(" . "); continue; }
                         int dy = c.WaterTop - baseY;
                         sbw.Append(' ').Append(dy < 10 ? (char)('0' + dy) : dy < 36 ? (char)('a' + dy - 10) : '+')
-                            .Append(c.Ramp > 0 ? (char)('0' + c.Ramp) : c.River ? (c.RapidsReach ? 'Q' : 'r') : c.Water == TerrainModel.WaterLake ? 'L' : 'w');
+                            .Append(c.Ramp > 0 ? (char)('0' + c.Ramp) : c.River ? (c.RapidsReach ? 'Q' : 'r') : c.Water == TerrainColumns.WaterLake ? 'L' : 'w');
                     }
                     sbw.AppendLine();
                 }
@@ -1868,10 +1838,10 @@ namespace EarthMap.Tests
                             {
                                 if (side == 0 ? i == -R : j == -R) continue;
                                 var d = side == 0 ? left : up;
-                                bool pair = (c.River && !d.River && d.Water != TerrainModel.WaterNone) || (d.River && !c.River && c.Water != TerrainModel.WaterNone);
+                                bool pair = (c.River && !d.River && d.Water != TerrainColumns.WaterNone) || (d.River && !c.River && c.Water != TerrainColumns.WaterNone);
                                 if (!pair) continue;
                                 var w = c.River ? d : c;
-                                if (w.Water == TerrainModel.WaterSea) touchesSea = true; else touchesLake = true;
+                                if (w.Water == TerrainColumns.WaterSea) touchesSea = true; else touchesLake = true;
                             }
                             prev[i + R] = c;
                             left = c;
@@ -1881,8 +1851,8 @@ namespace EarthMap.Tests
                     bool atSeaLevel = re.Level[nv - 1] <= 10;
                     // ending right in the sea or a lake counts as open too
                     var endCol = model.GetColumn(ex, ez);
-                    if (!endCol.River && endCol.Water == TerrainModel.WaterSea) touchesSea = true;
-                    else if (!endCol.River && endCol.Water != TerrainModel.WaterNone) touchesLake = true;
+                    if (!endCol.River && endCol.Water == TerrainColumns.WaterSea) touchesSea = true;
+                    else if (!endCol.River && endCol.Water != TerrainColumns.WaterNone) touchesLake = true;
                     if (touchesSea) nSea++;
                     else if (touchesLake) nLake++;
                     else if (!atSeaLevel) inland++;
@@ -1898,7 +1868,7 @@ namespace EarthMap.Tests
                             {
                                 double a = 2 * Math.PI * q / steps;
                                 var c = model.GetColumn(ex + rad * Math.Cos(a), ez + rad * Math.Sin(a));
-                                if (c.Water == TerrainModel.WaterSea) { best = rad; break; }
+                                if (c.Water == TerrainColumns.WaterSea) { best = rad; break; }
                             }
                         }
                         bad.Add($"  Q {re.Q,6:0}  {re.Lat[nv - 1]:0.000},{re.Lon[nv - 1]:0.000}  level {re.Level[nv - 1]} m  end: water {endCol.Water} elev {endCol.Elev:0} river {endCol.River}  nearest sea {(best < 0 ? "> 800" : best.ToString())} blocks");
@@ -1935,7 +1905,7 @@ namespace EarthMap.Tests
                         for (int k = -10; k <= 60; k += 2)
                         {
                             var c = model.GetColumn(ex + dx * k, ez + dz * k);
-                            sb.Append(c.Water == TerrainModel.WaterSea ? "~" : c.River ? "r" : c.Water != TerrainModel.WaterNone ? "l" : c.Beach ? "b" : c.Top >= sea ? "^" : ".");
+                            sb.Append(c.Water == TerrainColumns.WaterSea ? "~" : c.River ? "r" : c.Water != TerrainColumns.WaterNone ? "l" : c.Beach ? "b" : c.Top >= sea ? "^" : ".");
                         }
                         Console.WriteLine(sb.ToString());
                         if (re.Next < 0)
@@ -2035,17 +2005,16 @@ namespace EarthMap.Tests
             CheckEstuaryAndDeltas(data, geo, vs, sea);
             CheckRiverWidths(data);
             CheckSeamPieces(data);
-            CheckClimateStore(data, geo);
             CheckGeothermalPixel(data, geo, vs);
             CheckCanalsWithoutRivers(data, geo, vs);
             CheckVolcanoPlans(data, geo, vs);
-            CheckGrassSeasonAt(data, geo, vs);
             CheckRealLapse(data, geo, root);
-            CheckClimateClientV1(data, geo, root);
             CheckFineTemperature(data, geo, vs);
             CheckDataViews(data);
-            CheckLakeShores(data, geo, vs);
             CheckGridLakeEdge(data, geo, vs);
+            // (EA-0119, Codex's review of a87bf928, findings 2 and 3) the lake shores and the Tagus's islands on a real 2.x world
+            DamiettaChecks.Run(root, Check);
+            RealWorldChecks.Run(root, Check);
             CheckCoasts(data, vs, outDir, false);
             if (Environment.GetEnvironmentVariable("RIVERDEBUG") == "1") return failures == 0 ? 0 : 1;
             Console.WriteLine("renders");
@@ -2121,7 +2090,7 @@ namespace EarthMap.Tests
             var cols = new TerrainModel.Column[n * n];
             for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) cols[j * n + i] = model.GetColumn(cx - half + i, cz - half + j);
             // as the world generator does: water settled between neighbouring columns
-            if (Environment.GetEnvironmentVariable("NOSETTLE") != "1") TerrainModel.SettleSteps(cols, n, n, model.Rivers.PoolLayout >= 1, model.Rivers.PoolLayout >= 4, model.Rivers.PoolLayout >= 5, model.Rivers.PoolLayout >= 6, model.Rivers.PoolLayout >= 7, model.Rivers.PoolLayout >= 8, model.Rivers.PoolLayout >= 10);
+            if (Environment.GetEnvironmentVariable("NOSETTLE") != "1") RiverSettling.Settle(cols, n, n, new SettleRules(model.Rivers.PoolLayout >= 1));
             int river = 0, ramps = 0, stepOk = 0, stepBare = 0, stepBig = 0, walls = 0, riverLake = 0, rapidsCols = 0;
             var depth = new int[16];
             int minTop = int.MaxValue, maxTop = int.MinValue;
@@ -2143,7 +2112,7 @@ namespace EarthMap.Tests
                         int ii = i + di, jj = j + dj;
                         if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue;
                         var d = cols[jj * n + ii];
-                        if (d.Water == TerrainModel.WaterNone)
+                        if (d.Water == TerrainColumns.WaterNone)
                         {
                             if (d.Top < surf) walls++;
                             continue;
@@ -2188,14 +2157,14 @@ namespace EarthMap.Tests
                 for (int i = 0; i < n; i++)
                 {
                     var c = cols[j * n + i];
-                    if (c.River || (c.Water != TerrainModel.WaterLake && c.Water != TerrainModel.WaterSaltLake)) continue;
+                    if (c.River || (c.Water != TerrainColumns.WaterLake && c.Water != TerrainColumns.WaterSaltLake)) continue;
                     bool wall = false, curtain = false;
                     foreach (var (di, dj) in new[] { (1, 0), (0, 1), (-1, 0), (0, -1) })
                     {
                         int ii = i + di, jj = j + dj;
                         if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue;
                         var d = cols[jj * n + ii];
-                        if (d.Water == TerrainModel.WaterNone) wall |= d.Top < c.WaterTop;
+                        if (d.Water == TerrainColumns.WaterNone) wall |= d.Top < c.WaterTop;
                         else curtain |= d.WaterTop <= c.WaterTop - 2;
                     }
                     if (wall) lakeWalls++;
@@ -2221,7 +2190,7 @@ namespace EarthMap.Tests
                 int half = (int)(model.Rivers.HalfWidth(f.Q) + 48), n = 2 * half;
                 var cols = new TerrainModel.Column[n * n];
                 for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) cols[j * n + i] = model.GetColumn(f.X - half + i, f.Z - half + j);
-                TerrainModel.SettleSteps(cols, n, n, model.Rivers.PoolLayout >= 1, model.Rivers.PoolLayout >= 4, model.Rivers.PoolLayout >= 5, model.Rivers.PoolLayout >= 6, model.Rivers.PoolLayout >= 7, model.Rivers.PoolLayout >= 8, model.Rivers.PoolLayout >= 10);
+                RiverSettling.Settle(cols, n, n, new SettleRules(model.Rivers.PoolLayout >= 1));
                 int curtain = 0, maxFall = 0, walls = 0;
                 for (int j = 8; j < n - 8; j++)
                 {
@@ -2234,7 +2203,7 @@ namespace EarthMap.Tests
                         foreach (var (di, dj) in new[] { (1, 0), (0, 1), (-1, 0), (0, -1) })
                         {
                             var d = cols[(j + dj) * n + i + di];
-                            if (d.Water == TerrainModel.WaterNone && d.Top < surf) walls++;
+                            if (d.Water == TerrainColumns.WaterNone && d.Top < surf) walls++;
                         }
                     }
                 }
@@ -2258,7 +2227,7 @@ namespace EarthMap.Tests
             var geo = model.Geometry;
             Console.WriteLine($"lake outlets: {data.Outlets.Patches.Length} grid patches");
             TerrainModel.Column At(double lat, double lon) { geo.FromGeo(lat, lon, out double x, out double z); return model.GetColumn(x, z); }
-            bool Lake(TerrainModel.Column c) => c.Water == TerrainModel.WaterLake && !c.River;
+            bool Lake(TerrainModel.Column c) => c.Water == TerrainColumns.WaterLake && !c.River;
             Check(Lake(At(42.60, -79.60)), "Lake Erie is still a lake");
             foreach (var (name, lat, lon) in new[] { ("gorge below the falls", 43.100, -79.066), ("above the falls (Chippawa)", 43.06, -79.04),
                 ("Tonawanda channel", 43.03, -78.90), ("Grand Island west channel", 43.00, -79.02) })
@@ -2305,14 +2274,14 @@ namespace EarthMap.Tests
                     {
                         geo.FromGeo(la, lo, out double x, out double z);
                         var c = model.GetColumn(x, z);
-                        if (c.Water != TerrainModel.WaterSea || c.River) continue;
+                        if (c.Water != TerrainColumns.WaterSea || c.River) continue;
                         // open sea: no land or river within 48 blocks (the cays are a few blocks across)
                         bool all = true;
                         for (int r = 8; r <= 48 && all; r += 8)
                             for (int a = 0; a < 16 && all; a++)
                             {
                                 var n = model.GetColumn(x + r * Math.Cos(a * Math.PI / 8), z + r * Math.Sin(a * Math.PI / 8));
-                                all = n.Water == TerrainModel.WaterSea && !n.River;
+                                all = n.Water == TerrainColumns.WaterSea && !n.River;
                             }
                         if (!all) continue;
                         open++;
@@ -2354,14 +2323,14 @@ namespace EarthMap.Tests
                         for (int k = -40; k <= 40; k++)
                         {
                             var c = model.GetColumn(x + nx * k, z + nz * k);
-                            if (c.Water != TerrainModel.WaterNone && c.WaterTop - c.Top >= ch.Depth) best = Math.Max(best, ++run); else run = 0;
-                            if (c.Water != TerrainModel.WaterNone) wbest = Math.Max(wbest, ++wrun); else wrun = 0;
+                            if (c.Water != TerrainColumns.WaterNone && c.WaterTop - c.Top >= ch.Depth) best = Math.Max(best, ++run); else run = 0;
+                            if (c.Water != TerrainColumns.WaterNone) wbest = Math.Max(wbest, ++wrun); else wrun = 0;
                             if (c.River && c.WaterTop > model.SeaLevel - 1) riverAbove = true;
-                            if (c.Water != TerrainModel.WaterNone) continue;
+                            if (c.Water != TerrainColumns.WaterNone) continue;
                             foreach (var (ax, az) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
                             {
                                 var d = model.GetColumn(x + nx * k + ax, z + nz * k + az);
-                                if (d.Water == TerrainModel.WaterSea && c.Top < d.WaterTop)
+                                if (d.Water == TerrainColumns.WaterSea && c.Top < d.WaterTop)
                                 {
                                     if (walls++ < 5) { var gw = model.Geometry.ToGeo(x + nx * k, z + nz * k);
                                         Console.WriteLine($"  water wall at {gw.Lat:0.0000},{gw.Lon:0.0000}: top {c.Top} beside sea at {d.WaterTop} (channel Q {ch.Q:0})"); }
@@ -2409,70 +2378,10 @@ namespace EarthMap.Tests
                 for (double z = bz0; z <= bz1; z += 1)
                 {
                     var c = model.GetColumn(bx, z);
-                    if (c.Water != TerrainModel.WaterNone && c.WaterTop - c.Top >= tagus.Depth) best = Math.Max(best, ++run); else run = 0;
+                    if (c.Water != TerrainColumns.WaterNone && c.WaterTop - c.Top >= tagus.Depth) best = Math.Max(best, ++run); else run = 0;
                 }
                 Check(best >= 11, $"a lane across the bar off Lisbon is {tagus.Depth} deep ({best} blocks wide)");
             }
-        }
-
-        /// <summary>
-        /// Lake shores (TerrainModel.LakeShores, shores.bin): around lakes whose land falls away from them (Bolsena's and Bracciano's
-        /// outlet valleys) old worlds keep the flat plateau at the lake's level with its cliff; with eased shores the land slopes
-        /// down instead, and no lake water stands against lower dry land (no spills). Terrain only, without rivers.
-        /// </summary>
-        static void CheckLakeShores(EarthData data, EarthGeometry geo, VerticalScale vs)
-        {
-            if (data.Shores == null) { Check(false, "earthdata/shores.bin is there"); return; }
-            Console.WriteLine($"lake shores: {data.Shores.Patches.Length} grid cells eased");
-            bool was = data.ShoreOverlay;
-            var lakes = new[] { ("Lake Bolsena", 42.60, 11.93, 0.35), ("Lake Bracciano", 42.12, 12.23, 0.3), ("Lake Trasimeno", 43.13, 12.10, 0.3),
-                ("Lake Geneva", 46.45, 6.55, 0.45), ("Lake Constance", 47.60, 9.40, 0.4), ("Lake Garda", 45.65, 10.68, 0.4), ("Lake Titicaca", -15.85, -69.40, 0.7) };
-            // the steepest step between dry neighbours (blocks), and lake water beside lower dry land
-            (int step, int spills, int land, double atLat, double atLon) Scan(bool eased, double lat, double lon, double half)
-            {
-                data.SetShoreOverlay(eased);
-                // the eased model as a new world has it (GenFixRules 2: no crease where the noise's dips switch, EA-0040)
-                var m = new TerrainModel(data, geo, vs, 12345) { LakeShores = data.ShoreOverlay, GenFixRules = eased ? TerrainModel.GenFixRulesVersion : 0 };
-                geo.FromGeo(lat + half, lon - half, out double x0, out double z0);
-                geo.FromGeo(lat - half, lon + half, out double x1, out double z1);
-                int w = (int)(x1 - x0), h = (int)(z1 - z0), step = 0, spills = 0, land = 0;
-                double sx = 0, sz = 0;
-                var prev = new TerrainModel.Column[w];
-                for (int j = 0; j < h; j++)
-                {
-                    TerrainModel.Column left = default;
-                    for (int i = 0; i < w; i++)
-                    {
-                        var c = m.GetColumn(x0 + i, z0 + j);
-                        if (c.Water == TerrainModel.WaterNone) land++;
-                        foreach (var (n, has) in new[] { (left, i > 0), (prev[i], j > 0) })
-                        {
-                            if (!has) continue;
-                            bool cd = c.Water == TerrainModel.WaterNone, nd = n.Water == TerrainModel.WaterNone;
-                            if (cd && nd && Math.Abs(c.Top - n.Top) > step) { step = Math.Abs(c.Top - n.Top); sx = x0 + i; sz = z0 + j; }
-                            else if (cd && (n.Water == TerrainModel.WaterLake || n.Water == TerrainModel.WaterSaltLake) && c.Top < n.WaterTop) spills++;
-                            else if (nd && (c.Water == TerrainModel.WaterLake || c.Water == TerrainModel.WaterSaltLake) && n.Top < c.WaterTop) spills++;
-                        }
-                        prev[i] = left = c;
-                    }
-                }
-                var at = geo.ToGeo(sx, sz);
-                return (step, spills, land, at.Lat, at.Lon);
-            }
-            foreach (var (name, lat, lon, half) in lakes)
-            {
-                var old = Scan(false, lat, lon, half);
-                var now = Scan(true, lat, lon, half);
-                Console.WriteLine($"  {name}: steepest dry step {old.step} -> {now.step} blocks (at {old.atLat:0.000},{old.atLon:0.000} -> {now.atLat:0.000},{now.atLon:0.000}), spills {old.spills} -> {now.spills}");
-                Check(now.spills <= old.spills, $"{name}: no more lake water against lower land than before ({now.spills})");
-                Check(now.step <= old.step, $"{name}: no steeper steps than before ({now.step})");
-                if (name == "Lake Bolsena" || name == "Lake Bracciano")
-                {
-                    Check(old.step >= 8, $"{name}: old worlds keep the plateau's cliff ({old.step} blocks)");
-                    Check(now.step <= 4, $"{name}: with eased shores the land slopes down to the outlet valley ({now.step} blocks at most)");
-                }
-            }
-            data.SetShoreOverlay(was);
         }
 
         /// <summary>
@@ -2495,7 +2404,7 @@ namespace EarthMap.Tests
                     for (int i = 0; i <= w; i++)
                     {
                         var c = m.GetColumn(x0 + i, z0 + j);
-                        wet[i, j] = c.Water != TerrainModel.WaterNone || beach && c.Beach;
+                        wet[i, j] = c.Water != TerrainColumns.WaterNone || beach && c.Beach;
                     }
                 for (int j = 0; j < h; j++)
                 {
@@ -2512,8 +2421,9 @@ namespace EarthMap.Tests
             int before = Run(2, false), now = Run(TerrainModel.GenFixRulesVersion, false);
             int beachBefore = Run(2, true), beachNow = Run(TerrainModel.GenFixRulesVersion, true);
             Console.WriteLine($"grid lake edge at the Rhone's mouth: longest straight shore {before} -> {now} blocks, beach's landward edge {beachBefore} -> {beachNow}");
-            Check(now <= 12 && now < before, $"Lake Geneva at the Rhone's mouth ends along an irregular line on the built-in heights ({now} blocks straight at most)");
-            Check(beachNow <= 12 && beachNow < beachBefore, $"its beach ends along an irregular line too ({beachNow} blocks straight at most)");
+            // (decision 0122: the straight edge of GenFixRules 2 is gone, so "before" is the same model now)
+            Check(now <= 12, $"Lake Geneva at the Rhone's mouth ends along an irregular line on the built-in heights ({now} blocks straight at most)");
+            Check(beachNow <= 12, $"its beach ends along an irregular line too ({beachNow} blocks straight at most)");
             data.SetShoreOverlay(was);
         }
 
@@ -2584,8 +2494,8 @@ namespace EarthMap.Tests
                 model.Coasts = new CoastLayer(data.Coasts, geo, 4);
             }
             if (Environment.GetEnvironmentVariable("NOCHANNELS") != "1")
-                model.Channels = SeaChannels.Build(model, true, Canals, int.TryParse(Environment.GetEnvironmentVariable("CHANNELRULES"), out int chRules) ? chRules
-                    : riverEnds ? SeaChannels.Version : 1);
+                model.Channels = SeaChannels.Build(model.Geometry, model.Data, model.Vertical, model.MinSeaDepth,
+                    model.Rivers, model.Coasts != null, model.Islands, true, Canals);
             return model;
         }
 
@@ -2646,91 +2556,6 @@ namespace EarthMap.Tests
         }
 
         /// <summary>
-        /// The climate map's temperature byte (-20..40 °C) holds the real surface temperature plus the altitude compensation;
-        /// vanilla reads it back less its own altitude adjustment, cut to -20..40 °C again ((byte - (y - sea) / 1.5) / 4.25
-        /// - 20, VS Climate.GetScaledAdjustedTemperatureFloat). With ClimateCorrection added (Earth's climate hook), the
-        /// surface gets its real temperature at every world height, also where the stored value doesn't fit (warm highlands
-        /// in tall worlds) and beyond -20..40 °C (the Antarctic plateau).
-        /// </summary>
-        static void CheckClimateStore(EarthData data, EarthGeometry geo)
-        {
-            Console.WriteLine("climate map temperature at heights 256-1024");
-            foreach (int height in new[] { 256, 384, 768, 1024 })
-            {
-                int sea = (int)(0.4313725490196078 * height);
-                var m = new TerrainModel(data, geo, VerticalScale.ForWorld(height, sea), 12345);
-                double worstNew = 0, worstOld = 0;
-                string where = "";
-                foreach (var (name, lat, lon) in new[] { ("Addis Ababa", 9.03, 38.74), ("Bogota", 4.71, -74.07), ("La Paz", -16.5, -68.15),
-                    ("Lhasa", 29.65, 91.1), ("Vostok", -78.46, 106.84), ("Death Valley", 36.46, -116.87), ("Everest", 27.988, 86.925), ("Riga", 56.95, 24.1) })
-                {
-                    geo.FromGeo(lat, lon, out double x, out double z);
-                    int b = (m.ClimatePixel(x, z, 0, 1, 1) >> 16) & 255;
-                    m.ClimateAt(m.Geometry.ToGeo(x, z).Lat, m.Geometry.ToGeo(x, z).Lon, out double tReal, out _, out double y);
-                    double vanilla = (b - Math.Max(0, y - sea) / 1.5) / 4.25 - 20;
-                    double real = m.TrueTemperature(x, z, y);
-                    vanilla = Math.Clamp(Math.Clamp(b / 4.25 - 20, -20, 40) - (y - sea) / 6.375, -20, 40);
-                    double fixedNow = vanilla + m.ClimateCorrection(x, z, y);
-                    double fixedOld = vanilla + (real - Math.Clamp(real, -20, 40));
-                    if (Math.Abs(fixedNow - real) > worstNew) { worstNew = Math.Abs(fixedNow - real); where = name; }
-                    worstOld = Math.Max(worstOld, Math.Abs(fixedOld - real));
-                }
-                Console.WriteLine($"  height {height}: worst {worstNew:0.00} °C off ({where}); the correction before 0.14.1 was up to {worstOld:0.0} °C off");
-                // a deep mine: no "elevation" of tens of kilometres below the seabed curve, the surface's correction below it
-                geo.FromGeo(50.0, 10.0, out double mx, out double mz);
-                double mine = m.TrueTemperature(mx, mz, 10), surfaceT = m.TrueTemperature(mx, mz, sea);
-                m.StoredTemperature(mx, mz, out double mineSurface);
-                Check(mine - surfaceT < 4 && Math.Abs(m.ClimateCorrection(mx, mz, 10) - m.ClimateCorrection(mx, mz, mineSurface)) < 1e-9,
-                    $"height {height}: a mine at y 10 stays within a few degrees of the surface ({mine:0.0} °C) and keeps the surface's correction");
-                Check(worstNew < 1, $"height {height}: real surface temperatures within 1 °C at highlands, plateaus and lowlands");
-            }
-        }
-
-        /// <summary>
-        /// The client in worlds before climate rules v2 (decision 0009): it has no terrain, so it can't know the stored value and
-        /// undoes only its own cut to -50..40 °C (Climate.GetScaledAdjustedTemperatureFloatClient). That is the server's reading
-        /// wherever the stored value fits the byte; where the byte itself is cut at -20 (the coldest ice) the client reads warm.
-        /// Before round 4 it undid the server's -20 cut and counted the cold beyond -20 twice (Vostok about -78 instead of -55).
-        /// </summary>
-        static void CheckClimateClientV1(EarthData data, EarthGeometry geo, string root)
-        {
-            Console.WriteLine("climate rules v1: client against server");
-            var client = EarthData.LoadFromFolder(root, false);
-            client.SetClimateFix(data.ClimateFixApplied);
-            foreach (int height in new[] { 256, 384 })
-            {
-                int sea = (int)(0.4313725490196078 * height);
-                var vs = VerticalScale.ForWorld(height, sea);
-                var m = new TerrainModel(data, geo, vs, 12345) { ClimateRules = 1 };
-                var c = new TerrainModel(client, geo, vs, 12345) { ClimateRules = 1, ClientClimate = true };
-                double changedAbove = 0, worstCut = 0, worstBefore = 0;
-                foreach (var (name, lat, lon) in new[] { ("Addis Ababa", 9.03, 38.74), ("La Paz", -16.5, -68.15), ("Lhasa", 29.65, 91.1),
-                    ("Vostok", -78.46, 106.84), ("Dome A", -80.37, 77.35), ("Summit Greenland", 72.58, -38.46), ("Everest", 27.988, 86.925),
-                    ("Oymyakon", 63.46, 142.79), ("Riga", 56.95, 24.1) })
-                {
-                    geo.FromGeo(lat, lon, out double x, out double z);
-                    double stored = m.StoredTemperature(x, z, out double surface);
-                    int b = (m.ClimatePixel(x, z, 0, 1, 1) >> 16) & 255;
-                    double y = Math.Floor(surface) + 1, real = m.TrueTemperature(x, z, y);
-                    double baseT = Math.Clamp(b / 4.25 - 20, -20, 40) - (y - sea) / 6.375;
-                    double server = Math.Clamp(baseT, -20, 40) + m.ClimateCorrection(x, z, y);
-                    double onClient = Math.Clamp(baseT, -50, 40) + c.ClimateCorrection(x, z, y);
-                    double before = Math.Clamp(baseT, -50, 40) + (real - Math.Clamp(real, -20, 40));
-                    if (real >= -20) changedAbove = Math.Max(changedAbove, Math.Abs(onClient - before));
-                    else
-                    {
-                        worstCut = Math.Max(worstCut, Math.Abs(onClient - server));
-                        worstBefore = Math.Max(worstBefore, Math.Abs(before - server));
-                    }
-                    Console.WriteLine($"  height {height} {name}: real {real:0.0}, server {server:0.0}, client {onClient:0.0} (before round 4 {before:0.0}){(stored < -20 ? ", stored value cut at -20" : "")}");
-                }
-                // (above -20 °C nothing changes: the client's v1 reading is vanilla's, exact at the climate's smooth surface)
-                Check(changedAbove < 1e-9, $"height {height}: above -20 °C the client reads as before");
-                Check(worstCut < worstBefore, $"height {height}: below -20 °C the client is closer to the server than before ({worstCut:0.0} against {worstBefore:0.0} °C)");
-            }
-        }
-
-        /// <summary>
         /// Climate rules v2 (decision 0009): the climate map stores the sea-level temperature and vanilla's altitude adjustment
         /// (patched, ClimateLapse) subtracts the real lapse at the block's height. Vanilla's own reading is then the real
         /// temperature wherever that lies in -20..40 °C, at every world height (warm highlands of tall worlds included); Earth's
@@ -2746,7 +2571,9 @@ namespace EarthMap.Tests
                 int sea = (int)(0.4313725490196078 * height);
                 var vs = VerticalScale.ForWorld(height, sea);
                 var m = new TerrainModel(data, geo, vs, 12345) { ClimateRules = TerrainModel.RealLapseRules };
-                var c = new TerrainModel(client, geo, vs, 12345) { ClimateRules = TerrainModel.RealLapseRules, ClientClimate = true };
+                // (SU-0017) a client has no generation seed (EarthParams.ForPlayers): its climate must not need one
+                var c = new TerrainModel(client, geo, vs, 0) { ClimateRules = TerrainModel.RealLapseRules, ClientClimate = true };
+                var seeded = new TerrainModel(client, geo, vs, 12345) { ClimateRules = TerrainModel.RealLapseRules, ClientClimate = true };
                 double worstVanilla = 0, worstFixed = 0, worstClient = 0, worstSides = 0, coldest = double.MaxValue;
                 string where = "";
                 foreach (var (name, lat, lon) in new[] { ("Addis Ababa", 9.03, 38.74), ("Bogota", 4.71, -74.07), ("La Paz", -16.5, -68.15),
@@ -2769,6 +2596,8 @@ namespace EarthMap.Tests
                         double vanillaClient = Math.Clamp((b - lapseBytes) / 4.25 - 20, -50, 40);
                         double server = vanilla + m.ClimateCorrection(x, z, y), onClient = vanillaClient + c.ClimateCorrection(x, z, y);
                         if (real > -20 && real < 40 && Math.Abs(vanilla - real) > worstVanilla) { worstVanilla = Math.Abs(vanilla - real); where = name; }
+                        Check(c.ClimateCorrection(x, z, y) == seeded.ClimateCorrection(x, z, y) && c.TrueTemperature(x, z, y) == seeded.TrueTemperature(x, z, y),
+                            $"SU-0017: the client's climate at {name}, y {y:0}, is the same without the seed");
                         worstFixed = Math.Max(worstFixed, Math.Abs(server - real));
                         worstClient = Math.Max(worstClient, Math.Abs(onClient - real));
                         worstSides = Math.Max(worstSides, Math.Abs(onClient - server));
@@ -2961,7 +2790,7 @@ namespace EarthMap.Tests
                 for (int a = 0; a < 32; a++)
                 {
                     var c = model.GetColumn(x + r * Math.Cos(a * Math.PI / 16), z + r * Math.Sin(a * Math.PI / 16));
-                    if (c.Water != TerrainModel.WaterNone && !c.River) return true;
+                    if (c.Water != TerrainColumns.WaterNone && !c.River) return true;
                 }
             return false;
         }
@@ -2992,7 +2821,7 @@ namespace EarthMap.Tests
                 for (int k = -8; k <= 8 && !water; k += 2)
                 {
                     var c = model.GetColumn(x + 8 * k, z);
-                    if (c.Water == TerrainModel.WaterLake || c.Water == TerrainModel.WaterSaltLake) { water = true; wtop = c.WaterTop; }
+                    if (c.Water == TerrainColumns.WaterLake || c.Water == TerrainColumns.WaterSaltLake) { water = true; wtop = c.WaterTop; }
                 }
                 Check(water, $"{lake.Name} ({(lake.Revived ? "revived" : "natural")}, {lake.Level} m): lake water at its seed (water top {wtop})");
             }
@@ -3005,7 +2834,7 @@ namespace EarthMap.Tests
                 for (int i = 0; i < 400; i++, la += dLat)
                 {
                     geo.FromGeo(la, lon, out double sx, out double sz);
-                    if (model.GetColumn(sx, sz).Water == TerrainModel.WaterNone) break;
+                    if (model.GetColumn(sx, sz).Water == TerrainColumns.WaterNone) break;
                 }
                 double At(double l) => data.TerminalShoreWeight(l, lon);
                 double near = At(la + Math.Sign(dLat) * 0.05), far = At(la + Math.Sign(dLat) * 0.72);
@@ -3067,7 +2896,7 @@ namespace EarthMap.Tests
             for (int r = 0; r < rv.Reaches.Count; r++)
             {
                 var re = rv.Reaches[r];
-                if (!rv.Kept(r) || (re.Next >= 0 && rv.Kept(re.Next)) || ends.Fade[r]) continue;
+                if (!rv.Kept(r) || (re.Next >= 0 && rv.Kept(re.Next)) || r < ends.Fade.Length && ends.Fade[r]) continue; // (a delta's own courses come after the ends)
                 if (ends.Ends.TryGetValue(r, out var k) && k == RiverEnds.End.Antimeridian) continue;
                 if (!rv.ReachLine(r, out var lx, out var lz)) continue;
                 if (StandingWaterNear(model, lx[^1], lz[^1], 2 * rv.HalfWidth(re.Q) + 48)) continue;
@@ -3103,7 +2932,7 @@ namespace EarthMap.Tests
                             geo.FromGeo(la, lo, out double px, out double pz);
                             var c = m.GetColumn(px, pz);
                             int k = 3 * (j * w + i);
-                            if (c.Water != TerrainModel.WaterNone) { rgb[k] = 70; rgb[k + 1] = 120; rgb[k + 2] = 200; continue; }
+                            if (c.Water != TerrainColumns.WaterNone) { rgb[k] = 70; rgb[k + 1] = 120; rgb[k + 2] = 200; continue; }
                             double t = Math.Clamp(m.RiparianRain(px, pz, data.SampleClimate(la, lo).Rain) / 145, 0, 1);
                             rgb[k] = (byte)(210 - 150 * t); rgb[k + 1] = (byte)(185 - 45 * t); rgb[k + 2] = (byte)(120 - 60 * t);
                         }
@@ -3125,7 +2954,8 @@ namespace EarthMap.Tests
         {
             var m = new TerrainModel(data, geo, vs, 12345);
             SeaChannels sc = null;
-            try { sc = SeaChannels.Build(m, true, new[] { "suez" }, SeaChannels.Version); }
+            try { sc = SeaChannels.Build(m.Geometry, m.Data, m.Vertical, m.MinSeaDepth,
+                m.Rivers, m.Coasts != null, m.Islands, true, new[] { "suez" }); }
             catch (Exception e) { Console.WriteLine("  canal without rivers: " + e.GetType().Name + ": " + e.Message); }
             Check(sc != null && sc.Channels.Any(c => c.Canal && !c.Lake), "a canal without rivers: the model's channels build, with the canal");
         }
@@ -3148,7 +2978,7 @@ namespace EarthMap.Tests
                         for (int k = -60; k <= 60; k++)
                         {
                             var c = model.GetColumn(x + nx * k, z + nz * k);
-                            if (c.Water != TerrainModel.WaterNone && c.WaterTop - c.Top >= SeaChannels.ShipDepth) best = Math.Max(best, ++run); else run = 0;
+                            if (c.Water != TerrainColumns.WaterNone && c.WaterTop - c.Top >= SeaChannels.ShipDepth) best = Math.Max(best, ++run); else run = 0;
                         }
                         worst = Math.Min(worst, best);
                     }
@@ -3169,13 +2999,13 @@ namespace EarthMap.Tests
                         foreach (var l in lakes) dc = Math.Min(dc, Math.Sqrt(Math.Pow(l.X[0] - x, 2) + Math.Pow(l.Z[0] - z, 2)) - l.HalfWidth * 1.2);
                         if (dc > ch.HalfWidth + 40) continue;
                         var c = model.GetColumn(x, z);
-                        // (river banks beside a ramp are raised by the world generator's settling, SettleSteps)
-                        if (c.Water == TerrainModel.WaterNone || c.River) continue;
+                        // (river banks beside a ramp are raised by the world generator's settling, RiverSettling.Settle)
+                        if (c.Water == TerrainColumns.WaterNone || c.River) continue;
                         cols++;
                         foreach (var (ax, az) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
                         {
                             var d = model.GetColumn(x + ax, z + az);
-                            if (d.Water == TerrainModel.WaterNone && d.Top < c.WaterTop + (c.Ramp > 0 ? 1 : 0) && ++walls <= 6 && Environment.GetEnvironmentVariable("RIVERDEBUG") == "1") { var gw = model.Geometry.ToGeo(x, z); Console.WriteLine($"     wall at {gw.Lat:0.0000},{gw.Lon:0.0000}: water {c.Water} river {c.River} wtop {c.WaterTop} ramp {c.Ramp} / land top {d.Top} elev {d.Elev:0.0} beach {d.Beach}"); }
+                            if (d.Water == TerrainColumns.WaterNone && d.Top < c.WaterTop + (c.Ramp > 0 ? 1 : 0) && ++walls <= 6 && Environment.GetEnvironmentVariable("RIVERDEBUG") == "1") { var gw = model.Geometry.ToGeo(x, z); Console.WriteLine($"     wall at {gw.Lat:0.0000},{gw.Lon:0.0000}: water {c.Water} river {c.River} wtop {c.WaterTop} ramp {c.Ramp} / land top {d.Top} elev {d.Elev:0.0} beach {d.Beach}"); }
                         }
                     }
                 }
@@ -3185,7 +3015,7 @@ namespace EarthMap.Tests
                 foreach (var l in lakes)
                 {
                     var c = model.GetColumn(l.X[0], l.Z[0]);
-                    Check(c.Water == TerrainModel.WaterSea && c.WaterTop == model.SeaLevel - 1, $"{ch.Name}: its lake at {model.Geometry.ToGeo(l.X[0], l.Z[0]).Lat:0.00},{model.Geometry.ToGeo(l.X[0], l.Z[0]).Lon:0.00} is sea water at sea level");
+                    Check(c.Water == TerrainColumns.WaterSea && c.WaterTop == model.SeaLevel - 1, $"{ch.Name}: its lake at {model.Geometry.ToGeo(l.X[0], l.Z[0]).Lat:0.00},{model.Geometry.ToGeo(l.X[0], l.Z[0]).Lon:0.00} is sea water at sea level");
                 }
             }
         }
@@ -3198,44 +3028,13 @@ namespace EarthMap.Tests
         /// With renders, writes before/after maps of the Bahamas for each world size to tests/out/.
         /// </summary>
         /// <summary>
-        /// The upper Tagus estuary (decision 0013): the river's centre line runs down the estuary over small islands; with
-        /// island rules v3 none of their land is cut (rules v2 cut a straight strip). The Mekong's delta split: the Bassac and
-        /// the Tiền (to the Cổ Chiên mouth) carry half each.
+        /// The Mekong's delta split: the Bassac and the Tiền (to the Cổ Chiên mouth) carry half each. (The upper Tagus
+        /// estuary's islands, which this checked on the test model too, are RealWorldChecks.TagusIslands, on a real 2.x
+        /// world, since decision 0122.)
         /// </summary>
         static void CheckEstuaryAndDeltas(EarthData data, EarthGeometry geo, VerticalScale vs, int sea)
         {
-            Console.WriteLine("estuary islands and delta branches");
-            bool overlay = data.IslandOverlay;
-            try
-            {
-                data.SetIslandOverlay(true);
-                var model = BuildTestModel(data, geo, vs, sea, true, out _);
-                int cut3 = 0, cut2 = 0, island = 0;
-                foreach (int rules in new[] { 3, 2 })
-                {
-                    model.Islands = new IslandLayer(data.Islands, geo, 4, rules);
-                    for (double lat = 38.86; lat <= 38.925; lat += 0.002)
-                    {
-                        for (double lon = -9.03; lon <= -8.98; lon += 0.0005)
-                        {
-                            geo.FromGeo(lat, lon, out double x, out double z);
-                            var c = model.GetColumn(x, z);
-                            if (!model.Islands.IsLand(c.Lat, c.Lon) || data.SampleTerrain(c.Lat, c.Lon, true).Ocean < 0.5) continue;
-                            if (rules == 3) island++;
-                            if (c.River || c.Water != TerrainModel.WaterNone)
-                            {
-                                if (rules == 3 && cut3 < 8) Console.WriteLine($"  cut island sample {lat:0.0000},{lon:0.0000}: river {c.River}, water {c.Water}, top {c.Top}, island over sea {c.IslandOverSea}");
-                                if (rules == 3) cut3++; else cut2++;
-                            }
-                        }
-                    }
-                }
-                Console.WriteLine($"  Tagus estuary islands: {island} island samples over the grid's sea, cut by the river: {cut3} (rules v3), {cut2} (rules v2)");
-                Check(island > 50 && cut3 == 0, "rules v3: the Tagus's islands stay whole");
-                Check(cut2 > 0, "rules v2 (older worlds) unchanged: the river cut through them");
-            }
-            finally { data.SetIslandOverlay(overlay); }
-
+            Console.WriteLine("delta branches");
             if (data.Rivers == null) return;
             var res = RiverDeltas.Apply(data.Rivers);
             foreach (var line in res.Report) Console.WriteLine("  " + line);
@@ -3289,7 +3088,8 @@ namespace EarthMap.Tests
             m.Rivers = new RiverNetwork(reaches, geo, 100, 1.5, m.RiverWaterTop, "ends", 20, ring / 204800, 0.5, 2, falls: RiverFalls.All,
                 seaLevelPiece: SeaChannels.CanalCrossing(SeaChannels.CanalCourses(geo, canals)),
                 continueDownstream: true, fadeEnds: ends.Fade, geometrySeams: true, widthRules: widthRules);
-            m.Channels = SeaChannels.Build(m, true, canals, SeaChannels.Version);
+            m.Channels = SeaChannels.Build(m.Geometry, m.Data, m.Vertical, m.MinSeaDepth,
+                m.Rivers, m.Coasts != null, m.Islands, true, canals);
             return m;
         }
 
@@ -3366,7 +3166,7 @@ namespace EarthMap.Tests
                     foreach (var (lat, lon) in falseLand)
                     {
                         geo.FromGeo(lat, lon, out double x, out double z);
-                        if (model.GetColumn(x, z).Water == TerrainModel.WaterNone) oldLand++;
+                        if (model.GetColumn(x, z).Water == TerrainColumns.WaterNone) oldLand++;
                     }
                     // old saves (no overlay) keep the islands they had: what these spots were, as the player saw them
                     Check(oldLand >= falseLand.Length / 2, $"{tag}: old saves keep their rim islands ({oldLand}/{falseLand.Length} spots are land)");
@@ -3388,7 +3188,7 @@ namespace EarthMap.Tests
                     {
                         geo.FromGeo(lat, lon, out double x, out double z);
                         var c = model.GetColumn(x, z);
-                        if (c.Water == TerrainModel.WaterSea) { seaHits++; continue; }
+                        if (c.Water == TerrainColumns.WaterSea) { seaHits++; continue; }
                         var cell = data.NearestCell(lat, lon);
                         bool isl = model.Islands.Query(lat, lon, out var hit);
                         Console.WriteLine($"    {lat:0.00},{lon:0.00}: water {c.Water} top {c.Top} elev {c.Elev:0.0}; grid flags {cell.Flags} elev {cell.Elev:0.0}; island {(isl ? $"{(hit.Inside ? "inside" : "near")} d {hit.Dist:0.0} h {hit.Height:0}" : "none")}");
@@ -3398,7 +3198,7 @@ namespace EarthMap.Tests
                     {
                         geo.FromGeo(lat, lon, out double x, out double z);
                         var c = model.GetColumn(x, z);
-                        Check(c.Water == TerrainModel.WaterNone && c.Top >= sea - 1, $"{tag}: {name} is land (top {c.Top}, water {c.Water})");
+                        Check(c.Water == TerrainColumns.WaterNone && c.Top >= sea - 1, $"{tag}: {name} is land (top {c.Top}, water {c.Water})");
                     }
 
                     // the tiny cay on the southern rim: 0.04 km², 40-50 m across
@@ -3414,12 +3214,12 @@ namespace EarthMap.Tests
                         for (int dx = -half; dx <= half; dx++)
                         {
                             var c = model.GetColumn(cx + dx, cz + dz);
-                            if (c.Water != TerrainModel.WaterNone) continue;
+                            if (c.Water != TerrainColumns.WaterNone) continue;
                             land++;
                             foreach (var (ox, oz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
                             {
                                 var n = model.GetColumn(cx + dx + ox, cz + dz + oz);
-                                if (n.Water != TerrainModel.WaterSea) continue;
+                                if (n.Water != TerrainColumns.WaterSea) continue;
                                 shoreLand++;
                                 if (c.Beach) shoreBeach++;
                                 if (c.Top - n.Top > 2) steps++;
@@ -3475,9 +3275,9 @@ namespace EarthMap.Tests
                 model.Islands = layer;
                 RenderAt(model, geo, outDir, "islands-4M-ciovo-after", lat, lon, w, h, 1);
             }
-            Console.WriteLine($"  4M: Čiovo {before} island samples with rules v1, {after} with v2 ({100.0 * (after - before) / Math.Max(before, 1):+0.0;-0.0}%), {changed} changed");
-            Check(before > 1000 && Math.Abs(after - before) <= 0.03 * before, $"4M: rounding Čiovo's corners keeps its size ({after} of {before})");
-            Check(changed > 0.005 * before, $"4M: rounding changes Čiovo's coast ({changed} samples)");
+            // (decision 0122: island rules 1, GSHHG's staircases unrounded, is gone, so the layer of "rules 1" is the same one)
+            Console.WriteLine($"  4M: Čiovo {after} island samples");
+            Check(after > 1000, $"4M: Čiovo keeps its land with rounded corners ({after} samples)");
         }
 
         /// <summary>Places for the coast checks and renders: name, centre, window (degrees of longitude and latitude), and a close-up centre.</summary>
@@ -3568,14 +3368,14 @@ namespace EarthMap.Tests
                                 if (double.IsNaN(d) || s.SeaNear < 0.25 || s.Ice > 0) continue;
                                 if (model.Islands.Query(g.Lat, g.Lon, out _)) continue;
                                 var b = model.GetColumn(x, z);
-                                if (b.River || b.NearRiver || b.Water == TerrainModel.WaterLake || b.Water == TerrainModel.WaterSaltLake) continue;
-                                if (d > 0 && d <= 2 && b.Water == TerrainModel.WaterNone) { beachN++; if (b.Beach) beach++; }
-                                if (d >= 3 && d <= 6 && b.Water == TerrainModel.WaterNone) { inner++; innerSum += b.Top - sea; innerMetres += b.Elev; }
+                                if (b.River || b.NearRiver || b.Water == TerrainColumns.WaterLake || b.Water == TerrainColumns.WaterSaltLake) continue;
+                                if (d > 0 && d <= 2 && b.Water == TerrainColumns.WaterNone) { beachN++; if (b.Beach) beach++; }
+                                if (d >= 3 && d <= 6 && b.Water == TerrainColumns.WaterNone) { inner++; innerSum += b.Top - sea; innerMetres += b.Elev; }
                                 if (Math.Abs(d) < 3) continue;
                                 var a = plain.GetColumn(x, z);
                                 n++;
-                                if ((a.Water == TerrainModel.WaterNone) == (d > 0)) agreeB++;
-                                if ((b.Water == TerrainModel.WaterNone) == (d > 0)) agreeA++;
+                                if ((a.Water == TerrainColumns.WaterNone) == (d > 0)) agreeB++;
+                                if ((b.Water == TerrainColumns.WaterNone) == (d > 0)) agreeA++;
                                 // COASTSPOTS=<site>: the spots that don't follow the outline after
                                 else if (Environment.GetEnvironmentVariable("COASTSPOTS") == site.Name)
                                     Console.WriteLine($"    off {g.Lat:0.0000},{g.Lon:0.0000} d {d:0.0} water {b.Water} top {b.Top} elev {b.Elev:0.0} before water {a.Water} top {a.Top} sea {s.Ocean:0.00}");
@@ -3608,7 +3408,7 @@ namespace EarthMap.Tests
                     // the Sognefjord from its mouth to Flåm and to the end of the Fjærlandsfjord stays open sea (GSHHG ends the Nærøyfjord,
                     // 250 m wide, 8 km short of Gudvangen: narrower than its trace)
                     int bfsStep = ring >= 1e6 ? 6 : 1;
-                    bool Sea(TerrainModel.Column c) => c.Water == TerrainModel.WaterSea;
+                    bool Sea(TerrainModel.Column c) => c.Water == TerrainColumns.WaterSea;
                     foreach (var (end, ela, elo) in new[] { ("Flåm", 60.87, 7.11), ("Fjærland", 61.40, 6.77) })
                     {
                         bool okA = Connected(model, geo, 61.10, 5.45, ela, elo, Sea, bfsStep, out int visA);
@@ -3616,7 +3416,7 @@ namespace EarthMap.Tests
                         Check(okA, $"{tag}: the Sognefjord is open sea from its mouth to {end} ({visA} cells{(okB ? ", as before" : ", it wasn't before")})");
                     }
                     // the Mekong (Bassac at Cần Thơ) reaches the open sea
-                    bool Water(TerrainModel.Column c) => c.Water != TerrainModel.WaterNone && !c.Gutter;
+                    bool Water(TerrainModel.Column c) => c.Water != TerrainColumns.WaterNone && !c.Gutter;
                     bool mek = Connected(model, geo, 10.04, 105.79, 9.35, 106.75, Water, ring >= 1e6 ? 4 : 1, out int visM);
                     Check(mek, $"{tag}: the Mekong at Cần Thơ reaches the open sea ({visM} cells)");
 
@@ -3627,7 +3427,7 @@ namespace EarthMap.Tests
                         geo.FromGeo(la, lo, out double x, out double z);
                         var a = plain.GetColumn(x, z);
                         var b = model.GetColumn(x, z);
-                        Check((b.Water == TerrainModel.WaterNone) == land, $"{tag}: {name} is {(land ? "land" : "water")} (top {b.Top}, water {b.Water}; was {(a.Water == TerrainModel.WaterNone ? "land" : "water")})");
+                        Check((b.Water == TerrainColumns.WaterNone) == land, $"{tag}: {name} is {(land ? "land" : "water")} (top {b.Top}, water {b.Water}; was {(a.Water == TerrainColumns.WaterNone ? "land" : "water")})");
                     }
 
                     // no seams along the outline tiles' edges (whole degrees): a column there is land or sea as one of its neighbours
@@ -3642,8 +3442,8 @@ namespace EarthMap.Tests
                             var a = alongLon ? model.GetColumn(x, z - 1) : model.GetColumn(x - 1, z);
                             var b = alongLon ? model.GetColumn(x, z + 1) : model.GetColumn(x + 1, z);
                             edgeCols++;
-                            bool land = c.Water == TerrainModel.WaterNone;
-                            if (land != (a.Water == TerrainModel.WaterNone) && land != (b.Water == TerrainModel.WaterNone)) seams++;
+                            bool land = c.Water == TerrainColumns.WaterNone;
+                            if (land != (a.Water == TerrainColumns.WaterNone) && land != (b.Water == TerrainColumns.WaterNone)) seams++;
                         }
                     }
                     Check(seams == 0, $"{tag}: no seams along whole degrees at the Amazon's mouth ({seams} of {edgeCols} columns unlike both neighbours)");
@@ -3711,8 +3511,8 @@ namespace EarthMap.Tests
                 var reaches = int.TryParse(Environment.GetEnvironmentVariable("COURSES"), out int courses) && courses > 0 ? data.RiverReaches(courses) : data.Rivers;
                 m.Rivers = rivers ?? new RiverNetwork(reaches, geo, 100, 1.5, m.RiverWaterTop, "ends", 20, geo.RingLength / 204800, 0.5, 2, falls: RiverFalls.All);
                 if (Environment.GetEnvironmentVariable("NOCHANNELS") != "1")
-                    m.Channels = SeaChannels.Build(m, true, null, int.TryParse(Environment.GetEnvironmentVariable("CHANNELRULES"), out int chRules) ? chRules
-                        : SeaChannels.Version);
+                    m.Channels = SeaChannels.Build(m.Geometry, m.Data, m.Vertical, m.MinSeaDepth,
+                        m.Rivers, m.Coasts != null, m.Islands, true, null);
             }
             return m;
         }

@@ -18,6 +18,12 @@ string appData = Environment.GetFolderPath(Environment.SpecialFolder.Application
 string store = new[] { Environment.GetEnvironmentVariable("EARTH_STORE"), Path.Combine(appData, "VintagestoryData", "ModData", "earth"),
         Path.Combine(appData, "VintagestoryData-agentbridge", "ModData", "earth") }
     .FirstOrDefault(s => !string.IsNullOrEmpty(s) && Directory.Exists(Path.Combine(s, "data")) && Directory.Exists(Path.Combine(s, "glo90")));
+// The overlay files below are repository inputs; only the full river data and dam files are machine data.
+foreach (string name in new[] { "rivers-glo90-snap-2.bin", "rivers-glo90-arms-2.bin" })
+{
+    string path = Path.Combine(root, "earthdata", name);
+    if (!File.Exists(path)) { Console.WriteLine("FAIL required repository overlay is missing: " + path); return 1; }
+}
 bool skipped = false;
 var missing = new List<string>();   // named on the last line, which Run-All shows (Fable's low on 942ef27)
 
@@ -59,16 +65,45 @@ var missing = new List<string>();   // named on the last line, which Run-All sho
     var depths = LakeDepthData.Read(bytes);
     // Lake Geneva: the piece of tile 46N 6E its outlet lies on (lake 41 of that tile in lakes-glo90-5.bin)
     bool geneva = depths.TryGet((46 + 90) * 360 + 6 + 180, 41, out var g);
-    t.Check(expected && depths.Fits(5) && !depths.Fits(4) && depths.Count > 50_000 && geneva && g.FloorMetres > 150 && g.FloorMetres < 320
+    t.Check(expected && LakeOutlineData.MadeFor(5, depths.LakesLength, depths.LakesSha256) && !LakeOutlineData.MadeFor(4, depths.LakesLength, depths.LakesSha256) && depths.Count > 50_000 && geneva && g.FloorMetres > 150 && g.FloorMetres < 320
         && g.SizeMetres > 1000 && !g.Bathymetry,
         $"LakeDepthData: {LakeDepthData.FileName} is the pinned file ({why}), made for lake outlines 5 alone, {depths.Count:N0} pieces; Lake Geneva's floor {g.FloorMetres} m, size {g.SizeMetres} m");
     bytes[bytes.Length / 2] ^= 0x40;
     t.Check(!LakeDepthData.IsExpected(bytes, out _), "LakeDepthData: a changed byte is not the pinned file");
+
+    // lake rules 2's file (EA-0228, decision 0111): Geneva as before; the Great Lakes' open water keeps ETOPO's bed (the
+    // pieces of tiles 43N 88W, Michigan; 43N 78W, Ontario; 47N 87W, Superior), which lake-depths-1.bin gave Superior alone
+    byte[] bytes2 = File.ReadAllBytes(Path.Combine(root, "earthdata", LakeDepthData.FileName2));
+    bool expected2 = LakeDepthData.IsExpected(2, bytes2, out string why2);
+    var depths2 = LakeDepthData.Read(bytes2);
+    static int Tile(int lat, int lon) => (lat + 90) * 360 + lon + 180;
+    bool geneva2 = depths2.TryGet(Tile(46, 6), 41, out var g2);
+    bool mi2 = depths2.TryGet(Tile(43, -88), 0, out var mi), on2 = depths2.TryGet(Tile(43, -78), 255, out var on), su2 = depths2.TryGet(Tile(47, -87), 0, out var su);
+    bool mi1 = depths.TryGet(Tile(43, -88), 0, out var mi1d), on1 = depths.TryGet(Tile(43, -78), 255, out var on1d);
+    t.Check(expected2 && !LakeDepthData.IsExpected(1, bytes2, out _) && LakeOutlineData.MadeFor(5, depths2.LakesLength, depths2.LakesSha256) && depths2.Count > depths.Count && geneva2
+        && g2.FloorMetres == g.FloorMetres && mi2 && mi.Bathymetry && on2 && on.Bathymetry && su2 && su.Bathymetry
+        && mi1 && !mi1d.Bathymetry && on1 && !on1d.Bathymetry,
+        $"LakeDepthData: {LakeDepthData.FileName2} is lake rules 2's pinned file ({why2}), {depths2.Count:N0} pieces; Geneva's floor {g2.FloorMetres} m as in " +
+        $"{LakeDepthData.FileName}; ETOPO's bed for Michigan {mi.Bathymetry} (was {mi1d.Bathymetry}), Ontario {on.Bathymetry} (was {on1d.Bathymetry}), Superior {su.Bathymetry}");
+
+    // lake rules 3's course lake levels (EA-0229, decision 0113): Lake Como's stations from Lecco up the arm (the river data
+    // held them at 274 m) at the lake's 197 m, Suldalsvatnet's at its 67 m
+    byte[] lcBytes = File.ReadAllBytes(Path.Combine(root, "earthdata", LakeCourseLevels.FileName));
+    bool lcExpected = LakeCourseLevels.IsExpected(lcBytes, out string lcWhy);
+    var lc = LakeCourseLevels.Read(lcBytes);
+    var como = lc.Stations().Where(s => s.Lat > 45.84 && s.Lat < 45.89 && s.Lon > 9.34 && s.Lon < 9.395).Select(s => s.LevelMetres).ToList();
+    var suldal = lc.Stations().Where(s => Math.Abs(s.Lat - 59.575) < 0.01 && Math.Abs(s.Lon - 6.69) < 0.02).Select(s => s.LevelMetres).ToList();
+    t.Check(lcExpected && LakeOutlineData.MadeFor(5, lc.LakesLength, lc.LakesSha256) && !LakeOutlineData.MadeFor(4, lc.LakesLength, lc.LakesSha256) && lc.Count > 70_000 && como.Count >= 8 && como.All(l => l == 197.0)
+        && suldal.Count >= 3 && suldal.All(l => l == 67.0),
+        $"LakeCourseLevels: {LakeCourseLevels.FileName} is the pinned file ({lcWhy}), made for lake outlines 5 alone, {lc.Count:N0} stations; " +
+        $"Como's {como.Count} at {string.Join(",", como.Distinct())} m, Suldalsvatnet's {suldal.Count} at {string.Join(",", suldal.Distinct())} m");
 }
 
+ReservoirChecks.Run(t, store);
+LakeBeltPlaces.Run(t, root, store);
 if (store == null)
 {
-    Console.WriteLine("SKIP: no Earth data store on this machine (EARTH_STORE); the dam and water overlay files are not checked");
+    Console.WriteLine($"SKIPPED {2 * DamRemovalData.NewestRules + 4}: dam, water overlay and sea-referee checks need an Earth data store (EARTH_STORE)");
     skipped = true; missing.Add("the data store");
 }
 else
@@ -78,7 +113,7 @@ else
     for (int rules = 1; rules <= DamRemovalData.NewestRules; rules++)
     {
         string path = Path.Combine(glo90, DamRemovalData.FileNameFor(rules));
-        if (!File.Exists(path)) { Console.WriteLine("SKIP: " + DamRemovalData.FileNameFor(rules) + " is not in " + glo90); skipped = true; missing.Add(DamRemovalData.FileNameFor(rules)); continue; }
+        if (!File.Exists(path)) { Console.WriteLine("SKIPPED 2: dam file checks; " + DamRemovalData.FileNameFor(rules) + " is not in " + glo90); skipped = true; missing.Add(DamRemovalData.FileNameFor(rules)); continue; }
         byte[] bytes = File.ReadAllBytes(path);
         bool expected = DamRemovalData.IsExpected(bytes, rules, out string why);
         var data = DamRemovalData.Read(bytes);
@@ -94,7 +129,7 @@ else
     string F(string name) => File.Exists(Path.Combine(root, "earthdata", name)) ? Path.Combine(root, "earthdata", name) : Path.Combine(data2, name);
     if (!File.Exists(F("rivers-glo90.bin")) || !File.Exists(F("rivers-glo90-snap-2.bin")) || !File.Exists(F("rivers-glo90-arms-2.bin")))
     {
-        Console.WriteLine("SKIP: the rivers on GLO-90 or their overlays are not in the store");
+        Console.WriteLine("SKIPPED 2: river snap and arms checks need rivers-glo90.bin in the data store");
         skipped = true; missing.Add("the rivers on GLO-90 and their overlays");
     }
     else
@@ -113,6 +148,9 @@ else
 
 // ---------------------------------------------------------------- the ledger of human works undone (decision 0064)
 LedgerChecks.Run(root, t);
+
+// ---------------------------------------------------------------- the catalogues' vanilla codes in the game's assets (1.23 port P6)
+if (!GameCodeChecks.Run(root, t)) { skipped = true; missing.Add("the game's assets"); }
 
 int code = t.Summary();
 if (skipped) Console.WriteLine("Part skipped, not on this machine: " + string.Join(", ", missing));

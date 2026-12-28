@@ -16,10 +16,10 @@ void Check(bool ok, string msg) { if (!ok) throw new Exception("FAIL: " + msg); 
 bool Near(double a, double b) => Math.Abs(a - b) < 1e-9;
 
 // ---------------------------------------------------------------- aridity from Earth's rainfall (tools/bake_rain.py)
-Check(Near(SoilFertility.Aridity(50, 0), .2) && Near(SoilFertility.Aridity(95, 0), .5) && Near(SoilFertility.Aridity(15, 0), .05), "Rain knots give their aridity");
-Check(Near(SoilFertility.Aridity(37.5, 1), .2), "Summer drought's 25% rain cut is undone");
-Check(SoilFertility.Aridity(0, 0) == 0 && SoilFertility.Aridity(255, 0) == 5, "Rain outside the curve is clamped");
-Check(SoilFertility.Aridity(70, 0) > .29 && SoilFertility.Aridity(70, 0) < .31, "Rain 70 (Earth's hot-desert limit) is an aridity of about 0.3");
+Check(Near(ClimateSampler.Aridity(50, 0), .2) && Near(ClimateSampler.Aridity(95, 0), .5) && Near(ClimateSampler.Aridity(15, 0), .05), "Rain knots give their aridity");
+Check(Near(ClimateSampler.Aridity(37.5, 1), .2), "Summer drought's 25% rain cut is undone");
+Check(ClimateSampler.Aridity(0, 0) == 0 && ClimateSampler.Aridity(255, 0) == 5, "Rain outside the curve is clamped");
+Check(ClimateSampler.Aridity(70, 0) > .29 && ClimateSampler.Aridity(70, 0) < .31, "Rain 70 (Earth's hot-desert limit) is an aridity of about 0.3");
 Check(!SoilFertility.HasSoil(49, 0, 20) && SoilFertility.HasSoil(50, 0, 20), "Arid below an index of 0.2");
 Check(!SoilFertility.HasSoil(200, 0, -10.5) && SoilFertility.HasSoil(200, 0, -10), "Colder than vanilla's grassed topsoil keeps vanilla");
 Check(SoilFertility.Apply(40, 60, 0, 18) == SoilFertility.Floor && SoilFertility.Apply(120, 60, 0, 18) == 120 && SoilFertility.Apply(40, 30, 0, 25) == 40,
@@ -39,7 +39,7 @@ double Vanilla(double rain, double temp)
 {
     var c = data.SampleClimate(lat, lon);
     double t = c.TMean - .0065 * Math.Max(0, data.SampleTerrain(lat, lon).Elev);
-    return (SoilFertility.Aridity(c.Rain, c.DrySummer), SoilFertility.HasSoil(c.Rain, c.DrySummer, t), Vanilla(c.Rain, t), t);
+    return (ClimateSampler.Aridity(c.Rain, c.DrySummer), SoilFertility.HasSoil(c.Rain, c.DrySummer, t), Vanilla(c.Rain, t), t);
 }
 var soil = new (string name, double lat, double lon)[]
 {
@@ -69,14 +69,13 @@ foreach (var (name, lat, lon) in desert)
 var athens = At(37.98, 23.73);
 Check(athens.vanilla < 64, "Vanilla's own fertility puts Athens below its soil threshold (the reported bug)");
 // rules 2: ground columns leave the same deserts without topsoil and keep it on the semi-arid land (no temperature test)
-Check(SoilFertility.RulesVersion >= SoilFertility.GroundRules, "New worlds get the ground-column desert rule");
 Check(SoilFertility.AridGround(49, 0) && !SoilFertility.AridGround(50, 0) && !SoilFertility.AridGround(37.5, 1), "Real desert below an index of 0.2, summer drought undone");
 foreach (var (name, lat, lon) in desert) { var c = data.SampleClimate(lat, lon); Check(SoilFertility.AridGround(c.Rain, c.DrySummer), name + " is a real desert: no topsoil in ground columns"); }
 foreach (var (name, lat, lon) in soil) { var c = data.SampleClimate(lat, lon); Check(!SoilFertility.AridGround(c.Rain, c.DrySummer), name + " keeps its topsoil in ground columns"); }
 // a river's green belt (TerrainModel.RiparianRain lifts the rain towards 145) is no desert
 Check(!SoilFertility.AridGround(5 + (145 - 5) * .5, 0), "Half way into the Nile's green belt is no desert");
 // rules 3: arid land in a river's natural flood keeps its topsoil (FloodplainGrid; tests/FloodplainTests checks the grid)
-Check(SoilFertility.FloodplainRules > SoilFertility.GroundRules && SoilFertility.RulesVersion >= SoilFertility.FloodplainRules, "New worlds get the floodplain rule after the desert rule");
+Check(SoilFertility.RulesVersion >= 3, "New worlds get the floodplain rule (soil rules 3) and with it the desert rule (2)");
 
 // ---------------------------------------------------------------- ranges step 5a: tall grass kept on dry land (ground-cover.json)
 var cover = new GroundCover(File.ReadAllText(Path.Combine(root, "assets/earth/config/ground-cover.json")));
@@ -107,49 +106,6 @@ foreach (var (name, lat, lon, lo, hi) in new (string, double, double, double, do
     Console.WriteLine($"{name,-15} tall grass kept {g:P0}");
     Check(g >= lo - 1e-9 && g <= hi + 1e-9, $"{name} keeps {lo:P0}-{hi:P0} of vanilla's tall grass (got {g:P0})");
 }
-// ---------------------------------------------------------------- grass colour by each place's growing season (GrassPhenology)
-// monthly normals (°C, mm; January first) of a few stations, rounded from the WMO 1991-2020 normals
-foreach (var (name, temps, precip, want) in new (string, double[], double[], int)[]
-{
-    ("Singapore", new double[] { 26.5, 27.1, 27.6, 28, 28.4, 28.3, 27.9, 27.8, 27.7, 27.6, 27, 26.5 }, new double[] { 220, 105, 170, 165, 160, 135, 150, 150, 135, 155, 255, 290 }, GrassPhenology.Evergreen),
-    ("London", new double[] { 5.2, 5.3, 7.6, 9.9, 13.3, 16.5, 18.7, 18.5, 15.7, 12, 8, 5.5 }, new double[] { 55, 41, 42, 44, 49, 45, 45, 50, 49, 69, 59, 55 }, GrassPhenology.Evergreen),
-    ("Seville", new double[] { 10.9, 12.4, 15.6, 17.6, 21.3, 25.6, 28.4, 28.1, 25, 20.4, 15, 11.8 }, new double[] { 66, 52, 40, 48, 26, 9, 1, 5, 23, 58, 85, 90 }, GrassPhenology.SummerDry),
-    ("Astana", new double[] { -14, -14, -7, 5, 13, 19, 21, 19, 12, 4, -5, -12 }, new double[] { 16, 13, 16, 27, 35, 40, 50, 30, 22, 26, 22, 19 }, GrassPhenology.Steppe),
-    ("Riga", new double[] { -2.4, -2.6, 0.6, 6.5, 12, 15.9, 18.4, 17.5, 13, 7.5, 2.8, -0.5 }, new double[] { 44, 36, 34, 37, 44, 64, 79, 83, 74, 68, 57, 47 }, 3),
-    ("Yakutsk", new double[] { -38, -33, -20, -4, 7, 16, 19, 15, 6, -5, -27, -37 }, new double[] { 9, 8, 7, 11, 21, 36, 41, 44, 28, 21, 15, 10 }, 4),
-})
-{
-    int map = GrassPhenology.MapFor(temps, precip);
-    Console.WriteLine($"{name,-15} grass season {GrassPhenology.Codes[map]} (growing share {GrassPhenology.GrowingShare(temps):P0})");
-    Check(map == want, $"{name}'s grass follows {GrassPhenology.Codes[want]} (got {GrassPhenology.Codes[map]})");
-}
-
-// ---------------------------------------------------------------- tall grass through the winter (GrassWinter)
-Check(string.Join(",", GrassWinter.Heights) == "veryshort,short,mediumshort,medium,tall,verytall", "Grass heights in vanilla's order (worldproperties/block/tallgrass.json)");
-Check(GrassWinter.AfterSnow(5) == 1 && GrassWinter.AfterSnow(3) == 1 && GrassWinter.AfterSnow(1) == 1 && GrassWinter.AfterSnow(0) == 0 && GrassWinter.AfterSnow(-1) == 1,
-    "Snow leaves tufts short at most, never removes them, and keeps very short ones");
-// vanilla's block layers (survival worldgen/blocklayers.json "tallgrass", first match)
-Check(GrassWinter.TargetHeight(25, .6, .1) == 5 && GrassWinter.TargetHeight(17, .6, .35) == 4 && GrassWinter.TargetHeight(10, .5, .5) == 3
-    && GrassWinter.TargetHeight(-5, .5, .7) == 2 && GrassWinter.TargetHeight(-5, .5, .9) == 1 && GrassWinter.TargetHeight(-12, .3, 0) == 0
-    && GrassWinter.TargetHeight(-20, .5, 0) == -1 && GrassWinter.TargetHeight(25, .1, 0) == -1, "Regrowth targets vanilla's tall grass heights");
-Check(GrassWinter.GrowChance(4.9, 9) == 0 && GrassWinter.GrowChance(double.NaN, 9) == 0, "No regrowth while the month is below 5 °C");
-for (double t = 5; t < 30; t += 1) Check(GrassWinter.GrowChance(t + 1, 9) >= GrassWinter.GrowChance(t, 9), $"Warmer months regrow no slower ({t} °C)");
-foreach (int days in new[] { 3, 9, 30 })
-{
-    double stages = GrassWinter.GrowChance(10, days) * days * 4.7;
-    Check(Math.Abs(stages - 3) < 1e-9, $"About three stages a month at 10 °C with {days}-day months (got {stages:0.00})");
-}
-// bare grassy soil sprouts again where vanilla's world generation puts grass: most columns on open land, few under forest
-double CoverShare(double forest, int fertility)
-{
-    int n = 0, k = 0;
-    for (int x = 0; x < 200; x++) for (int z = 0; z < 200; z++) { n++; if (GrassWinter.Covers(x, z, forest, .6, 10, fertility)) k++; }
-    return k / (double)n;
-}
-double open = CoverShare(.15, 90), wood = CoverShare(.9, 90);
-Console.WriteLine($"Grass sprouts on {open:P0} of open prairie columns, {wood:P0} under forest");
-Check(open > .7 && wood < .35 && open > 2 * wood, "Grass sprouts again mostly on open land, sparsely under forest");
-Check(CoverShare(.15, 0) == 0, "No grass sprouts on soil vanilla gives no fertility");
 // ---------------------------------------------------------------- soil rules 4: Earth soil (decision 0105, EA-0199)
 {
     string rules4 = File.ReadAllText(Path.Combine(root, "assets/earth/config/soil-rules-v4.json"));
@@ -157,7 +113,7 @@ Check(CoverShare(.15, 0) == 0, "No grass sprouts on soil vanilla gives no fertil
     const int V = Topsoil.VanillaTiers, R = Topsoil.RealisticTiers;
     Topsoil.Tier D(int tiers, string cls, bool arid = false, bool flood = false, double temp = 10, double wet = 0, bool dune = false, double warm = 20)
         => ts.Decide(tiers, new Topsoil.Place { Class = cls, Arid = arid, Flood = flood, Temperature = temp, Dune = dune, WarmestMonth = warm });
-    Check(ts.Version == Topsoil.RulesVersion && Topsoil.RulesVersion > SoilFertility.RulesVersion, "Soil rules 4 follow rules 3");
+    Check(ts.Version == 4 && Topsoil.RulesAsset(4).EndsWith("/soil-rules-v4.json") && SoilFertility.RulesVersion == 3, "A world saved with soil rules 4 reads its own table; they follow rules 3");
     // the class table of section 4.1 (graded with the author, 19 November 2026)
     Check(D(R, "Chernozems") == Topsoil.Tier.BlackEarth && D(V, "Chernozems") == Topsoil.Tier.High, "Chernozems: black earth (realistic), high (vanilla tiers)");
     Check(D(R, "Phaeozems") == Topsoil.Tier.High && D(V, "Phaeozems") == Topsoil.Tier.High, "Phaeozems high in both");
@@ -223,6 +179,86 @@ Check(CoverShare(.15, 0) == 0, "No grass sprouts on soil vanilla gives no fertil
     // the 2' maps and the dune unit come from the data store; the 30" set is optional
     var tiles = Topsoil.TileList(rules4);
     Check(tiles.Count(x => x.File != null) == 1 && tiles.Single(x => x.File != null).Optional && tiles.Where(x => x.Asset != null).All(x => !x.Optional), "Only the 30\" set is optional");
+}
+// ---------------------------------------------------------------- soil rules 5: great floodplains are rich (decision 0164, EA-0495)
+{
+    const string GreatPlains = "earth:config/great-floodplains.bin";
+    string Rules(int v) => File.ReadAllText(Path.Combine(root, "assets/earth/config/soil-rules-v" + v + ".json"));
+    var four = new Topsoil(Rules(4), null, 1);
+    var five = new Topsoil(Rules(5), null, 1);
+    Check(five.Version == Topsoil.RulesVersion && Topsoil.RulesAsset(Topsoil.RulesVersion).EndsWith("/soil-rules-v5.json"), "New worlds read soil rules 5");
+    Topsoil.Place Column(string cls, bool plain, double year = 15, double warm = 25, bool arid = false, bool flood = false, bool dune = false)
+        => new() { Class = cls, GreatFloodplain = plain, Temperature = year, WarmestMonth = warm, Arid = arid, Flood = flood, Dune = dune };
+    var sets = new[] { Topsoil.VanillaTiers, Topsoil.RealisticTiers };
+    var rich = new[] { "Fluvisols", "Cambisols", "Luvisols", "Vertisols", "Kastanozems", "Umbrisols", "Gleysols", "Acrisols", "Alisols", "Lixisols", "Calcisols", "Regosols", "Planosols", "Stagnosols", "Albeluvisols", "Leptosols" };
+    var same = new[] { "Chernozems", "Phaeozems", "Solonchaks", "Gypsisols", "Solonetz", "Arenosols", "Histosols", "Podzols", "Ferralsols", "Plinthosols", "Durisols", "Cryosols" };
+    foreach (int set in sets)
+    {
+        foreach (var c in rich)
+            Check(five.Decide(set, Column(c, true)) == Topsoil.Tier.High && five.Decide(set, Column(c, true, arid: true, flood: true)) == Topsoil.Tier.High, c + " on a great floodplain high, in wet land and dry");
+        foreach (var c in same)
+            Check(five.Decide(set, Column(c, true)) == four.Decide(set, Column(c, false)), c + " on a great floodplain as before");
+        Check(five.Decide(set, Column("Arenosols", true, dune: true)) == Topsoil.Tier.Barren, "Dunes beside a great river stay barren");
+        Check(five.Decide(set, Column("Cambisols", true, arid: true)) == Topsoil.Tier.None, "Desert that the flood does not reach stays bare");
+        Check(five.Decide(set, Column("Fluvisols", false)) == Topsoil.Tier.High && five.Decide(set, Column("Fluvisols", false, 0, 18)) == Topsoil.Tier.Medium && five.Decide(set, Column("Fluvisols", false, warm: double.NaN)) == Topsoil.Tier.Medium,
+            "River silt high where it is warm, medium in the cold and where the warmest month is unknown");
+        var edge = Column("Cambisols", true, arid: true, flood: true); edge.EdgeMost = Topsoil.Tier.Low;
+        Check(five.Decide(set, edge) == Topsoil.Tier.Low, "The soil still thins out where a desert river's flood ends");
+        // everything else as rules 4 decide it, and rules 4 don't know the new input
+        foreach (var c in rich.Concat(same).Append(null)) foreach (bool arid in new[] { false, true }) foreach (bool flood in new[] { false, true }) foreach (bool dune in new[] { false, true })
+            foreach (var (year, warm) in new[] { (-12.0, 15.0), (-9, 5), (-5, 12), (0, 18), (9, 18), (26, 28) })
+            {
+                Topsoil.Tier Four(bool plain) => four.Decide(set, Column(c, plain, year, warm, arid, flood, dune));
+                Topsoil.Tier Five(bool plain) => five.Decide(set, Column(c, plain, year, warm, arid, flood, dune));
+                Check(Four(true) == Four(false), c + ": soil rules 4 know no great floodplains");
+                Check(Five(true) >= Four(false) && Five(false) >= Four(false), c + ": rules 5 never lower a soil");
+                if (c != "Fluvisols") Check(Five(false) == Four(false), c + " away from a great river as before");
+            }
+    }
+    // four months of 10 °C: the boreal climate begins there
+    foreach (var (name, year, warm) in new[] { ("Surgut", -2.5, 17.5), ("Yakutsk", -9.0, 19.5), ("Fairbanks", -2.5, 17.0), ("Norman Wells", -5.5, 17.0) }) Check(Topsoil.Warmth(year, warm) < five.WarmFrom, name + " is cold");
+    foreach (var (name, year, warm) in new[] { ("Riga", 6.5, 18.0), ("Minneapolis", 7.5, 23.0), ("Khabarovsk", 2.5, 21.0), ("Dhaka", 26.0, 29.0) }) Check(Topsoil.Warmth(year, warm) >= five.WarmFrom, name + " is warm");
+    Check(!Rules(4).Contains("greatFloodplain") && Rules(5).Contains("\"greatFloodplains\": \"" + GreatPlains + "\""), "Only soil rules 5 name the map of great floodplains");
+    // the map itself (tools/FloodplainBake): the middle of the great plains is on it, dry and wet; uplands, deserts and the cold north are not
+    var clock = System.Diagnostics.Stopwatch.StartNew();
+    byte[] file = File.ReadAllBytes(Path.Combine(root, "assets", "earth", GreatPlains.Split(':')[1]));
+    long before = GC.GetTotalMemory(true);
+    clock.Restart();
+    var plains = FloodReach.Read(file);
+    clock.Stop();
+    Console.WriteLine($"great-floodplains.bin: {file.Length:N0} bytes, read in {clock.ElapsedMilliseconds} ms, {(GC.GetTotalMemory(true) - before) / 1e6:0.0} MB in memory");
+    Check(file.Length < 3_000_000, "The map of great floodplains stays small");
+    var ground = new Topsoil(Rules(5), null, 1) { GreatFloodplains = plains };
+    foreach (var (name, lat, lon) in new[] { ("Nile delta", 30.85, 31.00), ("Nile delta's east", 30.85, 31.80), ("Beni Suef, Nile", 29.07, 31.08), ("Sindh", 26.00, 68.30), ("Hilla, Mesopotamia", 32.50, 44.60), ("Jianghan", 30.20, 113.00),
+        ("Bengal", 23.50, 89.80), ("Mekong delta", 10.20, 105.60), ("Ganges at Patna", 25.68, 85.20), ("Mississippi at Clarksdale", 34.25, -90.70), ("Po at Cremona", 45.05, 10.10) })
+        Check(ground.OnGreatFloodplain(lat, lon), name + " is on a great floodplain");
+    foreach (var (name, lat, lon) in new[] { ("Poltava", 49.60, 34.55), ("Western Desert", 26.5, 28.5), ("Amazon upland", -5.5, -66.5), ("Deccan", 18.0, 76.0), ("Goettingen", 51.53, 9.93),
+        ("Surgut, Ob", 61.20, 73.40), ("Yakutsk, Lena", 62.00, 129.80), ("Fort Yukon", 66.50, -145.20), ("Mackenzie delta", 68.40, -134.50),
+        // level land that a flood of an endless reach came to along a contour (FloodBake.FallGrowth): 130 km from the Sutlej, 85 km from the Ravi, 250 km from the Amu Darya
+        ("south of the Sutlej", 29.80, 75.20), ("between Ravi and Sutlej", 31.05, 73.34), ("Karakum", 39.40, 58.00) })
+        Check(!ground.OnGreatFloodplain(lat, lon), name + " is on none");
+}
+// ---------------------------------------------------------------- soil edges (EA-0469): the map's straight cell sides wander by blocks
+{
+    string rules4 = File.ReadAllText(Path.Combine(root, "assets/earth/config/soil-rules-v4.json"));
+    Topsoil Soil(bool wanders) => new(rules4, new GroundData(), 7) { WandersAtEdges = wanders };
+    Topsoil still = Soil(false), now = Soil(true);
+    Check(still.AskedAt(1234, -77, 4447) == (1234, -77), "Soil edge rules 0 ask at the block itself");
+    foreach (double perDegree in new[] { 1112.0, 4447, 11119 })
+    {
+        // a map border along x = 0: how long does the border run straight, and does it stay near its place?
+        double most = 0;
+        int run = 0, longest = 0, at = int.MinValue, turns = 0;
+        for (int z = 0; z < 4000; z++)
+        {
+            int edge = Enumerable.Range(-40, 80).First(x => now.AskedAt(x, z, perDegree).X >= 0);
+            most = Math.Max(most, Math.Abs(edge));
+            if (edge != at) turns++; run = edge == at ? run + 1 : 1; at = edge; longest = Math.Max(longest, run);
+        }
+        double cell = perDegree / 120;
+        Console.WriteLine($"cells of {cell:0} blocks: a straight border wanders up to {most:0} blocks, at most {longest} in one line, {4000.0 / turns:0.0} on average");
+        Check(longest <= 30 && turns > 1000 && most <= 17 && most >= 3 && most <= .6 * cell + 3.5, $"A straight border wanders ({longest} in line, {most} blocks away, cells of {cell:0})");
+    }
 }
 Console.WriteLine($"SoilTests: {passed} checks passed");
 return 0;

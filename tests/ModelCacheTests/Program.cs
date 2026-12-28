@@ -13,13 +13,22 @@ static class Program
         Console.WriteLine("FAIL: " + what);
     }
 
-    static int Main()
+    static int Main(string[] args)
     {
+        // "layout" after the root: only the digest of the rivers as this code lays them out (LayoutChecks)
+        if (args.Length > 1 && args[1] == "layout") return Result(LayoutChecks.Run(Path.GetFullPath(args[0]), Check));
         CellIndexMatchesSerial();
         ParallelWorkCoversEveryItemOnce();
         CacheRoundTrip();
+        string root = Path.GetFullPath(args.Length > 0 ? args[0] : ".");
+        KeptRiversChecks.Run(root, Check);
+        return Result(LayoutChecks.Run(root, Check));
+    }
+
+    static int Result(int skipped)
+    {
         Console.WriteLine(failures == 0 ? $"ModelCacheTests: {checks} checks passed" : $"ModelCacheTests: {failures} of {checks} checks failed");
-        return failures == 0 ? 0 : 1;
+        return failures > 0 ? 1 : skipped > 0 ? 3 : 0;
     }
 
     /// <summary>Random rectangles (runs of the same cell, overlaps, negative cells, wide items) against a serial build.</summary>
@@ -167,6 +176,38 @@ static class Program
                 Check(!threw && read == null && opened?.Problem != null, $"a header with inputs length {badLength} is refused without an exception");
             }
 
+            // a length that would run into the file's own hash is refused too
+            byte[] late = new byte[] { 7 };
+            string lateKey = ModelCache.KeyOf(late);
+            using (var body = new MemoryStream())
+            {
+                using (var w = new BinaryWriter(body, System.Text.Encoding.UTF8, true))
+                {
+                    w.Write(0x434D4145u); w.Write(ModelCache.FormatVersion); w.Write(lateKey); w.Write(late.Length); w.Write(late);
+                    w.Write(1); w.Write("part"); w.Write(20); w.Write(new byte[4]);
+                }
+                byte[] b = body.ToArray();
+                File.WriteAllBytes(ModelCache.PathOf(folder, lateKey), b.Concat(System.Security.Cryptography.SHA256.HashData(b)).ToArray());
+            }
+            Check(ModelCache.Open(folder, late).Problem != null, "a part longer than what is left before the hash is refused");
+            File.Delete(ModelCache.PathOf(folder, lateKey));
+
+            // a part that can't be written: the start has it all the same, says so, and the next one builds it again
+            foreach (Exception fault in new Exception[] { new IOException("full"), new OutOfMemoryException("none left") })
+            {
+                var c7 = ModelCache.Open(folder, new byte[] { 7, (byte)fault.Message.Length });
+                int had = built;
+                var v7 = ModelCache.Use(c7, "part", Build, (w, v) => { w.Write(v.Length); throw fault; }, Read);
+                ModelCache.Use(c7, "other", Build, Write, Read);
+                Check(Bits(v7, data) && built == had + 2 && c7.Built.SequenceEqual(new[] { "other" }) && c7.NotKept == "part (" + fault.Message + ")", "a part that can't be written is still the built one: " + c7.NotKept);
+                Check(c7.Save() == null, "the other part is saved");
+                var c8 = ModelCache.Open(folder, c7.Inputs);
+                ModelCache.Use(c8, "part", Build, Write, Read);
+                ModelCache.Use(c8, "other", Build, Write, Read);
+                Check(c8.Problem == null && c8.NotKept == null && c8.Built.SequenceEqual(new[] { "part" }) && c8.Reused.SequenceEqual(new[] { "other" }), "the next start builds only that part");
+                File.Delete(ModelCache.PathOf(folder, c7.Key));
+            }
+
             // no cache: always built
             int before = built;
             ModelCache.Use(null, "part", Build, Write, Read);
@@ -186,6 +227,19 @@ static class Program
             int files = Directory.GetFiles(folder, "model-*.bin").Length;
             Check(files == ModelCache.KeepFiles, $"the folder keeps {ModelCache.KeepFiles} files ({files})");
             Check(File.Exists(ModelCache.PathOf(folder, last.Key)), "the file just saved is kept");
+
+            // pruning by size: files past KeepBytes go, the one just used stays though it is the oldest and itself too big
+            foreach (string f in Directory.GetFiles(folder, "model-*.bin"))
+                if (f != ModelCache.PathOf(folder, last.Key)) File.Delete(f);
+            string[] big = { "a", "b", "c" };
+            for (int i = 0; i < big.Length; i++)
+            {
+                using (var f = File.Create(ModelCache.PathOf(folder, big[i]))) f.SetLength(ModelCache.KeepBytes / 2);
+                File.SetLastWriteTimeUtc(ModelCache.PathOf(folder, big[i]), DateTime.UtcNow.AddMinutes(i - 100));
+            }
+            Check(ModelCache.Open(folder, BitConverter.GetBytes(999)).Save() == null, "save over big files");
+            Check(File.Exists(ModelCache.PathOf(folder, last.Key)) && File.Exists(ModelCache.PathOf(folder, "c")) && !File.Exists(ModelCache.PathOf(folder, "a"))
+                && !File.Exists(ModelCache.PathOf(folder, "b")), "only what fits the folder's size stays");
         }
         finally
         {

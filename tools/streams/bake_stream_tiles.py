@@ -1,4 +1,4 @@
-"""EA-0131 (decision 0061): streams-glo90-<n>.bin, the streams layer's tiles (src/Core/StreamData.cs has the layout).
+"""EA-0131 (decision 0061): streams-glo90-<n>.bin, the streams layer's tiles (src/Streams/Core/StreamData.cs has the layout).
 
 From tools/RiverSnap's output on build_stream_input.py's file (the streams first, then the frozen large rivers): the
 streams grouped into systems (each tree down to its outlet), each stored in the 1° tile of its outlet; each tile lists the

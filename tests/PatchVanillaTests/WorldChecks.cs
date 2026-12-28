@@ -29,10 +29,10 @@ static partial class Checks
             return save;
         }
         byte[] marked = { 1 }, record = { 8, 1 };
-        Check(EarthMapSystem.IsNewWorld(Save(true, null, null)), "a new save is a new world");
-        Check(EarthMapSystem.IsNewWorld(Save(false, marked, null)), "a world whose first start stopped (marker set, no Cylinder World record) is resumed as new");
-        Check(!EarthMapSystem.IsNewWorld(Save(false, marked, record)), "a world that ran with Cylinder World keeps its played chunks though the marker was left behind");
-        Check(!EarthMapSystem.IsNewWorld(Save(false, System.Array.Empty<byte>(), null)) && !EarthMapSystem.IsNewWorld(Save(false, null, null)),
+        Check(WorldOptions.IsNewWorld(Save(true, null, null)), "a new save is a new world");
+        Check(WorldOptions.IsNewWorld(Save(false, marked, null)), "a world whose first start stopped (marker set, no Cylinder World record) is resumed as new");
+        Check(!WorldOptions.IsNewWorld(Save(false, marked, record)), "a world that ran with Cylinder World keeps its played chunks though the marker was left behind");
+        Check(!WorldOptions.IsNewWorld(Save(false, System.Array.Empty<byte>(), null)) && !WorldOptions.IsNewWorld(Save(false, null, null)),
             "a world whose marker is cleared, or that never had one, is no new world");
         Check(EarthMapSystem.CylinderRecordKey == "cylinderworld-seam", "Cylinder World's record is its seam params (CylinderWorldCore's SaveKey)");
     }

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- (SU-0013 plan 7.1, "the ruler is outside the branch") The ruler: level A's digest over the matrix, offline
+       (dotnet EarthRuler.dll ...) and as a server mod beside Earth (modinfo.json, the same DLL). It is always built from the
+       ruler commit (tools/Invoke-Ruler.ps1 checks that commit out), against that commit's EarthMap.dll; at run time only the
+       candidate's EarthMap.dll is put beside it. EarthMap is referenced, never copied (Private false). Never for a player's game. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>12</LangVersion><Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings><RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost><NoWarn>CA1416</NoWarn>
+    <AssemblyName>EarthRuler</AssemblyName><RootNamespace>EarthRuler</RootNamespace>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences><UseSharedCompilation>false</UseSharedCompilation>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <NetCoreRuntimeDir>$([System.IO.Directory]::GetDirectories('$(NetCoreRoot)shared\Microsoft.NETCore.App', '10.*')[0])</NetCoreRuntimeDir>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+    <!-- the ruler commit's own build of Earth (tools/Invoke-Ruler.ps1 passes it) -->
+    <EarthDll Condition="'$(EarthDll)' == ''">$(MSBuildThisFileDirectory)..\..\bin\Release\mod\EarthMap.dll</EarthDll>
+    <UserRuntimeConfig>$(MSBuildThisFileDirectory)runtimeconfig.template.json</UserRuntimeConfig>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- the coverage project (Coverage/) is a project of its own -->
+    <Compile Remove="Coverage\**" />
+    <None Remove="Coverage\**" />
+    <Compile Remove="CompiledCompare\**" />
+    <None Remove="CompiledCompare\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(NetCoreRuntimeDir)\System.*.dll" Exclude="$(NetCoreRuntimeDir)\System.Private.*.dll;$(NetCoreRuntimeDir)\System.IO.Compression.Native.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.Private.CoreLib.dll;$(NetCoreRuntimeDir)\netstandard.dll;$(NetCoreRuntimeDir)\mscorlib.dll" Private="false" />
+    <Reference Include="EarthMap"><HintPath>$(EarthDll)</HintPath><Private>false</Private></Reference>
+    <Reference Include="VintagestoryAPI"><HintPath>$(VintageStoryPath)\VintagestoryAPI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="protobuf-net"><HintPath>$(VintageStoryPath)\Lib\protobuf-net.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(VintageStoryPath)\Lib\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(VintageStoryPath)\Lib\0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

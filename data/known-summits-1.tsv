@@ -1,0 +1,14 @@
+# Earth's built-in summits (KnownSummits.Peaks; decision 0032): peaks the 30 arc-second means lose, raised to their surveyed height
+# by a bounded cap of radius_m metres round lat/lon (degrees), in this order. Height in metres.
+# Written by tests/SpawnDistributionTests write-tables from the compiled-in array of Earth 34d50ffa (SU-0013 P-D, docs/architecture/target.md 18.4).
+# Each number is the shortest text that reads back to the same double.
+name	lat	lon	height	radius_m
+Everest	27.9881	86.925	8849	1400
+Lhotse	27.9617	86.933	8516	1400
+Makalu	27.8897	87.0883	8485	3000
+K2	35.8808	76.5158	8611	3000
+Mont Blanc	45.8326	6.8652	4808	3000
+Fuji	35.3606	138.7274	3776	3000
+Kilimanjaro	-3.0674	37.3556	5895	3000
+Denali	63.0695	-151.0074	6190	3000
+Aconcagua	-32.6532	-70.0109	6961	3000

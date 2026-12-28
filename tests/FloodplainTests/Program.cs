@@ -5,6 +5,13 @@ using EarthMap.Core;
 // Earth's arid floodplains (decision 0048, soil rules 3; tools/FloodplainBake, assets/earth/config/floodplains.bin): the
 // format, then the shipped grid at known places.
 string root = args.Length > 0 ? Path.GetFullPath(args[0]) : Directory.GetCurrentDirectory();
+if (args.Contains("write-reach"))
+{
+    // the players' part of the grid (assets/earth/config/flood-reach.bin), after a new bake of floodplains.bin
+    var whole = FloodplainGrid.Read(File.ReadAllBytes(Path.Combine(root, "assets/earth/config/floodplains.bin")));
+    File.WriteAllBytes(Path.Combine(root, "assets/earth/config/flood-reach.bin"), FloodReach.Write(whole));
+    return;
+}
 int passed = 0;
 void Check(bool ok, string msg) { if (!ok) throw new Exception("FAIL: " + msg); passed++; }
 bool Near(double a, double b, double tol = 1e-9) => Math.Abs(a - b) < tol;
@@ -139,4 +146,10 @@ foreach (var (name, lat, lon) in new[]
     if (wet > 0) Console.WriteLine("flood near the Suez spot: " + string.Join(" ", wetAt));
     Check(wet == 0, $"No flood on the plain around the Suez spot ({wet} of 189 samples)");
 }
+FloodGreenChecks.Run(root, grid, Check);
+WateredFloodChecks.Run(root, grid, Check);
+TownFloodChecks.Run(root, grid, Check);
+FloodEdgeChecks.Run(root, Check);
+LakeBeltChecks.Run(root, Check);
+DesertEdgeChecks.Run(root, Check);
 Console.WriteLine($"FloodplainTests: {passed} checks passed");

@@ -1,0 +1,461 @@
+# Where a species is known to live (in) or not to live (out), one per line, read by Program.cs: key | latitude | longitude | in or out | place
+# (decision 0124). From floras and range maps, not from the bake: each line is a place the ranges once got wrong, or that a rule could get wrong.
+plant/allium-sativum|45|9|in|Lombardy
+plant/allium-sativum|67|27|out|Lapland
+plant/carnegiea-gigantea|32.2|-111.2|in|Tucson
+plant/floralzonescaperegion/droseraregia|-33.6|19.1|in|Bainskloof
+plant/floralzonescaperegion/droseraregia|-34|23|out|Knysna
+plant/floralzonescaperegion/elytropappusrhinocerotis|-32.2|22.6|in|the Nuweveld escarpment
+plant/floralzonescaperegion/elytropappusrhinocerotis|-30|22|out|Bushmanland
+plant/floralzonescaribbeanregion/harrisiaportoricensis|18|-66.5|in|Puerto Rico
+plant/floralzonescaribbeanregion/harrisiaportoricensis|19|-71|out|Hispaniola
+plant/floralzonescaribbeanregion/pinguiculagigantea|18|-96.8|in|Oaxaca's Mazateca
+plant/floralzonescaribbeanregion/sabaletonia|27.2|-81.4|in|the Lake Wales Ridge
+plant/floralzonescentralaustralianregion/eremophilalatrobei|-24|134|in|the Centre
+plant/floralzonescentralaustralianregion/eremophilalatrobei|-33.5|151|out|Sydney
+plant/floralzonescentralaustralianregion/eucalyptussocialis|-34.5|140.5|in|the Murray mallee
+plant/floralzonescentralaustralianregion/eucalyptussocialis|-13|131|out|Darwin
+plant/floralzonescentralaustralianregion/swainsonaformosa|-31|137|in|Roxby Downs
+plant/floralzonescentralaustralianregion/swainsonaformosa|-12.6|132.5|out|Arnhem Land
+plant/floralzonescircumborealregion/ascophyllumnodosum|53.3|-9.6|in|Connemara
+plant/floralzonescircumborealregion/ascophyllumnodosum|52|-106|out|Saskatchewan
+plant/floralzonescircumborealregion/cirsiumhelenioides|57|-3.8|in|the Highlands
+plant/floralzonescircumborealregion/cirsiumhelenioides|61.5|23.8|in|Tampere
+plant/floralzonescircumborealregion/cirsiumhelenioides|41.9|12.8|out|Rome
+plant/floralzonescircumborealregion/digitalispurpurea|60.4|5.5|in|Bergen
+plant/floralzonescircumborealregion/humuluslupulus|51|10|in|Germany
+plant/floralzonescircumborealregion/rosamajalis|61.5|23.8|in|Tampere
+plant/floralzonescosmopolitanregion/acrostichumaureum|5.5|-55.5|in|the Surinam coast
+plant/floralzonescosmopolitanregion/acrostichumaureum|-3.1|-60|out|Manaus
+plant/floralzonescosmopolitanregion/lagunculariaracemosa|-3.1|-60|out|Manaus
+plant/floralzonescosmopolitanregion/phragmitesaustralis|52.5|5.7|in|Flevoland
+plant/floralzonesmediterraneanregion/centaureagymnocarpa|42.77|10.2|in|Elba, beside Capraia
+plant/floralzonesmediterraneanregion/centaureagymnocarpa|43.5|11.3|out|Tuscany
+plant/floralzonesmediterraneanregion/cynaracardunculus|37.5|-5|in|Andalusia
+plant/floralzonesmediterraneanregion/cynaracardunculus|50.8|4.4|out|Brussels
+plant/floralzonesmediterraneanregion/drosophyllumlusitanicum|36.2|-5.6|in|Algeciras
+plant/floralzonesmediterraneanregion/drosophyllumlusitanicum|40.5|-1|out|Teruel
+plant/floralzonesmediterraneanregion/euphorbiamyrsinites|50.4|30.4|out|Kyiv
+plant/floralzonesmediterraneanregion/vitisvinifera|37.0|-6.4|in|the Donana
+plant/glycine-max|35|114|in|Henan
+plant/glycine-max|31|91|out|Lhasa
+plant/linum-usitatissimum|65|-18.5|out|Iceland
+plant/malus-domestica|65|28|out|northern Finland
+plant/oryza-sativa|30.5|120.5|in|the lower Yangzi
+plant/oryza-sativa|10.5|105.5|in|the Mekong delta
+plant/oryza-sativa|40.4|-3.7|out|Castile
+plant/oryza-sativa|14.5|-4.2|out|the inland Niger delta, whose rice is another species
+plant/sorghum-bicolor|14.1|38.7|in|Aksum
+plant/sorghum-bicolor|-22.2|29.4|in|Mapungubwe
+plant/sorghum-bicolor|-33.9|18.5|out|the Cape
+plant/sorghum-bicolor|0.5|25.2|out|the rainforest at Kisangani
+plant/cenchrus-americanus|14.4|-3.5|in|the Dogon country
+plant/cenchrus-americanus|40.4|-3.7|out|Castile
+plant/eleusine-coracana|0.6|34.3|in|Kakapel by Mount Elgon
+plant/eragrostis-tef|14.1|38.7|in|Aksum
+plant/eragrostis-tef|2|45.3|out|Mogadishu
+plant/dioscorea-cayenensis|7.4|3.9|in|Ibadan
+plant/dioscorea-cayenensis|12|8.5|out|Kano
+plant/panicum-miliaceum|54.2|24.2|in|Merkine in Lithuania
+plant/panicum-miliaceum|51.5|-0.1|out|London
+plant/setaria-italica|34.3|108.9|in|Xi'an
+plant/solanum-tuberosum|-15.8|-69.9|in|Lake Titicaca
+plant/solanum-tuberosum|-42.6|-73.9|in|Chiloe
+plant/solanum-tuberosum|-53.2|-70.9|out|the Strait of Magellan
+plant/solanum-lycopersicum|24.8|-107.4|in|Sinaloa
+plant/solanum-lycopersicum|27|-113|out|Baja California
+plant/cucurbita-moschata|14.2|-88|in|the highlands of Honduras
+plant/citrullus-lanatus|34.8|114.3|in|Kaifeng
+plant/citrullus-lanatus|12.4|-1.5|out|Ouagadougou
+plant/cucumis-melo|39.5|67|in|Samarkand
+plant/cucumis-melo|-1.3|36.8|out|Nairobi
+plant/fagopyrum-esculentum|25|102.7|in|Yunnan
+plant/fagopyrum-esculentum|55.8|37.6|out|Moscow
+plant/persea-americana|14.6|-90.5|in|the highlands of Guatemala
+plant/persea-americana|22.5|-80|out|Cuba
+plant/citrus-limon|38.1|13.3|in|Palermo
+plant/citrus-limon|28.6|77.2|out|Delhi
+plant/prunus-armeniaca|43.1|77|in|Almaty
+plant/prunus-armeniaca|51.1|71.4|out|the Kazakh steppe
+plant/ficus-carica|38|23.7|in|Attica
+plant/ficus-carica|52.6|1.3|out|Norwich
+plant/eleocharis-dulcis|-3.2|114.7|in|the swamps of Banjar
+plant/zizania|46.5|-93.5|in|the lakes of Minnesota
+plant/eutrema-japonicum|36.3|137.9|in|Nagano
+plant/oryza-sativa|25|102.7|in|Kunming
+plant/oryza-sativa|39.7|140.1|in|Akita
+plant/oryza-sativa|43.1|141.4|out|Sapporo
+plant/cucumis-melo|34.7|135.5|in|Osaka
+plant/sorghum-bicolor|-21.6|21.8|out|Ghanzi in the Kalahari
+plant/sorghum-bicolor|3.1|43.6|out|Baidoa
+plant/setaria-italica|42.2|42.3|in|Imereti
+plant/solanum-lycopersicum|34|-118.2|out|Los Angeles
+plant/citrus-aurantiifolia|16.9|96.2|in|Pegu
+plant/zizania|47.7|-116.8|out|Coeur d'Alene
+plant/ipomoea-aquatica|-31.9|116|out|Perth
+plant/prunus-avium|53|18|in|Poland
+plant/prunus-avium|65|28|out|northern Finland
+plant/prunus-persica|31|118|in|the lower Yangzi
+plant/prunus-persica|36|115|in|the north China plain
+plant/pyrus-communis|47.5|1.5|in|the Loire
+plant/pyrus-communis|65|28|out|northern Finland
+plant/rubus-chamaemorus|57.2|9.9|in|Vendsyssel
+plant/rubus-chamaemorus|62|90|in|the middle Yenisei
+plant/rubus-chamaemorus|55.4|10.4|out|Funen
+plant/triticum-spelta|48.5|9.5|in|Swabia
+plant/triticum-spelta|38|23.5|out|Attica
+tree/game:abieskoreana|35.35|127.7|in|Jirisan
+tree/game:abieskoreana|39|126|out|Pyongyang
+tree/game:acaciaaneura|-25|125|in|Western Australia's interior
+tree/game:acaciaaneura|-12.6|132.5|out|Arnhem Land
+tree/game:acaciaaneura|-33.5|151|out|Sydney
+tree/game:acaciatetragonophylla|-12.6|132.5|out|Arnhem Land
+tree/game:saxaul|30.3|35.15|in|the Arava
+tree/game:saxaul|31.0|33.8|in|the dunes of northern Sinai
+tree/game:saxaul|29.9|32.4|in|the desert at Suez, west of the Gulf
+tree/game:saxaul|30.8|31.0|out|the Nile delta
+tree/game:saxaul|25.7|32.6|out|the Nile at Luxor
+tree/game:saxaul|33.0|35.35|out|Upper Galilee
+tree/game:saxaul|32.4|34.93|out|the Sharon
+tree/game:saxaul|31.72|34.98|out|the west side of the Judean hills
+tree/game:aspen|52.3|104.5|in|Irkutsk
+tree/game:aspen|48.5|135|in|Khabarovsk
+tree/game:azobe|4.1|9.8|in|Douala
+tree/game:azobe|6.3|-10.5|in|Monrovia
+tree/game:azobe|9.5|18|out|southern Chad
+tree/game:baldcypress|30.2|-91.3|in|the Atchafalaya
+tree/game:baldcypress|41.9|-89|out|northern Illinois
+tree/game:baldcypress|42.5|-76|out|the Finger Lakes
+tree/game:beech|41.8|43.5|in|Borjomi, Georgia
+tree/game:beech|36.5|52|in|the Alborz, Iran
+tree/game:beech|39.9|140.8|in|northern Honshu
+tree/betula-pendula|57|25|in|Vidzeme
+tree/betula-pendula|-41.2|-71.4|out|Bariloche
+tree/betula-pendula|-46|-72|out|Aysén
+tree/game:betulaplatyphylla|53|108|in|Baikal
+tree/game:betulaplatyphylla|60|15|out|Sweden
+tree/game:betulaplatyphylla|40|115.5|in|the mountains west of Beijing
+tree/game:bluespruce|39.0|-106.3|in|the Colorado Rockies
+tree/game:bluespruce|40.5|-103|out|the plains of Colorado
+tree/game:bristleconepine|39.2|-106.2|in|the Colorado Rockies
+tree/game:bristleconepine|38.5|-101|out|the plains of Kansas
+tree/game:catalpa|31|-87.5|in|southern Alabama
+tree/game:catalpa|31|-97|out|central Texas
+tree/game:cedar|46.5|10.1|in|the Engadin
+tree/game:cedar|51|10|out|Thuringia
+tree/game:coastdouglasfir|47.8|-123.9|in|Olympic Peninsula
+tree/game:coastdouglasfir|64.8|-153|out|inner Alaska
+tree/game:cocosnucifera|9.5|76.4|in|Kerala
+tree/game:cocosnucifera|25|79|out|central India
+tree/game:dacrydiumcupressinum|-43.4|170.2|in|Westland
+tree/game:dwarfbirch|67.5|18.5|in|Abisko
+tree/game:dwarfbirch|57|25|out|Latvia
+tree/game:englishoak|56.5|-5.5|in|Argyll
+tree/game:eucalyptuscamaldulensis|-34.2|141.5|in|the Murray
+tree/game:honeylocust|40|-89|in|Illinois
+tree/game:honeylocust|44|-72.7|out|Vermont
+tree/game:kapok|6.5|-1.5|in|Kumasi, Ghana
+tree/game:kapok|-3.1|-60|in|Manaus
+tree/game:kapok|4.5|-74.0|out|Bogota's plateau
+tree/game:kauri|-35.6|173.6|in|Waipoua, Northland
+tree/game:kauri|-40.5|175.7|out|Wairarapa
+tree/game:lagunculariaracemosa|18.4|-66.1|in|San Juan, Puerto Rico
+tree/game:larch|66|125|in|Yakutia
+tree/game:larch|46.5|10.2|in|the Engadin
+tree/game:larixkaempferi|36.2|138|in|the Japanese Alps
+tree/game:larixkaempferi|43.3|142.5|out|Hokkaido
+tree/game:laurusnobilis|41.5|-8.5|in|northern Portugal
+tree/game:laurusnobilis|48.2|-3|out|Brittany
+tree/game:laurusnobilis|48.8|2.4|out|Paris
+tree/game:leadwood|-24|31.5|in|Kruger
+tree/game:leadwood|-33|20|out|the Cape
+tree/game:mahogany|-14.5|-39.5|out|the coast of Bahia
+tree/game:metasequoiaglyptostroboides|30.2|108.9|in|Lichuan
+tree/game:metasequoiaglyptostroboides|26|115|out|Jiangxi
+tree/game:norwaymaple|55.3|11.6|in|Zealand
+tree/game:nothofagusmenziesii|-45.3|167.3|in|Fiordland
+tree/game:piceaglauca|64.8|-147.7|in|Fairbanks
+tree/game:podocarpustotara|-43.0|171.0|in|Westland
+tree/game:quercuscostaricensis|9.55|-83.75|in|Cerro de la Muerte
+tree/game:quercuscostaricensis|14.8|-84.5|out|Mosquitia
+tree/game:quercuspetraea|52.0|-9.6|in|Killarney
+tree/game:quercuspetraea|52.9|-4.0|in|Snowdonia
+tree/game:quercuspetraea|59.5|5.9|in|western Norway
+tree/game:quercuspetraea|60|40|out|the Vologda taiga
+tree/game:redcedar|49.3|-124.8|in|Vancouver Island
+tree/game:redcedar|55.4|-131.5|in|Ketchikan
+tree/game:redcedar|64.8|-153|out|inner Alaska
+tree/game:redcedar|52.5|-108|out|Saskatchewan prairie
+tree/game:redwoodpine|40.3|-124.0|in|Humboldt
+tree/game:redwoodpine|36.2|-121.7|in|Big Sur
+tree/game:redwoodpine|37.1|-122.2|in|the Santa Cruz Mountains
+tree/game:redwoodpine|41.8|-124.1|in|Jedediah Smith
+tree/game:redwoodpine|36.5|-119|out|the San Joaquin
+tree/game:rhizophoramangle|-3.1|-60|out|Manaus
+tree/game:sal|23.3|85.3|in|Ranchi
+tree/game:sal|30.1|78.2|in|Rishikesh
+tree/game:sal|10.2|77.0|out|the southern Ghats
+tree/game:scotspine|60|90|in|the middle Yenisei
+tree/game:spruce|60|90|in|the middle Yenisei
+tree/game:treeheather|-0.3|37.2|in|Mount Kenya
+tree/game:treeheather|42.1|9.1|in|Corsica
+tree/game:treeheather|-4|22|out|Congo basin
+tree/game:truefir|33.8|133|in|Shikoku (Abies firma)
+tree/game:truefir|38.5|-89|out|southern Illinois
+tree/game:tuja|46.5|-84.3|in|Sault Ste. Marie
+tree/game:tuja|38.5|-89|out|southern Illinois
+tree/game:walnut|41.5|73|in|Arslanbob, Kyrgyzstan
+tree/game:walnut|37|50|in|Gilan, Iran
+tree/game:walnut|56|9|out|Jutland
+tree/game:willow|52.3|104.5|in|Irkutsk
+tree/game:yew|48.0|-123.8|in|Olympic Peninsula (Taxus brevifolia)
+tree/game:yew|36.4|138.5|in|Honshu (Taxus cuspidata)
+tree/game:yew|60.2|20|in|Aland
+tree/game:yew|66.5|26|out|Lapland
+tree/game:yew|58|50|out|Vyatka
+tree/game:yew|62|42|out|the northern Dvina
+tree/game:yew|61.5|23.8|out|Tampere
+tree/game:mahogany|-19.2|-40.2|out|Espirito Santo, planted
+plant/floralzonescaribbeanregion/sabalmiamiensis|25.6|-80.4|in|the pine rockland by Miami
+plant/floralzoneseastasiaticregion/cycasrevoluta|26.6|128.1|in|Okinawa
+plant/floralzonesmediterraneanregion/chamaeropshumilis|36.8|-2.2|in|Cabo de Gata
+tree/game:horsechestnut|39.9|21.1|in|the Pindus
+tree/game:pinushalepensis|41.3|1.8|in|the coast by Barcelona
+tree/game:pinushalepensisshrub|41.3|1.8|in|the coast by Barcelona
+plant/leontopodium-nivale|46.6|8.0|in|the Bernese Alps
+tree/game:mountainpine|46.65|10.2|in|the Swiss National Park
+# the plants of Wildcraft: Fruits and Nuts (EA-0374)
+plant/vitis-vinifera|37.4|-5.98|in|Seville
+plant/vitis-vinifera|47.0|4.85|in|Beaune
+plant/vitis-vinifera|49.95|7.9|in|Ruedesheim on the Rhine
+plant/vitis-vinifera|35.65|138.73|in|Katsunuma in Kai
+plant/vitis-vinifera|33.6|130.5|out|Fukuoka
+plant/vitis-vinifera|60.2|25|out|Helsinki
+plant/juglans-regia|46.5|6.6|in|Lausanne
+plant/juglans-regia|41.35|73.0|in|Arslanbob, Kyrgyzstan
+plant/juglans-regia|63.4|10.4|out|Trondheim
+plant/castanea-sativa|46.1|8.8|in|the Ticino
+plant/castanea-sativa|42.3|9.3|in|the Castagniccia of Corsica
+plant/castanea-sativa|52.2|21|out|Warsaw
+plant/prunus-amygdalus|37.5|14|in|central Sicily
+plant/prunus-amygdalus|53.5|10|out|Hamburg
+plant/pistacia-vera|36.2|37.1|in|Aleppo
+plant/pistacia-vera|48.85|2.35|out|Paris
+plant/cydonia-oblonga|41.7|44.8|in|Tbilisi
+plant/prunus-domestica|48.2|16.4|in|Vienna
+plant/prunus-domestica|54.5|9.6|in|Hedeby
+plant/pinus-pinea|41.75|12.35|in|the coast by Rome
+plant/pinus-pinea|52.5|13.4|out|Berlin
+plant/ziziphus-jujuba|36.5|114.5|in|the plain of Hebei
+plant/eriobotrya-japonica|30.5|104|in|Sichuan
+plant/eriobotrya-japonica|40.4|-3.7|out|Madrid
+plant/theobroma-cacao|18.0|-93.4|in|Tabasco
+plant/theobroma-cacao|6.7|-1.6|out|Kumasi
+plant/theobroma-cacao|19.4|-99.1|out|the Valley of Mexico
+plant/capsicum-annuum|17.0|-96.7|in|Oaxaca
+plant/capsicum-annuum|47.5|19|out|Budapest
+plant/solanum-melongena|28.6|77.2|in|Delhi
+plant/solanum-melongena|37.4|-5.98|in|Seville
+plant/solanum-melongena|52.4|4.9|out|Amsterdam
+plant/saccharum-officinarum|36.75|-3.5|in|the coast of Granada
+plant/saccharum-officinarum|21.5|-80|out|Cuba
+plant/saccharum-officinarum|-20.3|57.5|out|Mauritius
+plant/citrus-medica|31.8|35.2|in|Jerusalem
+plant/citrus-aurantium|37.4|-5.98|in|Seville
+plant/citrus-aurantium|28.5|-81.5|out|Florida
+plant/ginkgo-biloba|30.35|119.4|in|the Tianmu mountains
+plant/ginkgo-biloba|48.85|2.35|out|Paris
+plant/rosa-rugosa|42.9|131.9|in|the coast by Vladivostok
+plant/rosa-rugosa|57.7|10.6|out|Skagen, brought in the 18th century
+plant/parthenocissus-quinquefolia|38|-79|in|the Shenandoah
+plant/parthenocissus-quinquefolia|52.5|13.4|out|Berlin
+plant/vaccinium-vitis-idaea|61.5|23.8|in|Tampere
+plant/vaccinium-vitis-idaea|37.4|-5.98|out|Seville
+plant/hippophae-rhamnoides|54.4|18.7|in|the coast by Gdansk
+plant/pinus-pumila|60|152|in|the hills behind Magadan
+plant/corylus-avellana|53.3|-7.5|in|the Irish midlands
+plant/corylus-avellana|67.9|26|out|Lapland
+plant/hedera-helix|52|-1|in|the English midlands
+plant/hedera-helix|55.75|37.6|out|Moscow
+plant/taxus-baccata|51.3|-0.6|in|the North Downs
+plant/taxus-baccata|55.75|37.6|out|Moscow
+plant/quercus-robur|52.7|23.9|in|Belovezha
+plant/quercus-alba|39|-82|in|the hills of Ohio
+plant/quercus-macrocarpa|46.9|-97.5|in|the Sheyenne by Fargo
+plant/celtis-hackberry|43.9|4.8|in|Avignon
+plant/celtis-hackberry|40|-89|in|Illinois
+plant/maclura-pomifera|33.7|-96|in|the Red River
+plant/maclura-pomifera|40.4|-86.9|out|Indiana, planted as hedges
+plant/macadamia-integrifolia|-27.2|152.8|in|the hills by Brisbane
+plant/macadamia-integrifolia|19.7|-155.1|out|Hilo
+plant/kunzea-pomifera|-36.8|139.9|in|the Coorong
+plant/santalum-acuminatum|-31|136|in|the Gawler Ranges
+plant/piper-excelsum|-36.9|174.5|in|the Waitakere hills
+plant/piper-excelsum|-45.0|169.2|out|Cromwell in Otago
+plant/coprosma-pilo|-41.3|175.3|in|the Wairarapa
+plant/coprosma-pilo|19.5|-155.5|out|Hawaii
+plant/pandanus-conoideus|-5.9|144|in|the southern highlands of New Guinea
+plant/cerbera-manghas|-17.7|178.1|in|the coast of Fiji
+plant/terminalia-catappa|-3.1|-60|out|Manaus
+plant/melia-azedarach|30|-90|out|New Orleans
+plant/feijoa-sellowiana|-28.3|-50|in|the highlands of Santa Catarina
+plant/solanum-quitoense|-0.2|-78.5|in|Quito's valleys
+plant/anacardium-occidentale|-4|-39|in|Ceara
+plant/anacardium-occidentale|12|-15|out|Guinea-Bissau
+plant/garcinia-achacha|-17.6|-63.4|in|the country round Santa Cruz
+plant/vitex-payos|-1.5|37.9|in|Kitui
+plant/ziziphus-mauritiana|26.3|73|in|Jodhpur
+plant/rhus-coriaria|37.6|14|in|Sicily
+plant/capparis-spinosa|31.8|35.25|in|Jerusalem
+plant/lonicera-caprifolium|45.8|15.9|in|Zagreb
+plant/lonicera-caprifolium|41.9|-87.6|out|Chicago
+plant/cornus-dwarf|69|18.5|in|the hills of Troms
+plant/cornus-dwarf|46|-84|in|the north shore of Lake Huron
+plant/syzygium-luehmannii|-28.6|153.4|in|the hinterland of Byron Bay
+plant/physalis-peruviana|-13.5|-72|in|Cusco
+plant/physalis-peruviana|-3.7|-73.2|out|Iquitos
+plant/citrus-aurantium|38.1|13.3|in|Palermo
+plant/saccharum-officinarum|37.4|14.9|in|Catania
+plant/saccharum-officinarum|35.0|33.0|in|Cyprus
+plant/solanum-melongena|37.4|14.9|in|Catania
+plant/cydonia-oblonga|51.4|0.5|in|north Kent
+plant/castanea-sativa|45.8|1.3|in|the Limousin
+plant/vitex-payos|0.5|25.2|out|Kisangani in the rainforest
+plant/vitex-payos|-17|32|in|the miombo of Zimbabwe
+plant/syzygium-luehmannii|-24|144|out|the dry plains of Longreach
+plant/artocarpus-heterophyllus|24.9|89.3|in|Mahasthan, old Pundravardhana
+plant/leptecophylla-juniperina|-42.9|147.2|out|Hobart
+plant/solanum-quitoense|-3.7|-73.2|out|Iquitos
+plant/morus-nigra|51.4|0.5|in|north Kent
+plant/citrus-medica|29.6|52.5|out|Shiraz, too cold in winter
+plant/maclura-pomifera|37.5|-98|out|Kansas
+plant/hippophae-rhamnoides|38.0|111.5|in|the loess hills of Shanxi
+plant/terminalia-catappa|5.45|100.2|in|the beaches of Penang
+plant/artocarpus-heterophyllus|-7.5|110.3|in|Borobudur
+plant/artocarpus-heterophyllus|7|80.5|in|Ceylon
+plant/castanea-sativa|42.5|20.5|in|Kosovo
+plant/castanea-sativa|53.5|10|out|Hamburg
+plant/staphylea-pinnata|48|-3|out|Brittany
+plant/staphylea-pinnata|50.9|10.6|in|Thuringia
+plant/araucaria-bidwillii|-21|148.5|out|Mackay
+plant/araucaria-bidwillii|-26.8|151.6|in|the Bunya Mountains
+plant/mangifera-caesia|-1|112|in|Borneo
+plant/mangifera-casturi|1.3|110.5|out|Sarawak
+plant/mangifera-casturi|-3.3|114.9|in|the country round Banjarmasin
+plant/solanum-melongena|36.5|127|in|Goryeo
+plant/prunus-salicina|35|136|in|Nara
+plant/syzygium-malaccense|-7.5|110.3|in|Java
+plant/feijoa-sellowiana|-34.8|-58.5|out|the pampas
+plant/citrus-australasica|-34|151|out|Sydney
+plant/melia-azedarach|-34.5|146|out|the Riverina
+plant/citrus-medica|23|113|in|Canton
+plant/corylus-colurna|41|32|in|the Pontic mountains
+plant/rhus-coriaria|48.5|2|out|Paris
+plant/lonicera-caerulea|47|2|out|Berry in France
+plant/atropa-belladonna|57|-4|out|the Highlands
+plant/brassica-oleracea|48.9|2.4|in|market gardens of Paris
+plant/brassica-oleracea|55.6|37.6|in|Moscow
+plant/brassica-oleracea|56.9|24.1|in|Riga
+plant/brassica-oleracea|59.9|17.6|in|Uppsala
+plant/brassica-oleracea|37.4|-5.9|in|Seville
+plant/brassica-oleracea|38.3|23.3|in|Boeotia
+plant/brassica-oleracea|68|20|out|Lapland
+plant/brassica-oleracea|-1.3|36.8|out|Nairobi
+plant/brassica-oleracea|39.9|116.4|out|Beijing
+plant/brassica-oleracea|40.7|-74|out|New York
+plant/cucurbita-pepo|38.7|-90|in|Cahokia
+plant/cucurbita-pepo|43|-76.2|in|the Iroquois
+plant/cucurbita-pepo|17|-96.5|in|Oaxaca
+plant/cucurbita-pepo|23|-99|in|Tamaulipas
+plant/cucurbita-pepo|37.2|-108.5|in|Mesa Verde
+plant/cucurbita-pepo|53|-105|out|Saskatchewan
+plant/cucurbita-pepo|41.9|12.5|out|Rome
+plant/cucurbita-pepo|-13.5|-72|out|Cuzco
+plant/avena-sativa|52.8|-2.1|in|Stafford
+plant/avena-sativa|56.4|-3.4|in|Perth in Scotland
+plant/avena-sativa|53.4|-7.9|in|the middle of Ireland
+plant/avena-sativa|58.8|5.7|in|Jaeren in Norway
+plant/avena-sativa|57|12.6|in|Halland
+plant/avena-sativa|47.8|9.2|in|Lake Constance
+plant/avena-sativa|56.9|24.2|in|Riga
+plant/avena-sativa|61.1|30.1|in|Kakisalmi
+plant/avena-sativa|55.7|37.6|in|Moscow
+plant/avena-sativa|42.2|-1.6|in|Valtierra on the Ebro
+plant/avena-sativa|40.1|113.3|in|Datong
+plant/avena-sativa|37.4|-5.9|out|Seville
+plant/avena-sativa|41.9|12.5|out|Rome
+plant/avena-sativa|30|31.2|out|Cairo
+plant/avena-sativa|68|20|out|Lapland
+plant/avena-sativa|39.8|116.5|out|the plain of Beijing
+plant/avena-sativa|40.8|-73.9|out|New York
+animal/hyaena-hyaena|9|42|in|the Horn
+animal/hyaena-hyaena|37.3|28.3|in|Mugla
+animal/hyaena-hyaena|11.6|77.1|in|Sigur, Tamil Nadu
+animal/hyaena-hyaena|39.1|23.5|out|Euboea, over the sea from Turkey
+animal/hyaena-hyaena|26|21|out|the Libyan desert
+animal/hyaena-hyaena|-1.9|29.9|out|Rwanda
+animal/hyaena-hyaena|10|76.6|out|Kerala
+animal/acinonyx-jubatus|-2.5|34.9|in|the Serengeti
+animal/acinonyx-jubatus|43.5|54.5|in|Ustyurt
+animal/acinonyx-jubatus|0.5|20|out|the Congo's forest
+animal/acinonyx-jubatus|28.4|-14|out|Fuerteventura
+animal/puma-concolor|49.6|-125.4|in|Vancouver Island
+animal/puma-concolor|-50|-71|in|Patagonia
+animal/puma-concolor|-54|-68.5|out|Tierra del Fuego
+animal/puma-concolor|10.4|-61.2|out|Trinidad
+animal/panthera-tigris|9.7|80.1|out|Jaffna, over the strait from India
+animal/panthera-leo|36.2|27.95|out|Rhodes
+animal/sus-scrofa|28.3|-16.6|in|Tenerife, with the islanders
+tree/game:scotspine/pinus-banksiana|62.45|-114.4|in|Yellowknife
+tree/game:scotspine/pinus-banksiana|44.7|-84.7|in|Grayling, Michigan
+tree/game:scotspine/pinus-banksiana|51.8|-116.2|out|the high Rockies by the Columbia Icefield
+tree/game:scotspine/pinus-banksiana|50|-111.5|out|Alberta's dry prairie
+tree/game:scotspine/pinus-ponderosa|44|-103.6|in|the Black Hills
+tree/game:scotspine/pinus-ponderosa|33|-84|out|Georgia
+tree/game:scotspine/pinus-palustris|30.9|-84|in|the Red Hills by Thomasville
+tree/game:scotspine/pinus-palustris|36.2|-86.8|out|Nashville
+tree/game:scotspine/pinus-strobus|43.6|-71.5|in|New Hampshire
+tree/game:scotspine/pinus-strobus|30.5|-84.3|out|Tallahassee
+tree/game:scotspine/pinus-albicaulis|44.8|-110.4|in|Mount Washburn, Yellowstone
+tree/game:scotspine/pinus-albicaulis|39.7|-105.7|out|Colorado's Front Range
+tree/game:scotspine/pinus-edulis|36.3|-105.8|in|Taos
+tree/game:scotspine/pinus-edulis|47|-110|out|Montana
+tree/game:scotspine/pinus-hartwegii|19.1|-98.65|in|Popocatepetl
+tree/game:scotspine/pinus-hartwegii|21|-89.6|out|Merida, Yucatan
+tree/game:englishoak/quercus-alba|39.3|-82.5|in|southern Ohio
+tree/game:englishoak/quercus-alba|44|-103.6|out|the Black Hills
+tree/game:englishoak/quercus-gambelii|36.4|-112.2|in|the Kaibab
+tree/game:englishoak/quercus-gambelii|47.5|-121.5|out|the Cascades
+tree/game:englishoak/quercus-virginiana|32|-81.1|in|Savannah
+tree/game:englishoak/quercus-virginiana|39.3|-82.5|out|southern Ohio
+tree/game:englishoak/quercus-garryana|44.6|-123.3|in|the Willamette valley
+tree/game:englishoak/quercus-garryana|37.3|-107.9|out|Durango, Colorado
+tree/game:englishoak/quercus-lobata|38.5|-121.5|in|Sacramento
+tree/game:englishoak/quercus-lobata|44.6|-123.3|out|the Willamette valley
+tree/game:englishoak/quercus-macrocarpa|46.9|-97|in|the Red River of the North
+tree/game:englishoak/quercus-macrocarpa|30.3|-81.6|out|Jacksonville, Florida
+tree/game:willow/salix-nigra|35.1|-90|in|Memphis
+tree/game:willow/salix-nigra|47.5|-121.5|out|the Cascades
+tree/game:willow/salix-amygdaloides|46.9|-97|in|the Red River of the North
+tree/game:willow/salix-amygdaloides|28|-81.5|out|Florida
+animal/aquila-chrysaetos|57|-5|in|the western Highlands, the wettest of its land
+animal/aquila-chrysaetos|36.2|137.8|in|the Japanese Alps
+animal/aquila-chrysaetos|65|172|in|Anadyr
+animal/aquila-chrysaetos|38.5|-80.3|in|West Virginia, where it once bred
+animal/aquila-chrysaetos|41.6|-93.6|out|Iowa, where it only winters
+animal/aquila-chrysaetos|32.4|-86.3|out|Alabama
+animal/bufo-bufo|56.2|95.7|in|Kansk
+animal/strix-aluco|57.1|65.5|in|Tyumen
+animal/strix-aluco|41.5|70|in|Tashkent's mountains
+animal/strix-aluco|53.3|-6.5|out|Ireland
+animal/giraffa-camelopardalis|-16.8|15|in|the Cunene
+animal/giraffa-camelopardalis|14.9|-12.5|in|Bakel
+animal/giraffa-camelopardalis|0.5|20|out|the Congo's forest
+animal/corvus-corone|52.3|9.7|in|Hannover
+animal/corvus-corone|52.5|13.4|out|Berlin, east of the Elbe: the hooded crow's
+animal/corvus-corone|47.5|19|out|Budapest
+animal/apodemus-sylvaticus|57|-5|in|the western Highlands
+animal/apodemus-sylvaticus|42.2|9.1|out|Corsica, where people brought it
+animal/scorpiones|-13.5|-72|in|Cusco
+animal/scorpiones|51.5|-0.5|out|London
+animal/anas-platyrhynchos|60.5|6|in|Bergen's hinterland

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- (SU-0013 B2-Probe, b2-design R3.3 item 8) Earth's self-test as a test-only server mod. tools/run_selftest.sh builds it
+       against the EarthMap.dll it runs (EarthDll) and loads it beside Earth when the run's SelfTest.Enabled is on. Earth is
+       referenced, never copied; Earth names this assembly in InternalsVisibleTo. Never for a player's game. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework><LangVersion>12</LangVersion><Nullable>disable</Nullable><NoWarn>CA1416</NoWarn>
+    <AssemblyName>EarthSelfTest</AssemblyName><RootNamespace>EarthMap</RootNamespace>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences><UseSharedCompilation>false</UseSharedCompilation>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <NetCoreRuntimeDir>$([System.IO.Directory]::GetDirectories('$(NetCoreRoot)shared\Microsoft.NETCore.App', '10.*')[0])</NetCoreRuntimeDir>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+    <EarthDll Condition="'$(EarthDll)' == ''">$(MSBuildThisFileDirectory)..\..\bin\Release\mod\EarthMap.dll</EarthDll>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="places.txt" LogicalName="places.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(NetCoreRuntimeDir)\System.*.dll" Exclude="$(NetCoreRuntimeDir)\System.Private.*.dll;$(NetCoreRuntimeDir)\System.IO.Compression.Native.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.Private.CoreLib.dll;$(NetCoreRuntimeDir)\netstandard.dll;$(NetCoreRuntimeDir)\mscorlib.dll" Private="false" />
+    <Reference Include="EarthMap"><HintPath>$(EarthDll)</HintPath><Private>false</Private></Reference>
+    <Reference Include="VintagestoryAPI"><HintPath>$(VintageStoryPath)\VintagestoryAPI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VSEssentials"><HintPath>$(VintageStoryPath)\Mods\VSEssentials.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VSSurvivalMod"><HintPath>$(VintageStoryPath)\Mods\VSSurvivalMod.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(VintageStoryPath)\Lib\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="protobuf-net"><HintPath>$(VintageStoryPath)\Lib\protobuf-net.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <!-- (1.23 port P3a) refuses a game below 1.23; absent in a copy built outside the repo -->
+  <Import Project="$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets')" />
+</Project>

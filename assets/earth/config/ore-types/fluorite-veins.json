@@ -1,0 +1,11 @@
+{
+  "says": "Steep coloured sheets in limestone, granite and old lava.",
+  "map": "fluorite",
+  "resource": "fluorite",
+  "ore": "game:ore-fluorite-{rock}",
+  "grades": [],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert", "dolostone", "quartzite", "slate", "phyllite", "schist", "gneiss", "granite", "andesite", "tuff"],
+  "scattered": {"long": [14, 30], "broad": [1, 2], "tall": [8, 18], "lean": 0.2, "filled": 0.8, "top": [4, 45]},
+  "known": {"long": [80, 120], "broad": [2, 4], "tall": [35, 50], "lean": 0.2, "filled": 0.8, "top": [4, 16], "apart": 18},
+  "sources": ["rock (EA-0443): USGS Professional Paper 1802-G: veins near and in granite (Northgate and Jamestown, Colorado) and in volcanic rock", "Kentucky and Illinois survey pages: veins from a few centimetres to 12 m wide, mostly under 4 m (seen in a search excerpt, page not opened)", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

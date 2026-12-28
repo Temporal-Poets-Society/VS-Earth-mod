@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
+using System.Threading;
 using EarthMap;
 using EarthMap.Core;
 
@@ -17,7 +18,7 @@ using EarthMap.Core;
 //       settled as the generator settles chunks, its stream water checked for water standing beside lower dry land (a leak),
 //       its steps and falls counted, the cost of its columns with and without the streams, and a map in work\streams-layer;
 //       chart=lat,lon[,size]: the window's streams the same after a thread named as World Map's world chart (built-in heights)
-//       asked about its tiles first.
+//       asked about its tiles first; letgo: the streams the same from a layer that keeps letting its tiles go.
 static class Program
 {
     static int checks, failures;
@@ -35,6 +36,8 @@ static class Program
         string root = args.Length > 0 ? args[0] : FindRoot();
         FileRoundTrip();
         KeepFromChecks();
+        SpringPoolChecks.Run(Check);
+        OnThisThreadChecks();
         if (args.Length > 2 && args[1] == "probe") return Probe(root, args[2], args.Skip(3).ToArray());
         if (args.Length > 2 && args[1] == "courses") return Courses(root, args[2]);
         // with the stream file at hand (STREAMS_FILE, else the data store's GLO-90 folder): the layer in a new 1:10 world at two
@@ -43,8 +46,8 @@ static class Program
         string streams = Environment.GetEnvironmentVariable("STREAMS_FILE");
         if (string.IsNullOrEmpty(streams) && store != null) streams = Path.Combine(store, "glo90", StreamData.FileName);
         bool skipped = store == null || streams == null || !File.Exists(streams);
-        if (skipped) Console.WriteLine("SKIP: the layer in a world needs the data store and " + StreamData.FileName + " (EARTH_STORE, STREAMS_FILE)");
-        else Probe(root, streams, new[] { "order=46.62,8.04,256", "order=60.416,7.132,256", "chart=55.175,-3.06,1024", "lauterbrunnen=46.595,7.905,256", "dolomites=46.4145,11.8783,256" });
+        if (skipped) Console.WriteLine("SKIPPED 6: stream layer place rows need the data store and " + StreamData.FileName + " (EARTH_STORE, STREAMS_FILE)");
+        else Probe(root, streams, new[] { "manyask", "order=46.62,8.04,256", "order=60.416,7.132,256", "letgo", "chart=55.175,-3.06,1024", "lauterbrunnen=46.595,7.905,256", "dolomites=46.4145,11.8783,256" });
         Console.WriteLine(failures == 0 ? $"StreamsTests: {checks} checks passed" + (skipped ? " (the layer in a world skipped)" : "") : $"StreamsTests: {failures} of {checks} checks failed");
         return failures > 0 ? 1 : skipped ? 3 : 0;
     }
@@ -75,6 +78,55 @@ static class Program
     static void Var(List<byte> b, ulong v) { while (v >= 0x80) { b.Add((byte)(v | 0x80)); v >>= 7; } b.Add((byte)v); }
     static void Zig(List<byte> b, long v) => Var(b, (ulong)((v << 1) ^ (v >> 63)));
 
+    /// <summary>A streams file with this one 1° tile.</summary>
+    static byte[] OneTile(int tile, List<byte> body, int unit)
+    {
+        byte[] packed;
+        using (var ms = new MemoryStream())
+        {
+            using (var bs = new System.IO.Compression.BrotliStream(ms, System.IO.Compression.CompressionLevel.Fastest, true)) bs.Write(body.ToArray());
+            packed = ms.ToArray();
+        }
+        var file = new List<byte>();
+        file.AddRange("EMST"u8.ToArray());
+        foreach (int v in new[] { 1, unit, 1, 360, 180 }) file.AddRange(BitConverter.GetBytes(v));
+        var states = new byte[360 * 180];
+        states[tile] = StreamData.HasData;
+        file.AddRange(states);
+        file.AddRange(BitConverter.GetBytes(file.Count + 8));
+        file.AddRange(BitConverter.GetBytes(packed.Length));
+        file.AddRange(packed);
+        return file.ToArray();
+    }
+
+    /// <summary>A tile with its systems laid <paramref name="times"/> times over each other, alone in a file.</summary>
+    static StreamData Repeated(StreamData data, int tile, int times)
+    {
+        var body = new List<byte>();
+        var systems = data.Decode(tile).Systems;
+        double lat0 = tile / data.TilesX - 90, lon0 = tile % data.TilesX - 180;
+        Var(body, (ulong)(systems.Count * times));
+        for (int i = 0; i < times; i++)
+            foreach (var sys in systems)
+            {
+                Var(body, sys.EndKind); Var(body, (ulong)sys.Reaches.Count);
+                foreach (var re in sys.Reaches)
+                {
+                    int n = re.Lon.Length;
+                    Var(body, (ulong)Math.Round(re.Q * 100)); Var(body, (ulong)(re.Next + 1)); Var(body, (ulong)n);
+                    long px = 0, py = 0, pl = 0;
+                    for (int k = 0; k < n; k++)
+                    {
+                        long x = (long)Math.Round(Geo.Wrap180(re.Lon[k] - lon0) * data.Unit), y = (long)Math.Round((re.Lat[k] - lat0) * data.Unit);
+                        Zig(body, x - px); Zig(body, y - py); (px, py) = (x, y);
+                    }
+                    for (int k = 0; k < n; k++) { Zig(body, re.Level[k] - pl); pl = re.Level[k]; }
+                }
+            }
+        Var(body, 0);
+        return StreamData.Read(OneTile(tile, body, data.Unit));
+    }
+
     /// <summary>A streams file as tools/streams/bake_stream_tiles.py writes it: one tile (57° N, 24° E) with a system of two
     /// reaches joining a large river, and one visitor (the tile to the west); read back exactly.</summary>
     static void FileRoundTrip()
@@ -98,23 +150,9 @@ static class Program
         for (int k = 0; k < 2; k++) { Zig(body, x1[k] - px); Zig(body, y1[k] - py); px = x1[k]; py = y1[k]; }
         for (int k = 0; k < 2; k++) { Zig(body, l1[k] - pl); pl = l1[k]; }
         Var(body, 1); Zig(body, -1); Zig(body, 0);   // a visitor: the tile to the west
-        byte[] packed;
-        using (var ms = new MemoryStream())
-        {
-            using (var bs = new System.IO.Compression.BrotliStream(ms, System.IO.Compression.CompressionLevel.Optimal, true)) bs.Write(body.ToArray());
-            packed = ms.ToArray();
-        }
         int tile = (57 + 90) * 360 + (24 + 180);
-        var file = new List<byte>();
-        file.AddRange("EMST"u8.ToArray());
-        foreach (int v in new[] { 1, unit, 1, 360, 180 }) file.AddRange(BitConverter.GetBytes(v));
-        var states = new byte[360 * 180];
-        states[tile] = StreamData.HasData;
-        file.AddRange(states);
-        file.AddRange(BitConverter.GetBytes(file.Count + 8));
-        file.AddRange(BitConverter.GetBytes(packed.Length));
-        file.AddRange(packed);
-        var d = StreamData.Read(file.ToArray());
+        byte[] file = OneTile(tile, body, unit);
+        var d = StreamData.Read(file);
         Check(d.TileAt(57.5, 24.5) == tile, "file: the tile at 57.5° N 24.5° E");
         Check(d.TileAt(57.5, 24.5 - 360) == tile, "file: longitudes wrap");
         Check(d.Step(tile, -1, 0) == tile - 1 && d.Step((90 + 10) * 360 + 0, -1, 0) == (90 + 10) * 360 + 359, "file: steps west, across the antimeridian");
@@ -129,7 +167,7 @@ static class Program
         Check(Math.Abs(r1.Lon[1] - (24 - 300.0 / unit)) < 1e-5, "file: a vertex west of the tile");
         Check(r0.Fixed.All(f => !f), "file: no fixed vertices");
         Check(t.Visitors.Length == 1 && t.Visitors[0] == (-1, 0), "file: the visitor");
-        var bad = file.ToArray();
+        var bad = (byte[])file.Clone();
         bad[4] = 9;
         bool threw = false;
         try { StreamData.Read(bad); } catch (InvalidDataException) { threw = true; }
@@ -174,7 +212,7 @@ static class Program
         SpawnSearch.SizeFor(scale, out int W, out int L, out _);
         var w = new NewWorld
         {
-            MapSizeX = W, MapSizeY = height, SeaLevel = EarthWorldOptions.Terrain(wc, height).SeaLevel(height, 165), Seed = 386217, WorldConfig = wc, HydrologyQuery = 3,
+            MapSizeX = W, MapSizeY = height, SeaLevel = WorldOptions.Terrain(wc, height).SeaLevel(height, 165), Seed = 386217, WorldConfig = wc, HydrologyQuery = 3,
             CwJumpInset = (W - 2 * L) / 2, CwCircumference = 2 * L, CwSeamHalfWidth = (W - 2 * L) / 2 + 672,
             CwEquatorZ = L / 2.0, CwPoleDistance = L / 2.0 - 48, CwSeabedY = 70, CylinderKeepsEarthSeam = () => true,
         };
@@ -199,12 +237,12 @@ static class Program
         if (p.LakeOutlines >= 1)
             model.LakeOutlines = new LakeOutlineLayer(LakeOutlineData.Read(File.ReadAllBytes(Path.Combine(g, LakeOutlineData.FileNameFor(Math.Clamp(p.LakeOutlines, 1, LakeOutlineData.FileVersion))))), model.Geometry);
         // lake rules 1 (decision 0100): the lakes' real depths, as EarthElevationSystem attaches them
-        if (p.LakeOutlines >= 1 && p.LakeRules >= 1) model.LakeDepths = data.LakeDepthsFor(Math.Clamp(p.LakeOutlines, 1, LakeOutlineData.FileVersion));
+        if (p.LakeOutlines >= 1 && p.LakeRules >= 1) model.LakeDepths = data.LakeDepthsFor(Math.Clamp(p.LakeOutlines, 1, LakeOutlineData.FileVersion), p.LakeRules);
         if (p.RiverOutlines >= 1)
         {
             int v = RiverOutlineData.Usable(p.RiverOutlines);
-            model.RiverOutlines = RiverOutlineData.Layer(RiverOutlineData.Read(File.ReadAllBytes(Path.Combine(g, RiverOutlineData.FileName(v)))), model.Geometry, p.DropsNarrowRiverPieces, model.CourseDrawsAt,
-                p.ChannelRules >= TerrainModel.FlowChannelRules ? model.FlowCarriesAt : null);
+            model.RiverOutlines = LakeOutlineLayer.FromRivers(RiverOutlineData.Read(File.ReadAllBytes(Path.Combine(g, RiverOutlineData.FileName(v)))), model.Geometry, p.DropsNarrowRiverPieces, model.CourseDrawsAt,
+                p.ChannelRules >= 1 ? model.FlowCarriesAt : null);
         }
         if (flow != null) { model.Flow = flow; model.FlowRules = Math.Min(p.FlowRules, RiverFlowData.FileVersion); }
         return model;
@@ -219,7 +257,7 @@ static class Program
     static int Courses(string root, string outPath)
     {
         string store = FindStore();
-        if (store == null) { Console.WriteLine("courses: no data store (EARTH_STORE or ModData\\earth)"); return 3; }
+        if (store == null) { Console.WriteLine("SKIPPED 1: stream courses need a data store (EARTH_STORE or ModData\\earth)"); return 3; }
         var data = LoadData(root, store);
         int rules = data.Glo90RiverCourses;
         Console.WriteLine($"courses: store {store}, courses rules {rules} (newest {RiverNetwork.Glo90CoursesVersion})");
@@ -228,7 +266,7 @@ static class Program
         var file = File.ReadAllBytes(Path.Combine(store, "data", "rivers-glo90.bin"));
         var list = RiverData.Read(file, "rivers-glo90.bin");
         int before = list.Count;
-        var snap = rules >= RiverNetwork.Glo90PointCourses ? data.RiverSnap3 : data.RiverSnap2;
+        var snap = rules >= RiverSourceRepository.Glo90PointCourses ? data.RiverSnap3 : data.RiverSnap2;
         snap.ApplyTo(list, EarthBinary.Sha8(file));
         Check(list.Count == before, "the snap keeps rivers-glo90.bin's reaches and order");
         using var raw = new MemoryStream();
@@ -268,7 +306,7 @@ static class Program
     static int Probe(string root, string streamsFile, string[] places)
     {
         string store = FindStore();
-        if (store == null) { Console.WriteLine("probe: no data store with GLO-90 (EARTH_STORE or ModData\\earth)"); return 3; }
+        if (store == null) { Console.WriteLine("SKIPPED 1: stream probe needs a data store with GLO-90 (EARTH_STORE or ModData\\earth)"); return 3; }
         string outDir = Environment.GetEnvironmentVariable("STREAMS_OUT") ?? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(root))!, "..", "..", "..", "..", "work", "streams-layer");
         outDir = Path.GetFullPath(Directory.Exists(Path.Combine("C:\\VS mods", "work")) ? Path.Combine("C:\\VS mods", "work", "streams-layer") : outDir);
         Directory.CreateDirectory(outDir);
@@ -285,8 +323,13 @@ static class Program
         var model = Build(root, store, data, p);
         Console.WriteLine($"model built ({sw.Elapsed.TotalSeconds:F0} s): {model.Rivers?.SegmentCount} river pieces");
         var file = File.ReadAllBytes(streamsFile);
-        if (p.StreamRules >= 1) model.Streams = new StreamLayer(StreamData.Read(file, Path.GetFileName(streamsFile)), model, p.RiverOptions(data, model.Geometry))
-            { SmallestQ = p.StreamLayerMinDischarge };
+        if (p.StreamRules >= 1)
+        {
+            var m = model;
+            model.Streams = new StreamLayer(StreamData.Read(file, Path.GetFileName(streamsFile)),
+                m.Geometry, m.Vertical, m.Rivers, m.MainColumn, m.RiverWaterTop, () => m.Fine?.Arrivals ?? 0, p.RiverOptions(data, model.Geometry))
+                { SmallestQ = p.StreamLayerMinDischarge };
+        }
         if (p.StreamLayerMinDischarge > 0) Console.WriteLine($"  the streams layer from {p.StreamLayerMinDischarge} m³/s (Smallest stream, EA-0200)");
         if (Environment.GetEnvironmentVariable("RIDGELOG") == "1") StreamLayer.DebugLog = m => Console.WriteLine("  " + m);
         // DEBUGAT=lat,lon: the levels after each of the land fit's passes near that place
@@ -305,6 +348,17 @@ static class Program
             {
                 var ov = kv[1].Split(',').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
                 OrderIndependent(model, StreamData.Read(file, Path.GetFileName(streamsFile)), p.RiverOptions(data, model.Geometry), ov[0], ov[1], ov.Length > 2 ? (int)ov[2] : 256);
+                continue;
+            }
+            if (kv[0] == "manyask")
+            {
+                // (threads still waiting for a square after the limit would hold up everything after it)
+                if (!ManyAsk(model, StreamData.Read(file, Path.GetFileName(streamsFile)), p.RiverOptions(data, model.Geometry))) return 1;
+                continue;
+            }
+            if (kv[0] == "letgo")
+            {
+                LetGo(model, StreamData.Read(file, Path.GetFileName(streamsFile)), p.RiverOptions(data, model.Geometry));
                 continue;
             }
             if (kv[0].StartsWith("chart"))
@@ -439,7 +493,7 @@ static class Program
         int cut = 0, bareBanks = 0, streamBanks = 0;
         for (int k = 0; k < full.Length; k++)
         {
-            stream[k] = full[k].River && full[k].Water != TerrainModel.WaterNone && !(main[k].River && main[k].Water != TerrainModel.WaterNone);
+            stream[k] = full[k].River && full[k].Water != TerrainColumns.WaterNone && !(main[k].River && main[k].Water != TerrainColumns.WaterNone);
             if (stream[k]) streamWater++;
             if (full[k].Top != main[k].Top || full[k].WaterTop != main[k].WaterTop) changed++;
             if (stream[k])
@@ -447,16 +501,16 @@ static class Program
                 above.Add(full[k].WaterTop - main[k].Top);
                 if (full[k].WaterTop - main[k].Top > maxAbove) { maxAbove = full[k].WaterTop - main[k].Top; maxAboveAt = k; }
             }
-            if (full[k].Water == TerrainModel.WaterNone && full[k].Beach && !main[k].Beach) bareBanks++;
-            if (full[k].Water == TerrainModel.WaterNone && main[k].Water == TerrainModel.WaterNone && full[k].NearRiver && !main[k].NearRiver && full[k].Top != main[k].Top) streamBanks++;
-            if (!stream[k] && full[k].Water == TerrainModel.WaterNone && main[k].Water == TerrainModel.WaterNone && full[k].Top != main[k].Top)
+            if (full[k].Water == TerrainColumns.WaterNone && full[k].Beach && !main[k].Beach) bareBanks++;
+            if (full[k].Water == TerrainColumns.WaterNone && main[k].Water == TerrainColumns.WaterNone && full[k].NearRiver && !main[k].NearRiver && full[k].Top != main[k].Top) streamBanks++;
+            if (!stream[k] && full[k].Water == TerrainColumns.WaterNone && main[k].Water == TerrainColumns.WaterNone && full[k].Top != main[k].Top)
             {
                 if (full[k].Top > main[k].Top) raised.Add(full[k].Top - main[k].Top); else cut++;
             }
         }
         string Pct(List<int> l) { if (l.Count == 0) return "-"; l.Sort(); return $"p50 {l[l.Count / 2]}, p90 {l[(int)(l.Count * 0.9)]}, p99 {l[(int)(l.Count * 0.99)]}, max {l[^1]}"; }
         int pl = model.Rivers.PoolLayout;
-        TerrainModel.SettleSteps(full, size, size, pl >= 1, pl >= 4, pl >= 5, pl >= 6, pl >= 7, pl >= 8, pl >= 10);
+        RiverSettling.Settle(full, size, size, new SettleRules(pl >= 1));
         // (EA-0183, EA-0184) the lakes: the depth of the water where the world draws a lake (not a river or stream), and trench
         // columns, a bed more than 3 blocks under the median bed of the lake columns within 6 blocks round it (every 2nd column)
         {
@@ -465,7 +519,7 @@ static class Program
             for (int k = 0; k < full.Length; k++)
             {
                 ref var c = ref full[k];
-                lake[k] = c.Water == TerrainModel.WaterLake && !c.River && c.WaterTop > c.Top;
+                lake[k] = c.Water == TerrainColumns.WaterLake && !c.River && c.WaterTop > c.Top;
                 if (lake[k]) depths.Add(c.WaterTop - c.Top);
             }
             if (depths.Count > 0)
@@ -520,13 +574,13 @@ static class Program
             {
                 int k = j * size + i;
                 ref var c = ref full[k];
-                if (c.Water == TerrainModel.WaterNone || !c.River || c.WaterTop <= c.Top) continue;
+                if (c.Water == TerrainColumns.WaterNone || !c.River || c.WaterTop <= c.Top) continue;
                 int top = c.WaterTop + (c.Ramp > 0 ? 1 : 0);
                 for (int d = 0; d < 4; d++)
                 {
                     int n = k + (d == 0 ? -1 : d == 1 ? 1 : d == 2 ? -size : size);
                     ref var o = ref full[n];
-                    if (o.Water == TerrainModel.WaterNone)
+                    if (o.Water == TerrainColumns.WaterNone)
                     {
                         if (o.Top < top)
                         {
@@ -576,6 +630,9 @@ static class Program
         if (!model.Streams.Nearest(x, z, g.Lat, g.Lon, out var hit, out var net)) { Console.WriteLine($"profile {lat},{lon}: no stream"); return; }
         Console.WriteLine($"profile from {lat:F4},{lon:F4}: reach {hit.Reach} Q {hit.Q:F2} dist {hit.Dist:F1}");
         {
+            // the same network with its start-up data, which the layer lets go
+            var h0 = hit;
+            net = model.Streams.HomesAt(g.Lat, g.Lon).Select(model.Streams.BuildDetached).First(n => n != null && n.Nearest(x, z, out var h1) && h1.Equals(h0));
             // the reach's own (snapped) vertices: GLO-90 there against the level, and the laid-out course's distance from them
             var rr = net.Reaches[hit.Reach];
             net.ReachLine(hit.Reach, out var lx, out var lz);
@@ -627,7 +684,7 @@ static class Program
                     var gg = geo.ToGeo(px, pz);
                     model.Streams.Nearest(px, pz, gg.Lat, gg.Lon, out var h, out _);
                     var full = model.GetColumn(px, pz);
-                    Console.WriteLine($"  s {s0 + along + t,7:F0}  reach {r,4}  land {land.Top,5}{(land.Water != TerrainModel.WaterNone ? "w" : " ")}  water {(full.Water != TerrainModel.WaterNone ? full.WaterTop : -1),5}  " +
+                    Console.WriteLine($"  s {s0 + along + t,7:F0}  reach {r,4}  land {land.Top,5}{(land.Water != TerrainColumns.WaterNone ? "w" : " ")}  water {(full.Water != TerrainColumns.WaterNone ? full.WaterTop : -1),5}  " +
                         $"pool {h.WaterTop,5}  level {level,7:F1} m -> {model.RiverWaterTop(level),5}  ramp {h.Ramp} chute {(h.Chute ? 1 : 0)} lip {(h.Lip ? 1 : 0)} plunge {h.Plunge}");
                 }
                 along += len;
@@ -644,14 +701,17 @@ static class Program
     /// </summary>
     static void OrderIndependent(TerrainModel model, StreamData data, RiverBuildOptions options, double lat, double lon, int size)
     {
+        var m = model;
         var geo = model.Geometry;
         geo.FromGeo(lat, lon, out double cx, out double cz);
         int x0 = (int)Math.Floor(cx) - size / 2, z0 = (int)Math.Floor(cz) - size / 2;
         var keep = model.Streams;
-        model.Streams = new StreamLayer(data, model, options);
+        model.Streams = new StreamLayer(data, m.Geometry, m.Vertical, m.Rivers,
+            m.MainColumn, m.RiverWaterTop, () => m.Fine?.Arrivals ?? 0, options);
         var a = new TerrainModel.Column[size * size];
         Parallel.For(0, size, j => { for (int i = 0; i < size; i++) a[j * size + i] = model.GetColumn(x0 + i, z0 + j); });
-        model.Streams = new StreamLayer(data, model, options);
+        model.Streams = new StreamLayer(data, m.Geometry, m.Vertical, m.Rivers,
+            m.MainColumn, m.RiverWaterTop, () => m.Fine?.Arrivals ?? 0, options);
         geo.FromGeo(lat + 1.2, lon + 1.2, out double fx, out double fz);
         model.GetColumn(fx, fz);
         var b = new TerrainModel.Column[size * size];
@@ -661,7 +721,7 @@ static class Program
         string first = null;
         for (int k = 0; k < a.Length; k++)
         {
-            if (a[k].River && a[k].Water != TerrainModel.WaterNone) streams++;
+            if (a[k].River && a[k].Water != TerrainColumns.WaterNone) streams++;
             foreach (var f in fields)
             {
                 if (Equals(f.GetValue(a[k]), f.GetValue(b[k]))) continue;
@@ -675,6 +735,144 @@ static class Program
         model.Streams = keep;
     }
 
+    /// <summary>(EA-0494) Work others wait for runs its loops on its own thread; after it, also after an exception, loops spread again.</summary>
+    static void OnThisThreadChecks()
+    {
+        int Threads()
+        {
+            var ids = new System.Collections.Concurrent.ConcurrentDictionary<int, bool>();
+            ParallelWork.For(64, i => { ids[Environment.CurrentManagedThreadId] = true; Thread.Sleep(1); }, workers: 4);
+            CellIndex.Build(64, (int i, out int x0, out int x1, out int z0, out int z1) => { ids[Environment.CurrentManagedThreadId] = true; x0 = x1 = i; z0 = z1 = 0; Thread.Sleep(1); }, new Dictionary<long, int[]>(), 4);
+            return ids.Count;
+        }
+        Check(ParallelWork.OnThisThread(() => ParallelWork.OnThisThread(Threads) + Threads()) == 2, "loops in OnThisThread run on this thread alone");
+        try { ParallelWork.OnThisThread<int>(() => throw new InvalidOperationException()); } catch (InvalidOperationException) { }
+        Check(Threads() > 1, "loops after OnThisThread are spread over threads again");
+    }
+
+    /// <summary>
+    /// (EA-0494) A thread of its own, as a chunk generation thread, builds one large square; meanwhile many pool threads ask for it and
+    /// wait. New pool threads come one or two a second and wait too, so a build that needs one for each of its loops takes minutes.
+    /// </summary>
+    static bool ManyAsk(TerrainModel model, StreamData data, RiverBuildOptions options)
+    {
+        const int Asks = 2000, LeastPieces = 65536;
+        var m = model;
+        // the square with the most points in the file, its streams as often as it takes: none of a 1:10 world has so many pieces
+        int tile = Enumerable.Range(0, data.TilesX * data.TilesY).AsParallel()
+            .Select(t => (Tile: t, Points: data.Decode(t).Systems.Sum(s => s.Reaches.Sum(r => (long)r.Lon.Length)))).OrderByDescending(t => t.Points).ThenBy(t => t.Tile).First().Tile;
+        var large = Repeated(data, tile, 4);
+        StreamLayer Fresh() => new(large, m.Geometry, m.Vertical, m.Rivers, m.MainColumn, m.RiverWaterTop, () => m.Fine?.Arrivals ?? 0, options);
+        // (built once here first, which also reads the land under it)
+        Fresh().BuildDetached(tile);
+        var clock = Stopwatch.StartNew();
+        int pieces = Fresh().BuildDetached(tile).SegmentCount;
+        double seconds = clock.Elapsed.TotalSeconds;
+        Check(pieces > LeastPieces, $"a square of more than {LeastPieces} pieces to ask for ({pieces})");
+
+        double lat = tile / data.TilesX - 89.5, lon = tile % data.TilesX - 179.5;
+        m.Geometry.FromGeo(lat, lon, out double x, out double z);
+        var layer = Fresh();
+        var limit = TimeSpan.FromSeconds(20 + 5 * seconds);
+        clock.Restart();
+        (bool, int, double) Ask() => (layer.Nearest(x, z, lat, lon, out var hit, out _), hit.Reach, hit.Dist);
+        var first = System.Threading.Tasks.Task.Factory.StartNew(Ask, System.Threading.Tasks.TaskCreationOptions.LongRunning);
+        while (layer.TilesHeld == 0 && !first.IsCompleted) Thread.Sleep(1);
+        var asks = Enumerable.Range(0, Asks).Select(i => System.Threading.Tasks.Task.Run(Ask)).Append(first).ToArray();
+        bool done = System.Threading.Tasks.Task.WaitAll(asks, limit);
+        Console.WriteLine($"many ask: a square of {pieces} pieces at {lat:F1}, {lon:F1}, {seconds:F1} s alone; with {Asks} pool threads' asks " +
+            (done ? $"all answered after {clock.Elapsed.TotalSeconds:F1} s, {layer.TilesBuilt} built" : $"{asks.Count(a => a.IsCompleted)} answered after {limit.TotalSeconds:F0} s"));
+        Check(done, "a square is built in its own time while many pool threads wait for it (EA-0494)");
+        if (done) Check(asks.All(a => a.Result.Equals(first.Result)) && layer.TilesBuilt == 1, "each gets the same answer from the one build");
+        return done;
+    }
+
+    /// <summary>The bytes of the tiles a layer holds, added up tile by tile.</summary>
+    static long SumHeld(StreamLayer layer)
+    {
+        const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        object homes = typeof(StreamLayer).GetField("homes", any).GetValue(layer);
+        long sum = 0;
+        foreach (object lazy in (System.Collections.IEnumerable)homes.GetType().GetProperty("Values").GetValue(homes))
+        {
+            object tile = lazy.GetType().GetProperty("Value").GetValue(lazy);
+            sum += (long)tile.GetType().GetField("Bytes", any).GetValue(tile);
+        }
+        return sum;
+    }
+
+    /// <summary>
+    /// Patches of columns in three places far apart, asked in turn by several threads, from a layer that keeps everything and
+    /// from one whose budget holds hardly a tile (it lets tiles go and builds them again all the time): every field of every
+    /// column must be equal, and the small layer must stay within its budget once the threads are done.
+    /// </summary>
+    static void LetGo(TerrainModel model, StreamData data, RiverBuildOptions options)
+    {
+        var m = model;
+        var keep = model.Streams;
+        (double Lat, double Lon)[] places = { (46.62, 8.04), (60.416, 7.132), (55.175, -3.06) };
+        const int Side = 96, Patch = 8, Rounds = 3;
+        TerrainModel.Column[] Ask(long budget, out StreamLayer layer)
+        {
+            layer = new StreamLayer(data, m.Geometry, m.Vertical, m.Rivers, m.MainColumn, m.RiverWaterTop, () => m.Fine?.Arrivals ?? 0, options)
+                { TileBudgetBytes = budget };
+            model.Streams = layer;
+            var cols = new TerrainModel.Column[Rounds * places.Length * Side * Side];
+            int patches = Side / Patch;
+            Parallel.For(0, Rounds * patches * patches * places.Length, new ParallelOptions { MaxDegreeOfParallelism = 6 }, i =>
+            {
+                int place = i % places.Length, patch = i / places.Length;
+                int round = patch / (patches * patches), px = patch % patches * Patch, pz = patch / patches % patches * Patch;
+                m.Geometry.FromGeo(places[place].Lat, places[place].Lon, out double cx, out double cz);
+                for (int j = 0; j < Patch; j++)
+                    for (int k = 0; k < Patch; k++)
+                        cols[((round * places.Length + place) * Side + pz + j) * Side + px + k] = model.GetColumn(Math.Floor(cx) + px + k, Math.Floor(cz) + pz + j);
+            });
+            return cols;
+        }
+        var all = Ask(long.MaxValue, out var whole);
+        long budget = whole.HeldBytes / 4;
+        var few = Ask(budget, out var small);
+        int differ = 0, water = all.Count(c => c.River && c.Water != TerrainColumns.WaterNone);
+        for (int i = 0; i < all.Length; i++) if (!all[i].Equals(few[i])) differ++;
+        Console.WriteLine($"let go: {all.Length} columns, {water} river or stream water; keeping all {whole.TilesBuilt} tiles built, {whole.HeldBytes >> 10} kB; " +
+            $"budget {budget >> 10} kB: {small.TilesBuilt} built, {small.TilesHeld} held, {small.HeldBytes >> 10} kB; {differ} columns differ");
+        Check(differ == 0 && water > 0, "the streams are the same when their tiles are let go and built again");
+        Check(small.TilesBuilt > whole.TilesBuilt && small.TilesHeld < whole.TilesHeld, "a small budget lets tiles go");
+        // asked by one thread now: with several, one that finds another letting go leaves the count over the budget until the next build
+        long builtBefore = small.TilesBuilt;
+        foreach (var at in places)
+        {
+            m.Geometry.FromGeo(at.Lat, at.Lon, out double x, out double z);
+            for (int i = 0; i < Side; i += Patch) model.GetColumn(Math.Floor(x) + i, Math.Floor(z) + i);
+        }
+        long sumWhole = SumHeld(whole), sumSmall = SumHeld(small);
+        Console.WriteLine($"let go, held: counted {whole.HeldBytes >> 10} kB and {small.HeldBytes >> 10} kB, the tiles' sum {sumWhole >> 10} kB and {sumSmall >> 10} kB; {small.TilesBuilt - builtBefore} built by one thread");
+        Check(whole.HeldBytes == sumWhole && small.HeldBytes == sumSmall && sumSmall > 0, "the count is the sum of the tiles held");
+        Check(small.TilesBuilt > builtBefore && small.HeldBytes <= budget, $"what is held stays within the budget ({small.HeldBytes >> 10} of {budget >> 10} kB)");
+        // (EA-0412) a new world: streams asked for before a story location's ground is levelled, and after it; a later start has
+        // that ground from the beginning
+        StreamLayer Fresh() => new(data, m.Geometry, m.Vertical, m.Rivers, m.MainColumn, m.RiverWaterTop, () => m.Fine?.Arrivals ?? 0, options);
+        m.Geometry.FromGeo(places[0].Lat, places[0].Lon, out double px0, out double pz0);
+        double cx0 = Math.Floor(px0), cz0 = Math.Floor(pz0);
+        TerrainModel.Column[] Window() => Enumerable.Range(0, Side * Side).Select(i => m.GetColumn(cx0 + i % Side, cz0 + i / Side)).ToArray();
+        model.Streams = Fresh();
+        Window();
+        var pad = new FlatZone { X = cx0 + Side / 2, Z = cz0 + Side / 2, HalfX = 10, HalfZ = 10, Radius = 8, Blend = 24, TargetTop = m.MainColumn(cx0 + Side / 2, cz0 + Side / 2).Top + 12 };
+        m.FlatZones.Add(pad);
+        var stale = Window();
+        model.Streams.LandChanged();
+        var session = Window();
+        Check(model.Streams.HeldBytes == SumHeld(model.Streams), "the count is the sum of the tiles held after the land changed");
+        model.Streams = Fresh();
+        var restarted = Window();
+        m.FlatZones.Remove(pad);
+        int old = stale.Where((c, i) => !c.Equals(restarted[i])).Count(), off = session.Where((c, i) => !c.Equals(restarted[i])).Count();
+        Console.WriteLine($"story ground: {old} of {stale.Length} columns differ from a later start's with the tiles built before it, {off} after LandChanged");
+        Check(old > 0 && off == 0, "a new world's first session draws the streams every later start draws (EA-0412)");
+        model.Streams = keep;
+    }
+
     /// <summary>
     /// (Langholm, 18 November 2026) A window's streams from a fresh layer, against a layer whose tiles were first asked about
     /// on a thread named as World Map's world chart, which takes the built-in heights (FineElevation.BuiltInOnly): a tile's
@@ -683,14 +881,17 @@ static class Program
     /// </summary>
     static void ChartFirst(TerrainModel model, StreamData data, RiverBuildOptions options, double lat, double lon, int size)
     {
+        var m = model;
         var geo = model.Geometry;
         geo.FromGeo(lat, lon, out double cx, out double cz);
         int x0 = (int)Math.Floor(cx) - size / 2, z0 = (int)Math.Floor(cz) - size / 2;
         var keep = model.Streams;
-        model.Streams = new StreamLayer(data, model, options);
+        model.Streams = new StreamLayer(data, m.Geometry, m.Vertical, m.Rivers,
+            m.MainColumn, m.RiverWaterTop, () => m.Fine?.Arrivals ?? 0, options);
         var a = new TerrainModel.Column[size * size];
         Parallel.For(0, size, j => { for (int i = 0; i < size; i++) a[j * size + i] = model.GetColumn(x0 + i, z0 + j); });
-        model.Streams = new StreamLayer(data, model, options);
+        model.Streams = new StreamLayer(data, m.Geometry, m.Vertical, m.Rivers,
+            m.MainColumn, m.RiverWaterTop, () => m.Fine?.Arrivals ?? 0, options);
         // the chart's samples: every 489 blocks over the window and a tile's width around it, on its own named thread
         int span = size + 2 * (int)geo.BlocksPerDegreeZ;
         var chart = new Thread(() =>
@@ -707,7 +908,7 @@ static class Program
         string first = null;
         for (int k = 0; k < a.Length; k++)
         {
-            bool sa = a[k].River && a[k].Water != TerrainModel.WaterNone, sb = b[k].River && b[k].Water != TerrainModel.WaterNone;
+            bool sa = a[k].River && a[k].Water != TerrainColumns.WaterNone, sb = b[k].River && b[k].Water != TerrainColumns.WaterNone;
             if (sa) streamsA++;
             if (sa && !sb) missing++;
             if (sa != sb || a[k].Top != b[k].Top || a[k].WaterTop != b[k].WaterTop)
@@ -773,7 +974,7 @@ static class Program
                     double px = xs[k - 1] + dx * t / len, pz = zs[k - 1] + dz * t / len;
                     if (px < x0 || px >= x1 || pz < z0 || pz >= z1) continue;
                     var land = model.MainColumn(px, pz);
-                    if (land.Water != TerrainModel.WaterNone || !net.Nearest(px, pz, out var h)) continue;
+                    if (land.Water != TerrainColumns.WaterNone || !net.Nearest(px, pz, out var h)) continue;
                     s.Samples++;
                     int cut = land.Top - h.WaterTop;
                     if (cut <= DeepCut) continue;
@@ -860,7 +1061,7 @@ static class Program
                     if (NearEnd(r, px, pz) && NearEnd(q, px, pz)) continue;
                     seen.Add(r < q ? (r, q) : (q, r));
                     // in water the world draws itself, no stream is drawn: not seen
-                    if (model.MainColumn(px, pz).Water != TerrainModel.WaterNone) { s.Hidden++; continue; }
+                    if (model.MainColumn(px, pz).Water != TerrainColumns.WaterNone) { s.Hidden++; continue; }
                     bool sib = reaches[r].Next >= 0 && reaches[r].Next == reaches[q].Next;
                     bool into = reaches[r].Next == q || reaches[q].Next == r;
                     s.Crossings++;
@@ -888,7 +1089,7 @@ static class Program
         var builtIn = new Shape();
         foreach (int h in model.Streams.HomesAt(lat, lon))
         {
-            var net = model.Streams.HomeNetwork(h);
+            var net = model.Streams.BuildDetached(h);
             if (net == null) continue;
             var a = Measure(model, net, x0, z0, x1, z1, 2);
             Crossings(model, net, x0, z0, x1, z1, a);
@@ -951,7 +1152,7 @@ static class Program
                     long t2 = Stopwatch.GetTimestamp();
                     marginTime += (t2 - t1) / (double)Stopwatch.Frequency;
                     int pl = model.Rivers.PoolLayout;
-                    TerrainModel.SettleSteps(ext, size, size, pl >= 1, pl >= 4, pl >= 5, pl >= 6, pl >= 7, pl >= 8, pl >= 10);
+                    RiverSettling.Settle(ext, size, size, new SettleRules(pl >= 1));
                     settleTime += (Stopwatch.GetTimestamp() - t2) / (double)Stopwatch.Frequency;
                 }
             int n = (2 * r + 1) * (2 * r + 1);
@@ -1004,6 +1205,7 @@ static class Program
     /// </summary>
     static void Sweep(TerrainModel model, StreamData data, RiverBuildOptions options, int threads)
     {
+        var m = model;
         var tiles = new List<int>();
         for (int t = 0; t < data.TilesX * data.TilesY; t++) if (data.State(t) == StreamData.HasData && data.Decode(t).Systems.Count > 0) tiles.Add(t);
         Console.WriteLine($"sweep: {tiles.Count} home tiles on {threads} threads");
@@ -1014,12 +1216,13 @@ static class Program
         var shape = new Shape();
         for (int b = 0; b < tiles.Count; b += 256)
         {
-            var layer = new StreamLayer(data, model, options);
+            var layer = new StreamLayer(data, m.Geometry, m.Vertical, m.Rivers,
+                m.MainColumn, m.RiverWaterTop, () => m.Fine?.Arrivals ?? 0, options);
             Parallel.ForEach(tiles.Skip(b).Take(256), new ParallelOptions { MaxDegreeOfParallelism = threads }, t =>
             {
                 try
                 {
-                    var net = layer.HomeNetwork(t);
+                    var net = layer.BuildDetached(t);
                     // (EA-0164, EA-0165) its cuts under gentle land, every 6 blocks, and its crossings
                     if (net == null) return;
                     var s = Measure(model, net, double.MinValue, double.MinValue, double.MaxValue, double.MaxValue, 6);
@@ -1053,9 +1256,9 @@ static class Program
                 if (leak[k]) { r = 255; g = 0; b = 0; }
                 else if (fall[k]) { r = 255; g = 0; b = 255; }
                 else if (stream[k]) { r = 0; g = 210; b = 255; }
-                else if (c.Water == TerrainModel.WaterSea) { r = 15; g = 40; b = 100; }
-                else if (c.Water != TerrainModel.WaterNone && c.River) { r = 30; g = 80; b = 230; }
-                else if (c.Water != TerrainModel.WaterNone) { r = 25; g = 50; b = 150; }
+                else if (c.Water == TerrainColumns.WaterSea) { r = 15; g = 40; b = 100; }
+                else if (c.Water != TerrainColumns.WaterNone && c.River) { r = 30; g = 80; b = 230; }
+                else if (c.Water != TerrainColumns.WaterNone) { r = 25; g = 50; b = 150; }
                 else
                 {
                     double t = (c.Top - mn) / Math.Max(1.0, mx - mn);
@@ -1088,8 +1291,8 @@ static class Program
                     int ii = i + di, jj = j + dj;
                     if (ii < 0 || jj < 0 || ii >= size || jj >= size) { sb.Append("      ----     "); continue; }
                     var c = full[jj * size + ii];
-                    string kind = c.Water == TerrainModel.WaterNone ? "land" : stream[jj * size + ii] ? "strm" : c.River ? "rivr" : "watr";
-                    sb.Append($" {kind} {c.Top,4}/{(c.Water == TerrainModel.WaterNone ? -1 : c.WaterTop),4}{(c.Ramp > 0 ? "r" : " ")}");
+                    string kind = c.Water == TerrainColumns.WaterNone ? "land" : stream[jj * size + ii] ? "strm" : c.River ? "rivr" : "watr";
+                    sb.Append($" {kind} {c.Top,4}/{(c.Water == TerrainColumns.WaterNone ? -1 : c.WaterTop),4}{(c.Ramp > 0 ? "r" : " ")}");
                 }
                 w.WriteLine(sb.ToString());
             }

@@ -8,7 +8,7 @@ using System.Text;
 namespace EarthMap.Core
 {
     // CoarseElevation's writer side (the packs' encoder, index and part headers): only this tool builds the packs, so the mod
-    // ships the reader alone (src/Core/CoarseElevation.cs).
+    // ships the reader alone (src/Elevation/Core/CoarseElevation.cs).
     public sealed partial class CoarseElevation
     {
         public sealed partial class Grid

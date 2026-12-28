@@ -1,0 +1,19 @@
+# The broad regions a random start is drawn across (SpawnSearch.StartRegion): sampling regions, not borders or a population map.
+# Ordered first-match rows: a place is in the first row whose bounds all hold, lat_from <= lat < lat_to and lon_from <= lon < lon_to
+# (degrees). An empty bound is no test, not an infinity: a NaN coordinate fails every test it meets. The last row, with no
+# bounds, is the default.
+# Transcribed from StartRegion's if-chain of Earth 34d50ffa (src/Spawn/Core/SpawnSearch.cs) by tests/SpawnDistributionTests write-tables, which
+# writes it only when the rows give that StartRegion's answer on 1073088 places (SU-0013 P-D, docs/architecture/target.md 18.4).
+name	lat_from	lat_to	lon_from	lon_to
+Antarctica		-60		
+South America		10		-30
+Western North America				-100
+Eastern North America				-30
+Western Europe / Mediterranean	35			15
+Eastern Europe	35			45
+North Africa / West Asia	7	35		60
+Sub-Saharan Africa		7		60
+Australia / New Zealand		-12	110	
+East Asia	25		100	
+Central / North Asia	35		45	
+South / Southeast Asia				

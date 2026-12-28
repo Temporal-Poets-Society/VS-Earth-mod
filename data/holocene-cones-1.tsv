@@ -1,0 +1,718 @@
+# Holocene stratovolcano summits that mountain ecology reads (Earth's HoloceneCones). They change ecology only, never summit heights.
+# Source: the SI/USGS Holocene list as adapted by Oregon State University Volcano World, https://volcano.oregonstate.edu/volcanoes-2 (retrieved 2026-10-30):
+# all numeric, terrestrial stratovolcano records, not a selection of play-test sites. Historical source coordinates are approximate.
+# Written by tests/VolcanoTests --write-catalogues from the compiled-in array of Earth 2baaa2dc (SU-0013 step Vo, docs/architecture/target.md 16.4); no bake from the source yet (EA-0301).
+# Columns: name, latitude and longitude (degrees), summit height (m). Each number is the shortest text that reads back to the same double.
+name	lat	lon	height
+Acamarachi	-23.3	-67.62	6046
+Acatenango	14.5	-90.88	3976
+Adams	46.21	-121.49	3742
+Adatara	37.64	140.29	1718
+Adwa	10.07	40.84	1733
+Afderà	13.08	40.85	1295
+Agrigan	18.77	145.67	965
+Agua	14.47	-90.74	3760
+Agua de Pau	37.77	-25.47	947
+Aguilera	-50.33	-73.75	2546
+Agung	-8.34	115.51	3142
+Akademia Nauk	53.98	159.45	1180
+Akagi	36.56	139.2	1828
+Akita-Komaga-take	39.76	140.8	1637
+Akita-Yake-yama	39.96	140.76	1366
+Akuseki-jima	29.46	129.6	584
+Akutan	54.13	-165.99	1303
+Alaid	50.86	155.55	2339
+Alamagan	17.6	145.83	744
+Ale Bagu	13.52	40.63	1031
+Alid	14.88	39.92	904
+Almolonga	14.82	-91.48	3197
+Alney-Chashakondzha	56.7	159.65	2598
+Alngey	57.7	160.4	1853
+Alutu	7.77	38.78	2335
+Amak	55.42	-163.15	488
+Amasing	-0.53	127.48	1030
+Ambitle	-4.08	153.65	450
+Amsterdam Island	-37.83	77.52	881
+Amukta	52.5	-171.25	1066
+Anatahan	16.35	145.67	790
+Anaun	56.32	158.83	1828
+Aneityum	-20.2	169.78	852
+Antillanca Group	-40.77	-72.15	1990
+Antisana	-0.48	-78.14	5753
+Antuco	-37.41	-71.35	2979
+Aoga-shima	32.45	139.76	423
+Apaneca Range	13.89	-89.79	2036
+Apo	6.99	125.27	2938
+Aracar	-24.25	-67.77	6082
+Aragats	40.53	44.2	4095
+Ararat	39.7	44.3	5165
+Arayat	15.2	120.74	1026
+Arenal	10.46	-84.7	1670
+Arenales	-47.2	-73.48	3437
+Arjuno-Welirang	-7.73	112.58	3339
+Ascensión	-7.95	-14.37	858
+Askja	65.03	-16.75	1516
+Asuncion	19.67	145.41	857
+Atacazo	-0.35	-78.62	4463
+Atitlán	14.58	-91.19	3535
+Atka	52.38	-174.15	1533
+Atsonupuri	44.81	147.14	1206
+Avachinsky	53.26	158.83	2741
+Awu	3.67	125.5	1320
+Ayelu	10.08	40.7	2145
+Azufral	1.08	-77.68	4070
+Azufre, Cerro del	-21.79	-68.24	5846
+Azul, Cerro	-35.65	-70.76	3788
+Azuma	37.73	140.25	2035
+Babuyan Claro	19.52	121.94	1080
+Bachelor	43.98	-121.69	2763
+Bakening	53.91	158.07	2278
+Baker	48.78	-121.81	3285
+Balbi	-5.92	154.98	2715
+Baluan	-2.57	147.28	254
+Baluran	-7.85	114.37	1247
+Balut	5.4	125.38	862
+Bam	-3.61	144.82	685
+Bamus	-5.2	151.23	2248
+Bandai	37.6	140.08	1819
+Baransky	45.1	148.02	1132
+Bárdarbunga	64.63	-17.53	2000
+Barren Island	12.28	93.86	354
+Barú	8.81	-82.54	3474
+Bazman	28.07	60	3490
+Beerenberg	71.08	-8.17	2277
+Belenkaya	51.75	157.27	892
+Berutarube	44.46	146.94	1221
+Besar	-4.43	103.67	1899
+Bezymianny	55.98	160.59	2882
+Bibinoi	-0.77	127.72	900
+Black Peak	56.55	-158.79	1032
+Blancas, Lomas	-36.29	-71.01	2268
+Bliznets	56.97	159.78	1244
+Blup Blup	-3.51	144.61	402
+Bobrof	51.91	-177.44	738
+Bogatyr Ridge	44.83	147.34	1634
+Boisa	-3.99	144.96	240
+Bola	-5.15	150.03	1155
+Bolshoi Semiachik	54.32	160.02	1720
+Borale Ale	13.73	40.6	668
+Borawli	13.3	40.98	812
+Boset-Bericha	8.56	39.48	2447
+Brava	14.85	-24.72	900
+Bravo, Cerro	5.09	-75.3	4000
+Bridgeman Island	-62.05	-56.75	240
+Bristol Island	-59.03	-26.58	1100
+Buckle Island	-66.78	163.25	1239
+Buldir	52.35	175.91	656
+Bulusan	12.77	124.05	1565
+Burney, Monte	-52.33	-73.4	1758
+Cabalían	10.29	125.22	945
+Cagua	18.22	122.12	1133
+Caichinque	-23.95	-67.73	4450
+Calbuco	-41.33	-72.61	2003
+Callaqui	-37.92	-71.45	3164
+Cameroon	4.2	9.17	4095
+Camiguin	9.2	124.67	1552
+Camiguin de Babuyanes	18.83	121.86	712
+Candlemas Island	-57.08	-26.67	550
+Canlaon	10.41	123.13	2435
+Carlisle	52.89	-170.05	1620
+Casiri, Nevados	-17.47	-69.81	5650
+Cay	-45.06	-72.98	2090
+Ceboruco	21.13	-104.51	2280
+Cereme	-6.89	108.4	3078
+Chachani, Nevado	-16.19	-71.53	6057
+Chagulak	52.58	-171.13	1142
+Changbaishan	41.98	128.08	2744
+Cherny	56.82	159.67	1778
+Chiginagak	57.14	-156.99	2221
+Chikurachki	50.33	155.46	1816
+Chiliques	-23.58	-67.7	5778
+Chillán, Nevados de	-36.86	-71.38	3212
+Chimborazo	-1.46	-78.82	6310
+Chinameca	13.48	-88.33	1300
+Chingo	14.12	-89.73	1775
+Chiracha	6.65	38.12	1650
+Chirinkotan	48.98	153.48	724
+Chirip	45.34	147.93	1587
+Chokai	39.1	140.05	2233
+Churchill	61.38	-141.75	5005
+Ciguatepe, Cerro el	12.53	-86.14	603
+Cleveland	52.83	-169.94	1730
+Cochiquito Volc Group	-36.77	-69.82	1435
+Cochons, Ile aux	-46.1	50.23	775
+Colachi	-23.24	-67.65	5631
+Colima	19.51	-103.62	3850
+Colo [Una Una]	-0.17	121.61	507
+Concepción	11.54	-85.62	1700
+Conchagua	13.28	-87.85	1225
+Conchagüita	13.23	-87.77	505
+Cóndor, Cerro el	-26.62	-68.35	6532
+Copahue	-37.85	-71.17	2997
+Copiapó	-27.3	-69.13	6052
+Corcovado	-43.18	-72.8	2300
+Cordón de Puntas Negras	-23.74	-67.53	5852
+Coronado	29.08	-113.51	440
+Coropuna	-15.52	-72.65	6377
+Corvo	39.7	-31.11	718
+Cosigüina	12.98	-87.57	872
+Cotopaxi	-0.68	-78.44	5911
+Crater Mountain	-6.58	145.08	3233
+Cuernos del Diablo	-41.4	-72	1862
+Cumbal	0.95	-77.87	4764
+Cumbres,  Las	19.15	-97.27	3940
+Dabbahu	12.6	40.48	1442
+Daisetsu	43.66	142.86	2290
+Dalaffilla	13.79	40.55	613
+Damavand	35.95	52.11	5670
+Dana	55.64	-161.21	1354
+Daun, Bukit	-3.38	102.37	2467
+Davidof	51.97	178.33	328
+Demon	45.5	148.85	1205
+Dempo	-4.03	103.13	3173
+Denison	58.42	-154.45	2287
+Descabezado Grande	-35.58	-70.75	3953
+Diables, Morne aux	15.61	-61.43	861
+Diablotins, Morne	15.5	-61.4	1430
+Dofen	9.35	40.13	1151
+Doma Peaks	-5.9	143.15	3568
+Domuyo	-36.58	-70.42	4709
+Doña Juana	1.47	-76.92	4150
+Douglas	58.86	-153.54	2140
+Dubbi	13.58	41.81	1625
+Dutton	55.17	-162.27	1506
+Ebulobo	-8.82	121.18	2124
+Edgecumbe	57.05	-135.75	970
+Edziza	57.72	-130.63	2786
+Egmont [Taranaki]	-39.3	174.07	2518
+Egon	-8.67	122.45	1703
+Ekarma	48.96	153.93	1170
+Elbrus	43.33	42.45	5633
+Epi	-16.68	168.37	833
+Erciyes Dagi	38.52	35.48	3916
+Erebus	-77.53	167.17	3794
+E-san	41.8	141.17	618
+Escorial, Cerro	-25.08	-68.37	5447
+Esjufjöll	64.27	-16.65	1760
+Est, Ile de l'	-46.43	52.2	1090
+Etna	37.73	15	3330
+Eyjafjöll	63.63	-19.62	1666
+Farallon de Pajaros	20.54	144.9	360
+Fayal	38.6	-28.73	1043
+Fentale	8.98	39.93	2007
+Fisher	54.65	-164.43	1112
+Flores	39.46	-31.22	914
+Fogo	14.95	-24.35	2829
+Fonualei	-18.02	-174.33	180
+Fourpeaked	58.77	-153.67	2105
+Fremrinamur	65.43	-16.65	939
+Frosty	55.08	-162.81	2012
+Fuego	14.47	-90.88	3763
+Fuji	35.36	138.73	3776
+Furnas	37.77	-25.32	805
+Fuss Peak	50.27	155.25	1772
+Gabillema	11.08	41.27	1459
+Gada Ale	13.98	40.41	287
+Gaja-jima	29.9	129.54	497
+Galunggung	-7.25	108.06	2168
+Gamalama	0.8	127.33	1715
+Gamkonora	1.38	127.53	1635
+Garbuna Group	-5.45	150.03	564
+Gareloi	51.79	-178.79	1573
+Garibaldi	49.85	-123	2678
+Garove	-4.69	149.5	368
+Gaua	-14.27	167.5	797
+Gede	-6.78	106.98	2958
+Glacier Peak	48.11	-121.11	3213
+Golaya	52.26	157.79	858
+Goriaschaia Sopka	46.83	151.75	891
+Gorny Institute	57.33	160.2	2125
+Graciosa	39.02	-27.97	402
+Great Sitkin	52.08	-176.13	1740
+Griggs	58.35	-155.09	2317
+Groppo	11.73	40.25	930
+Guagua Pichincha	-0.17	-78.6	4784
+Guallatiri	-18.42	-69.09	6071
+Guazapa	13.9	-89.12	1438
+Guguan	17.31	145.85	287
+Gunungapi Wetar	-6.64	126.65	282
+Hachijo-jima	33.13	139.77	854
+Hachimantai	39.96	140.86	1614
+Hakkoda Group	40.66	140.88	1585
+Haku-san	36.15	136.77	2702
+Hargy	-5.33	151.1	1148
+Haruna	36.47	138.88	1449
+Hasan Dagi	38.13	34.17	3253
+Hayes	61.64	-152.41	3034
+Heard	-53.11	73.51	2745
+Hekla	63.98	-19.7	1491
+Herbert	52.74	-170.11	1280
+Hiri	0.9	127.32	630
+Hiuchi	36.95	139.29	2356
+Hodson	-56.7	-27.15	1005
+Hood	45.37	-121.7	3426
+Hornopirén	-41.87	-72.43	1572
+Huanquihue Group	-39.88	-71.58	2139
+Huaynaputina	-16.61	-70.85	4850
+Hudson Mountains	-74.33	-99.42	749
+Hudson, Cerro	-45.9	-72.97	1905
+Huequi	-42.38	-72.58	1318
+Huila, Nevado del	2.93	-76.03	5364
+Hunter Island	-22.4	172.05	297
+Hutapanjang	-2.33	101.6	2021
+Hydrographers Range	-9	148.37	1915
+Ibu	1.49	127.63	1325
+Ichinsky	55.68	157.73	3621
+Ijen	-8.06	114.24	2799
+Iliamna	60.03	-153.09	3053
+Iliboleng	-8.34	123.26	1659
+Ililabalekan	-8.55	123.38	1018
+Ilimuda	-8.48	122.67	1100
+Illiniza	-0.66	-78.71	5248
+Ilyinsky	51.49	157.2	1578
+Incahuasi, Nevado de	-27.04	-68.28	6621
+Inierie	-8.88	120.95	2245
+Ipala	14.55	-89.63	1650
+Iraya	20.47	122.01	1009
+Irazú	9.98	-83.85	3432
+Iriga	13.46	123.46	1196
+Irruputuncu	-20.73	-68.55	5163
+Isanotski	54.77	-163.72	2446
+Isarog	13.66	123.38	1966
+Isluga	-19.15	-68.83	5550
+Iwaki	40.65	140.31	1625
+Iya	-8.9	121.65	637
+Izalco	13.81	-89.63	1950
+Iztaccíhuatl	19.18	-98.64	5230
+Jailolo	1.08	127.42	1130
+Jalua	15.04	39.82	713
+Jan Mayen	71.08	-8.17	2277
+Jefferson	44.67	-121.8	3199
+Jocotitlán	19.73	-99.76	3900
+Jumaytepeque	14.34	-90.27	1815
+Kaba	-3.52	102.62	1952
+Kadovar	-3.63	144.63	365
+Kagamil	52.97	-169.72	893
+Kaguyak	58.61	-154.03	901
+Kalatungan	7.95	124.8	2824
+Kambalny	51.3	156.87	2156
+Kamen	56.02	160.59	4585
+Kanaga	51.92	-177.17	1307
+Kanlaon	10.41	123.13	2435
+Kanpu	39.93	139.88	355
+Kao	-19.67	-175.03	1030
+Karang	-6.27	106.04	1778
+Karangetang [Api Siau]	2.78	125.4	1784
+Karisimbi	-1.5	29.45	4507
+Karkar	-4.65	145.96	1839
+Karymsky	54.05	159.45	1536
+Kasatochi	52.18	-175.51	314
+Kasbek	42.7	44.5	5050
+Katmai	58.28	-154.96	2047
+Kawi-Butak	-7.92	112.45	2651
+Kell	51.65	157.35	900
+Kelut	-7.93	112.31	1731
+Kendang	-7.23	107.72	2608
+Kerguelen Islands	-49.58	69.5	1840
+Kerinci	-1.7	101.26	3800
+Kerlingarfjöll	64.63	-19.32	1488
+Ketoi	47.35	152.48	1172
+Khangar	54.75	157.38	2000
+Kharimkotan	49.12	154.51	1145
+Khodutka	52.06	157.7	2090
+Kialagvik	57.2	-156.75	1677
+Kieyo	-9.23	33.78	2175
+Kikhpinych	54.49	160.25	1552
+Kilimanjaro	-3.07	37.35	5895
+Kiska	52.1	177.6	1220
+Kita-Iwo-jima	25.42	141.28	792
+Kizimen	55.13	160.32	2376
+Klabat	1.47	125.03	1995
+Kliuchevskoi	56.06	160.64	4835
+Komaga-take	42.06	140.68	1131
+Komarov	55.03	160.72	2070
+Koniuji	52.22	-175.13	273
+Koryaksky	53.32	158.69	3456
+Koshelev	51.36	156.75	1812
+Kronotsky	54.75	160.53	3528
+Ksudach	51.8	157.53	1079
+Kuchinoerabu-jima	30.44	130.22	657
+Kuchino-shima	29.96	129.93	628
+Kueishantao	24.85	121.92	401
+Kuju	33.08	131.25	1791
+Kukak	58.45	-154.36	2043
+Kunyit	-2.27	101.48	2151
+Kupreanof	56.01	-159.8	1895
+Kurikoma	38.96	140.79	1628
+Kusatsu-Shirane	36.62	138.54	2171
+Kuttara	42.49	141.16	581
+Kverkfjöll	64.65	-16.72	1920
+La Palma	28.57	-17.83	2426
+Lamington	-8.95	148.15	1680
+Lamongan	-7.98	113.34	1651
+Langjökull	64.75	-19.98	1360
+Lanín	-39.63	-71.5	3747
+Láscar	-23.37	-67.73	5592
+Lassen Volc Center	40.49	-121.51	3187
+Lastarria	-25.17	-68.5	5697
+Late	-18.81	-174.65	540
+Latukan	7.65	124.45	2338
+Lautaro	-49.02	-73.55	3607
+Lawu	-7.63	111.19	3265
+Lengai, Ol Doinyo	-2.76	35.91	2962
+Leonard Range	7.38	126.05	1080
+Leskov Island	-56.67	-28.13	190
+Lewotobi	-8.54	122.78	1703
+Lewotolo	-8.27	123.51	1423
+Liamuiga	17.37	-62.8	1156
+Licancabur	-22.83	-67.88	5916
+Lipari	38.48	14.95	602
+Little Sitkin	51.95	178.54	1174
+Llaima	-38.69	-71.73	3125
+Llullaillaco	-24.72	-68.53	6739
+Lokon-Empung	1.36	124.79	1580
+Lolo	-5.47	150.51	805
+Longaví, Nevado de	-36.19	-71.16	3242
+Longonot	-0.91	36.45	2776
+Lonquimay	-38.38	-71.58	2865
+Lopevi	-16.51	168.35	1413
+Lubukraya	1.48	99.21	1862
+Lumut Balai, Bukit	-4.22	103.62	2055
+Lvinaya Past	44.61	146.99	528
+Ma Alalta	13.02	40.2	1815
+Maca	-45.1	-73.17	2960
+Machín	4.48	-75.39	2650
+Maderas	11.45	-85.52	1394
+Mageik	58.2	-155.25	2165
+Mahagnao	10.9	125.87	860
+Mahawu	1.36	124.86	1324
+Makaturing	7.65	124.32	1940
+Makian	0.32	127.4	1357
+Makushin	53.89	-166.92	1800
+Malabar	-7.13	107.65	2343
+Malinche, La	19.23	-98.03	4461
+Malindang	8.22	123.63	2404
+Malindig	13.24	122.02	1157
+Mallahle	13.27	41.65	1875
+Manam	-4.08	145.04	1807
+Manengouba	5.03	9.83	2411
+Manuk	-5.53	130.29	282
+Mare	0.57	127.4	308
+Mariveles	14.52	120.47	1388
+Martin	58.17	-155.36	1863
+Masaraga	13.32	123.6	1328
+Mashkovtsev	51.1	156.72	503
+Matthew Island	-22.33	171.32	177
+Matutum	6.37	125.07	2286
+Maug Islands	20.02	145.22	227
+Mayon	13.26	123.69	2462
+Mehetia	-17.87	-148.07	435
+Melbourne	-74.35	164.7	2732
+Melimoyu	-44.08	-72.88	2400
+Mendeleev	43.98	145.74	888
+Mentolat	-44.7	-73.08	1660
+Merapi	-7.54	110.44	2968
+Merbabu	-7.45	110.43	3145
+Mere Lava	-14.45	168.05	1028
+Meru	-3.25	36.75	4565
+Michael	-57.78	-26.45	990
+Mikura-jima	33.87	139.61	851
+Mílos	36.7	24.44	751
+Minchinmávida	-42.79	-72.44	2404
+Miñiques	-23.82	-67.77	5910
+Miravalles	10.75	-85.15	2028
+Misti, El	-16.29	-71.41	5822
+Miyake-jima	34.08	139.53	815
+Mocho-Choshuenco	-39.93	-72.03	2422
+Moffett	51.94	-176.75	1196
+Mojanda	0.13	-78.27	4263
+Mombacho	11.83	-85.97	1344
+Momotombo	12.42	-86.54	1297
+Moti	0.45	127.4	950
+Motlav	-13.67	167.67	411
+Mousa Alli	12.47	42.4	2028
+Moyuta	14.03	-90.1	1662
+Muhavura	-1.38	29.67	4127
+Muria	-6.62	110.88	1625
+Myoko	36.89	138.12	2446
+Nabro	13.37	41.7	2218
+Nakano-shima	29.86	129.86	979
+Nantai	36.76	139.49	2486
+Narcondum	13.43	94.28	710
+Nasu	37.12	139.97	1915
+Natib	14.72	120.4	1253
+Negro de Mayasquer, Cerro	0.83	-77.96	4445
+Nemrut Dagi	38.65	42.23	2948
+Nevis Peak	17.15	-62.58	985
+Nila	-6.73	129.5	781
+Nipesotsu-Maruyama	43.45	143.04	2013
+Niseko	42.88	140.63	1154
+Nisyros	36.59	27.16	698
+Norikura	36.1	137.56	3026
+North Vate	-17.47	168.35	594
+Nyiragongo	-1.52	29.25	3470
+Ojos del Salado, Nevados	-27.12	-68.55	6887
+Oku Volc Field	6.25	10.5	3011
+Ol Doinyo Lengai	-2.77	35.91	2962
+Olca-Paruma	-20.93	-68.48	5407
+Ollagüe	-21.3	-68.18	5868
+Öraefajökull	64	-16.65	2119
+Orizaba, Pico de	19.03	-97.27	5675
+Orosí	10.98	-85.47	1659
+Oshima	34.72	139.4	764
+Oshima-Oshima	41.51	139.37	737
+Osore-yama	41.28	141.12	879
+Osorno	-41.1	-72.49	2652
+Ostry	58.18	160.82	2552
+Paco	9.59	125.52	524
+Pagan	18.13	145.8	570
+Palomo	-34.61	-70.3	4860
+Paluweh	-8.32	121.71	875
+Panarea	38.63	15.07	421
+Pantoja, Cerro	-40.77	-71.95	2024
+Papandayan	-7.32	107.73	2665
+Parinacota	-18.17	-69.15	6348
+Parker	6.11	124.89	1824
+Patoc	17.15	120.98	1865
+Patuha	-7.16	107.4	2434
+Pavlof	55.42	-161.89	2519
+Pavlof Sister	55.45	-161.84	2142
+Peinado	-26.62	-68.15	5740
+Pelée	14.82	-61.17	1397
+Penanggungan	-7.62	112.63	1653
+Penguin Island	-62.1	-57.93	180
+Perbakti-Gagak	-6.75	106.7	1699
+Pico	38.47	-28.4	2351
+Pinatubo	15.13	120.35	1486
+Piratkovsky	52.11	157.85	1322
+Planchón-Peteroa	-35.24	-70.57	4107
+Plat Pays, Morne	15.26	-61.34	940
+Platanar	10.3	-84.37	2267
+Pleiades, The	-72.67	165.5	3040
+Poás	10.2	-84.23	2708
+Poco Leok	-8.68	120.48	1675
+Popa	20.92	95.25	1518
+Popocatépetl	19.02	-98.62	5426
+Porak	40.02	45.78	2800
+Possession, Ile de la	-46.42	51.75	934
+Prevo Peak	47.02	152.12	1360
+Pular	-24.19	-68.05	6233
+Pulosari	-6.34	105.98	1346
+Puntiagudo-Cordón Cenizos	-40.97	-72.26	2493
+Puracé	2.32	-76.4	4650
+Putana	-22.55	-67.85	5890
+Puyehue-Cordón Caulle	-40.59	-72.12	2236
+Quetrupillan	-39.5	-71.7	2360
+Quill, The	17.48	-62.96	601
+Ragang	7.7	124.5	2815
+Raikoke	48.29	153.25	551
+Rainier	46.85	-121.76	4392
+Rajabasa	-5.78	105.63	1281
+Raoul Island	-29.27	-177.92	516
+Rasshua	47.77	153.02	956
+Raung	-8.13	114.04	3332
+Rausu	44.07	145.13	1660
+Recheschnoi	53.16	-168.54	1984
+Redoubt	60.49	-152.74	3108
+Reventador	-0.08	-77.66	3562
+Rinjani	-8.42	116.47	3726
+Risco Plateado	-34.93	-70	4999
+Rishiri	45.18	141.25	1721
+Ritter Island	-5.52	148.12	140
+Romanovka	55.65	158.8	1442
+Romeral	5.21	-75.36	3858
+Rota	12.55	-86.75	832
+Roundtop	54.8	-163.59	1871
+Ruang	2.3	125.37	725
+Ruapehu	-39.28	175.57	2797
+Rudakov	45.88	149.83	542
+Ruiz, Nevado del	4.9	-75.32	5321
+Rungwe	-9.13	33.67	2961
+Saba	17.63	-63.23	887
+Sabalan	38.25	47.92	4811
+Sabancaya	-15.78	-71.85	5967
+Sahand	37.75	46.43	3707
+Sairecabur	-22.72	-67.89	5971
+Sakar	-5.41	148.09	992
+Sakura-jima	31.59	130.66	1117
+Salak	-6.72	106.73	2211
+San Cristóbal	12.7	-87	1745
+San José	-33.78	-69.9	5856
+San Miguel	13.43	-88.27	2130
+San Pablo Volc Field	14.12	121.3	1090
+San Pedro	-21.88	-68.4	6145
+San Pedro-Pellado	-35.99	-70.85	3621
+San Salvador	13.73	-89.29	1893
+San Vicente	13.6	-88.84	2182
+Sanbe	35.13	132.62	1126
+Sangangüey	21.45	-104.73	2340
+Sangay	-2	-78.34	5230
+Santa Ana	13.85	-89.63	2381
+Santa María	14.76	-91.55	3772
+Santo Tomas	16.33	120.55	2260
+Sao Vicente	16.85	-24.97	725
+Sara Sara	-15.33	-73.45	5522
+Sarigan	16.71	145.78	538
+Sarychev Peak	48.09	153.2	1496
+Savo	-9.13	159.82	485
+Seguam	52.32	-172.51	1054
+Segula	52.02	178.14	1160
+Semeru	-8.11	112.92	3676
+Semisopochnoi	51.93	179.58	1221
+Sergief	52.05	-174.95	560
+Serua	-6.3	130	641
+Sete Cidades	37.87	-25.78	856
+Seulawah Agam	5.45	95.66	1810
+Shasta	41.41	-122.19	4317
+Shiretoko-Iwo-zan	44.13	145.17	1563
+Shiribetsu	42.77	140.92	1107
+Shirinki	50.2	154.98	761
+Shishaldin	54.76	-163.97	2857
+Shiveluch	56.65	161.36	3283
+Sibayak	3.23	98.52	2212
+Sibualbuali	1.56	99.26	1819
+Silay	10.77	123.23	1510
+Simbo	-8.29	156.52	335
+Sinabung	3.17	98.39	2460
+Sinarka	48.88	154.18	934
+Slamet	-7.24	109.21	3428
+Smirnov	44.42	146.14	1189
+Snaefellsjökull	64.8	-23.78	1448
+Snowy Mountain	58.34	-154.68	2162
+Soche	0.55	-77.58	3955
+Socompa	-24.4	-68.25	6051
+Sofugan	29.79	140.35	99
+Solo, El	-27.11	-68.72	6190
+Soputan	1.11	124.73	1784
+Sorikmarapi	0.69	99.54	2145
+Sork Ale	13.18	41.73	1611
+Sotará	2.11	-76.59	4400
+Soufrière Guadeloupe	16.05	-61.67	1467
+Soufrière Hills	16.72	-62.18	915
+Soufrière St. Vincent	13.33	-61.18	1220
+South Island	2.63	36.6	800
+Spokoiny	58.13	160.82	2171
+Spurr	61.3	-152.25	3374
+St. Catherine	12.15	-61.67	840
+St. Helens	46.2	-122.18	2549
+St. Paul	-38.72	77.53	268
+Steller	58.43	-154.4	2272
+Stromboli	38.79	15.21	924
+Sturge Island	-67.4	164.83	1167
+Suchitán	14.4	-89.78	2042
+Süphan Dagi	38.92	42.82	4158
+Sulu Range	-5.5	150.94	610
+Sumaco	-0.54	-77.63	3990
+Sumbing	-2.41	101.73	2507
+Sumbing	-7.38	110.07	3371
+Sundoro	-7.3	109.99	3136
+Suwanose-jima	29.64	129.72	799
+Taburete	13.44	-88.53	1172
+Tacaná	15.13	-92.11	4060
+Tacora	-17.72	-69.77	5980
+Tafahi	-15.85	-173.72	560
+Taftan	28.6	61.13	3940
+Tahual	14.43	-89.9	1716
+Tair, Jebel at	15.55	41.83	244
+Tajumulco	15.03	-91.9	4220
+Takahara	36.9	139.78	1795
+Takawangha	51.87	-178.01	1449
+Talagabodas	-7.21	108.07	2201
+Talang	-0.98	100.68	2597
+Tambora	-8.25	118	2850
+Tampomas	-6.77	107.95	1684
+Tana	52.83	-169.77	1170
+Tanaga	51.89	-178.15	1806
+Tandikat	-0.43	100.32	2438
+Tangkubanparahu	-6.77	107.6	2084
+Tao-Rusyr Caldera	49.35	154.7	1325
+Tara, Batu	-7.79	123.58	748
+Tata Sabaya	-19.13	-68.53	5430
+Tateshina	36.1	138.3	2530
+Tate-yama	36.57	137.59	2621
+Taunshits	54.53	159.8	2353
+Tecapa	13.49	-88.5	1593
+Tecuamburro	14.16	-90.41	1845
+Telica	12.6	-86.85	1061
+Telomoyo	-7.37	110.4	1894
+Telong, Bur ni	4.77	96.82	2617
+Tenerife	28.27	-16.64	3715
+Tengger Caldera	-7.94	112.95	2329
+Tenorio	10.67	-85.02	1916
+Teon	-6.92	129.13	655
+Terceira	38.73	-27.32	1023
+Thule Islands	-59.45	-27.37	1075
+Tiatia	44.35	146.26	1819
+Tidore	0.66	127.4	1730
+Tigalalu	0.07	127.42	422
+Tigre, El	13.47	-88.43	1640
+Tigre, Isla el	13.27	-87.64	783
+Tilocalar	-23.97	-68.13	3116
+Tinakula	-10.38	165.8	851
+Tindfjallajökull	63.78	-19.57	1463
+Tinguiririca	-34.81	-70.35	4280
+Tokachi	43.42	142.69	2077
+Tolguaca	-38.31	-71.65	2806
+Tolima, Nevado del	4.67	-75.33	5200
+Tolimán	14.61	-91.19	3158
+Toluca, Nevado de	19.11	-99.76	4680
+Tongariro	-39.13	175.64	1978
+Tongkoko	1.52	125.2	1149
+Torfajökull	63.92	-19.17	1259
+Tori-shima	30.48	140.31	394
+To-shima	34.52	139.28	508
+Toussidé, Tarso	21.03	16.45	3265
+Traitor's Head	-18.75	169.23	837
+Tres Vírgenes	27.47	-112.59	1940
+Tri Sestry	45.93	149.92	998
+Trident	58.24	-155.1	1864
+Trindade	-20.51	-29.33	600
+Tromen	-37.14	-70.03	3978
+Tronador	-41.16	-71.89	3491
+Tungnafellsjökull	64.73	-17.92	1535
+Tungurahua	-1.47	-78.44	5023
+Tupungatito	-33.4	-69.8	6000
+Turrialba	10.03	-83.77	3340
+Tutupaca	-17.03	-70.36	5815
+Tuzgle, Cerro	-24.05	-66.48	5500
+Ubinas	-16.36	-70.9	5672
+Udina	55.76	160.53	2923
+Ugashik-Peulik	57.75	-156.37	1474
+Ulawun	-5.05	151.33	2334
+Uliaga	53.07	-169.77	888
+Ulreung	37.5	130.87	984
+Ungaran	-7.18	110.33	2050
+Unnamed	-16.99	168.59	216
+Usu	42.54	140.84	737
+Usulután	13.42	-88.47	1449
+Valle, El	8.58	-80.17	1185
+Veniaminof	56.17	-159.38	2507
+Victory	-9.2	149.07	1925
+Villarrica	-39.42	-71.93	2847
+Vilyuchik	52.7	158.28	2173
+Visoke	-1.47	29.49	3711
+Visokiy	52.43	157.93	1234
+Voon, Tarso	20.92	17.28	3100
+Vsevidof	53.13	-168.69	2149
+Vulcano	38.4	14.96	500
+Vysoky	55.07	160.77	2161
+Watt, Morne	15.31	-61.31	1224
+Westdahl	54.52	-164.65	1654
+White Island	-37.52	177.18	321
+Wilis	-7.81	111.76	2563
+Wurlali	-7.13	128.68	868
+Yake-dake	36.22	137.59	2455
+Yantarni	57.02	-157.19	1345
+Yanteles	-43.5	-72.8	2042
+Yasur	-19.53	169.44	361
+Yate	-41.76	-72.4	2187
+Yeguada, La	8.47	-80.82	1297
+Yelia	-7.05	145.86	3384
+Yokoate-jima	28.8	129	495
+Yotei	42.83	140.82	1898
+Young Island	-66.42	162.47	1340
+Yucamane	-17.18	-70.2	5550
+Zacate Grande, Isla	13.33	-87.63	640
+Zavodovski	-56.3	-27.57	551
+Zheltovsky	51.57	157.32	1953
+Zimina	55.86	160.6	3081

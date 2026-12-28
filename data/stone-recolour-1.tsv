@@ -1,0 +1,23 @@
+# The textures EarthStoneTextures draws from vanilla's shared templates in an Earth palette: rock, Earth's own rocks whose crafted
+# stone (cobblestone, ashlar, drystone ...) is recoloured, in order; crushed, vanilla's crushed minerals whose one shared drawing
+# is recoloured per mineral, in order. Names are vanilla's and Earth's asset codes.
+# Written by tests/SpawnDistributionTests write-tables from the compiled-in array of Earth 34d50ffa (SU-0013 L-D, docs/architecture/target.md 17.4 item 9).
+list	name
+rock	gneiss
+rock	schist
+rock	quartzite
+rock	gypsum
+rock	dolostone
+crushed	alum
+crushed	quartz
+crushed	bauxite
+crushed	olivine
+crushed	peridotite
+crushed	ilmenite
+crushed	cassiterite
+crushed	chromite
+crushed	galena
+crushed	lapislazuli
+crushed	cinnabar
+crushed	hematite
+crushed	sphalerite

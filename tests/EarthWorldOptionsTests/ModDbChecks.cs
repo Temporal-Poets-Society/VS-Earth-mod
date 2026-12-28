@@ -35,7 +35,7 @@ static class ModDbChecks
         using var manifest = JsonDocument.Parse(modinfo);
         string version = manifest.RootElement.GetProperty("version").GetString();
         string zipPath = Path.Combine(Environment.GetEnvironmentVariable("EARTH_RELEASE_DIR") is { Length: > 0 } dir ? dir : Path.Combine(root, "release"), "earth-" + version + ".zip");
-        if (!File.Exists(zipPath)) { Console.WriteLine("Skipping the Mod DB check of the release zip: none at " + zipPath); return; }
+        if (!File.Exists(zipPath)) { Program.Skip(1, "Mod DB release-zip check; no built archive at " + zipPath); return; }
         using var zip = ZipFile.OpenRead(zipPath);
         string Read(string name) { using var r = new StreamReader(zip.GetEntry(name)!.Open()); return r.ReadToEnd(); }
         var zipErrors = zip.GetEntry("modinfo.json") == null || zip.GetEntry("worldconfig.json") == null

@@ -36,7 +36,7 @@ EVIDENCE = HERE / 'evidence.geojson'
 VALIDATION = HERE / 'validation.json'
 GEOD = Geod(ellps='WGS84')
 SIMPLIFY = 0.01  # degrees, about 1 km
-# 0060 layer classes a body may name in `layers` (tools/ore-data/README.md, from assets/earth/config/ore-layers-v1.json)
+# 0060 layer classes a body may name in `layers` (tools/ore-data/README.md, from assets/earth/config/ore-layers-v4.json)
 LAYER_CLASSES = {'alluvial', 'outwash', 'peat', 'laterite', 'saprolite', 'playa', 'deep-cover', 'cover', 'bed', 'basement'}
 AGES = {'Cenozoic', 'Mesozoic', 'Paleozoic', 'Precambrian', 'Cambrian', 'Ordovician', 'Silurian', 'Devonian',
         'Carboniferous', 'Permian', 'Triassic', 'Jurassic', 'Cretaceous', 'Paleogene', 'Neogene', 'Quaternary'}

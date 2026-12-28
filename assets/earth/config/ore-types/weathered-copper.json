@@ -1,0 +1,11 @@
+{
+  "says": "Green and blue ore, where rain has eaten into copper ore from above.",
+  "map": "malachite",
+  "resource": "copper",
+  "ore": "game:ore-*-malachite-{rock}",
+  "grades": ["poor", "medium", "rich"],
+  "hosts": ["limestone", "whitemarble", "sandstone", "shale", "conglomerate", "granite", "andesite"],
+  "scattered": {"long": [8, 18], "broad": [6, 12], "tall": [2, 5], "lean": 0, "filled": 0.6, "top": [1, 16]},
+  "known": {"long": [50, 70], "broad": [40, 60], "tall": [8, 14], "lean": 0, "filled": 0.6, "top": [1, 16], "apart": 50},
+  "sources": ["shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

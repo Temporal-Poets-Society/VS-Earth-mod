@@ -1,0 +1,33 @@
+{
+  "comment": "Earth's lookups of vanilla members whose type is not a constant in the code (a variable, an object's GetType()), resolved by reading the code and the 1.22.7 decompile (devtools/vs-ref/decompiled/1.22.7). Each entry names the call Earth makes (via, and the BindingFlags as a number: Instance 4, Static 8, Public 16, NonPublic 32), which tools/VsApiCheck replays on the game (review 6). A listed file that no longer holds a non-constant lookup fails the run, so the list stays true. Other mods' members are on docs/REFLECTION-SURFACE.md, not here.",
+  "lookups": [
+    { "at": "src/Weather/EarthWeather.Patches.cs", "kind": "method", "type": "Vintagestory.GameContent.CloudRenderer", "member": "CloudTick", "via": "AccessTools.Method", "why": "TypeByName over a list of names: vanilla's CloudRenderer (FluffyClouds' is another mod)" },
+    { "at": "src/Weather/EarthWeather.Patches.cs", "kind": "field", "type": "Vintagestory.GameContent.CloudRenderer", "member": "windChangeTimer", "via": "AccessTools.FieldRefAccess", "fieldType": "System.Int64", "why": "Need() is AccessTools.Field, then FieldRefAccess<long>" },
+    { "at": "src/Weather/EarthWeather.Patches.cs", "kind": "field", "type": "Vintagestory.GameContent.CloudRenderer", "member": "targetCloudSpeedX", "via": "AccessTools.FieldRefAccess", "fieldType": "System.Single" },
+    { "at": "src/Weather/EarthWeather.Patches.cs", "kind": "field", "type": "Vintagestory.GameContent.CloudRenderer", "member": "targetCloudSpeedZ", "via": "AccessTools.FieldRefAccess", "fieldType": "System.Single" },
+    { "at": "src/Root/EarthWorldOptions.cs", "kind": "field", "type": "SaveGame", "member": "MapSizeX", "via": "Type.GetField", "flags": 20, "fieldType": "System.Int32", "why": "sapi.WorldManager.SaveGame.GetType() (VintagestoryLib, no namespace), GetField(name, Public | Instance)" },
+    { "at": "src/Root/EarthWorldOptions.cs", "kind": "field", "type": "SaveGame", "member": "MapSizeY", "via": "Type.GetField", "flags": 20, "fieldType": "System.Int32" },
+    { "at": "src/Root/EarthWorldOptions.cs", "kind": "field", "type": "SaveGame", "member": "MapSizeZ", "via": "Type.GetField", "flags": 20, "fieldType": "System.Int32" },
+    { "at": "src/Root/EarthWorldOptions.cs", "kind": "field", "type": "Vintagestory.Server.ServerMain", "member": "WorldMap", "via": "Type.GetField", "flags": 20, "why": "sapi.World.GetType()" },
+    { "at": "src/Root/EarthWorldOptions.cs", "kind": "method", "type": "Vintagestory.Server.ServerWorldMap", "member": "Init", "via": "Type.GetMethod", "flags": 20, "parameters": [ "System.Int32", "System.Int32", "System.Int32" ] },
+    { "at": "src/Weather/RainStreaks.cs", "kind": "method", "type": "Vintagestory.Client.NoObf.ShaderRegistry", "member": "LoadShaderProgram", "via": "AccessTools.Method", "why": "patched with RainStreaks.LoadShaderProgramPostfix", "patch": { "postfix": "EarthMap.RainStreaks.LoadShaderProgramPostfix" } },
+    { "at": "src/Weather/EarthWeather.Patches.cs", "kind": "method", "type": "Vintagestory.GameContent.CloudRenderer", "member": "CloudTick", "via": "AccessTools.Method", "why": "patched with EarthWeather.CloudTickPrefix", "patch": { "prefix": "EarthMap.EarthWeather.CloudTickPrefix" } },
+    { "at": "tests/SelfTestProbe/SelfTest.cs", "kind": "method", "type": "Vintagestory.Common.ChunkData", "member": "CompressInto", "via": "Type.GetMethod", "flags": 52, "why": "the self-test's storage measure (chunk.Data.GetType())" },
+    { "at": "tests/SelfTestProbe/SelfTest.cs", "kind": "field", "type": "Vintagestory.Common.ChunkData", "member": "blocksLayer", "via": "Type.GetField", "flags": 52 },
+    { "at": "tests/SelfTestProbe/SelfTest.cs", "kind": "field", "type": "Vintagestory.Common.ChunkData", "member": "fluidsLayer", "via": "Type.GetField", "flags": 52 },
+    { "at": "tests/SelfTestProbe/SelfTest.cs", "kind": "field", "type": "Vintagestory.Common.ChunkData", "member": "lightLayer", "via": "Type.GetField", "flags": 52 },
+    { "at": "tests/SelfTestProbe/SelfTest.cs", "kind": "field", "type": "Vintagestory.Common.ChunkDataLayer", "member": "palette", "via": "Type.GetField", "flags": 52 },
+    { "at": "tests/SelfTestProbe/SelfTest.cs", "kind": "field", "type": "Vintagestory.Common.ChunkDataLayer", "member": "paletteCount", "via": "Type.GetField", "flags": 52 },
+    { "at": "tests/SelfTestProbe/SelfTest.cs", "kind": "field", "type": "Vintagestory.Common.ChunkDataLayer", "member": "bitsize", "via": "Type.GetField", "flags": 52 }
+  ],
+  "transpilerChecks": [
+    { "comment": "VanillaWindVector reads vanilla's code before it patches (StrengthForX): the reads of the wind's X as a strength must still be there, through Earth's own reader (its target and needle)", "reader": "Shader" },
+    { "reader": "Boat" }
+  ],
+  "replacedHandlersComment": "(review 7) The vanilla handlers PatchVanilla replaces in the terrain pass's handler list. The checker verifies in the game's IL that the type registers that method with ChunkColumnGeneration in that pass for the standard world type, and only then puts a delegate of that real method in the list the tables bind to.",
+  "replacedHandlers": [
+    { "type": "Vintagestory.ServerMods.GenTerra", "pass": "Terrain" },
+    { "type": "Vintagestory.ServerMods.GenRockStrataNew", "pass": "Terrain" },
+    { "type": "Vintagestory.ServerMods.GenBlockLayers", "pass": "Terrain" }
+  ]
+}

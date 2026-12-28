@@ -1,0 +1,175 @@
+# Where the trees of our own tree mod live and where they do not (OwnTreeChecks): species|latitude|longitude|in or out|where.
+# A species another tree is drawn for (tree-maps.json, standIns) is asked of that tree's map.
+Abies alba|48.0|8.2|in|the Black Forest
+Abies alba|56.9|25.5|out|Latvia
+Abies sibirica|57.0|86.0|in|the taiga east of Tomsk
+Abies balsamea|47.5|-70.0|in|Quebec
+Abies balsamea|40.0|-4.0|out|Spain
+Acacia aneura|-26.0|145.0|in|the mulga of Queensland
+Acacia aneura|-3.0|23.0|out|the Congo forest
+Adansonia digitata|-22.3|30.0|in|the Limpopo
+Adansonia digitata|-20.3|44.4|out|western Madagascar, whose baobabs are others
+Adansonia grandidieri|-20.3|44.4|in|western Madagascar
+Araucaria araucana|-38.7|-71.7|in|the Araucania
+Betula pendula|56.9|25.5|in|Latvia
+Carnegiea gigantea|32.2|-111.5|in|Tucson's desert
+Cinnamomum camphora|32.5|131.0|in|Kyushu
+Cinnamomum camphora|28.5|-81.5|out|Florida, where it was planted
+Corymbia calophylla|-33.7|116.0|in|the south-west of Australia
+Cupressus lusitanica|19.6|-101.5|in|Michoacan
+Cupressus lusitanica|-42.0|146.5|out|Tasmania, where it was planted
+Cupressus lusitanica|-29.5|29.5|out|the Drakensberg, where it was planted
+Drimys winteri|-33.64|-78.85|in|Juan Fernandez, for its own Drimys
+Eucalyptus regnans|-37.6|145.9|in|the Yarra ranges
+Eucalyptus regnans|37.5|-6.0|out|Andalusia, where eucalypts were planted
+Fagus sylvatica|51.5|10.0|in|Germany
+Fagus sylvatica|61.0|40.0|out|the taiga of Arkhangelsk
+Hevea brasiliensis|-9.5|-63.5|in|Rondonia
+Hevea brasiliensis|3.5|102.0|out|Malaya, where it was planted
+Jubaea chilensis|-33.0|-71.2|in|central Chile
+Jubaea chilensis|-27.12|-109.35|in|Easter Island, for its extinct palm
+Larix decidua|46.8|9.9|in|the Alps
+Larix gmelinii|64.0|125.0|in|Yakutia
+Metrosideros excelsa|-36.9|174.8|in|Auckland
+Nothofagus cunninghamii|-42.0|145.8|in|western Tasmania
+Olea capensis|-15.96|-5.70|in|St Helena, for its gumwoods
+Olea europaea|37.6|-5.0|in|Andalusia
+Olea europaea|56.9|25.5|out|Latvia
+Picea mariana|52.0|-80.0|in|the woods of Hudson Bay
+Pilgerodendron uviferum|-46.5|-73.5|in|the wet coast of Patagonia
+Pinus sylvestris|56.9|25.5|in|Latvia
+Pinus sylvestris|31.0|-100.0|out|Texas
+Quercus robur|56.9|25.5|in|Latvia
+Sequoia sempervirens|40.3|-123.9|in|the Avenue of the Giants
+Sequoia sempervirens|44.5|-118.5|out|eastern Oregon
+Shorea albida|2.0|111.9|in|the peat swamps of Sarawak
+Taxodium distichum|30.2|-91.3|in|Louisiana
+Tectona grandis|18.5|97.8|in|the teak of the Salween
+Tectona grandis|8.0|-80.5|out|Panama, where it was planted
+Vachellia tortilis|-2.5|34.9|in|the Serengeti
+Vachellia nilotica|3.5|36.0|in|the shores of Lake Turkana
+Avicennia germinans|4.5|7.0|in|the Niger delta
+Avicennia germinans|9.0|-63.0|out|the plains of Venezuela
+Avicennia germinans|6.7|-1.5|out|Kumasi, 170 km from the sea
+Rhizophora apiculata|2.2|111.2|in|the mangroves of Sarawak
+Rhizophora apiculata|0.5|114.0|out|the middle of Borneo
+Sonneratia alba|-24.0|124.0|out|the deserts of Western Australia
+Nypa fruticans|23.5|81.0|out|central India
+Cedrus deodara|32.0|77.0|in|Himachal
+Cedrus deodara|10.5|77.0|out|the Palani hills
+Ilex aquifolium|52.0|-1.5|in|England
+Laurus nobilis|52.0|-1.5|out|England
+Laurus nobilis|43.0|11.0|in|Tuscany
+Azadirachta indica|-7.5|110.5|out|Java
+Liquidambar styraciflua|28.0|116.0|out|China
+Erythrina sandwicensis|-27.0|-56.0|out|South America
+# (TR-0022) three trees of the desert, which their finds and their relatives had carried onto the hills and the coast of the Levant
+Vachellia tortilis|30.3|35.15|in|the Arava
+Vachellia tortilis|31.46|35.38|in|the Dead Sea at Ein Gedi
+Vachellia tortilis|31.5|35.3|in|the Judean Desert
+Vachellia tortilis|30.85|34.9|in|the wadis of the Negev, Nahal Zin
+Vachellia tortilis|33.0|35.35|out|Upper Galilee
+Vachellia tortilis|32.75|35.35|out|Lower Galilee
+Vachellia tortilis|32.7|35.02|out|Mount Carmel
+Vachellia tortilis|31.72|34.98|out|the west side of the Judean hills
+Vachellia tortilis|32.4|34.93|out|the Sharon
+Tamarix aphylla|30.3|35.15|in|the Arava
+Tamarix aphylla|31.46|35.38|in|the Dead Sea at Ein Gedi
+Tamarix aphylla|31.5|35.3|in|the Judean Desert
+Tamarix aphylla|30.85|34.9|in|the wadis of the Negev, Nahal Zin
+Tamarix aphylla|33.0|35.35|out|Upper Galilee
+Tamarix aphylla|32.75|35.35|out|Lower Galilee
+Tamarix aphylla|32.7|35.02|out|Mount Carmel
+Tamarix aphylla|31.72|34.98|out|the west side of the Judean hills
+Tamarix aphylla|32.4|34.93|out|the Sharon
+Haloxylon persicum|30.3|35.15|in|the Arava
+Haloxylon persicum|31.46|35.38|in|the Dead Sea at Ein Gedi
+Haloxylon persicum|31.5|35.3|in|the Judean Desert
+Haloxylon persicum|30.85|34.9|in|the wadis of the Negev, Nahal Zin
+Haloxylon persicum|33.0|35.35|out|Upper Galilee
+Haloxylon persicum|32.75|35.35|out|Lower Galilee
+Haloxylon persicum|32.7|35.02|out|Mount Carmel
+Haloxylon persicum|31.72|34.98|out|the west side of the Judean hills
+Haloxylon persicum|32.4|34.93|out|the Sharon
+Vachellia tortilis|34.48|9.65|in|Bou Hedma in southern Tunisia
+# (TR-0022) Egypt: white saxaul grows on the two sides of the Gulf of Suez only; umbrella thorn in the desert's wadis and not on the delta's silt, where athel stands
+Haloxylon persicum|30.8|31.0|out|the Nile delta
+Haloxylon persicum|31.2|31.3|out|the north of the Nile delta
+Haloxylon persicum|30.05|31.1|out|the Nile at Cairo
+Haloxylon persicum|29.65|27.4|out|the Western Desert
+Haloxylon persicum|29.9|32.4|in|the desert at Suez, west of the Gulf
+Haloxylon persicum|31.0|33.8|in|the dunes of northern Sinai
+Haloxylon persicum|29.9|33.6|in|the middle of Sinai
+Vachellia tortilis|30.8|31.0|out|the Nile delta
+Vachellia tortilis|31.2|31.3|out|the north of the Nile delta
+Vachellia tortilis|28.9|32.3|in|the wadis south of the Galala
+Vachellia tortilis|29.9|33.6|in|the middle of Sinai
+Tamarix aphylla|30.8|31.0|in|the Nile delta
+# (EA-0477) the date palm where people had taken it by 1318, and its own lands; no dates in the Mediterranean's woods
+Phoenix dactylifera|30.8|31.0|in|the Nile delta
+Phoenix dactylifera|28.1|30.75|in|the Nile at Minya
+Phoenix dactylifera|25.7|32.65|in|the Nile at Luxor
+Phoenix dactylifera|19.2|30.5|in|Dongola
+Phoenix dactylifera|29.2|25.5|in|Siwa
+Phoenix dactylifera|25.9|13.9|in|Murzuq in the Fezzan
+Phoenix dactylifera|33.9|8.1|in|Tozeur
+Phoenix dactylifera|27.9|-0.3|in|the Touat
+Phoenix dactylifera|31.3|-4.3|in|Sijilmasa
+Phoenix dactylifera|31.85|35.45|in|Jericho
+Phoenix dactylifera|33.3|44.4|in|Baghdad
+Phoenix dactylifera|24.5|39.6|in|Medina
+Phoenix dactylifera|27.5|68.75|in|the Indus at Khairpur
+Phoenix dactylifera|36.7|3.1|out|Algiers
+Phoenix dactylifera|36.8|10.2|out|Tunis
+Phoenix dactylifera|34.0|-5.0|out|Fez
+Phoenix dactylifera|33.0|35.35|out|Upper Galilee
+Phoenix dactylifera|7.7|28.0|out|the south of the Sudan
+# Calabrian pine, drawn as Aleppo pine: one map for both
+Pinus brutia|35.05|25.75|in|eastern Crete
+Pinus brutia|39.1|26.45|in|Lesbos
+Pinus brutia|36.25|27.95|in|Rhodes
+Pinus brutia|34.95|32.75|in|Cyprus
+Pinus brutia|37.0|30.5|in|the hills of Antalya
+Pinus brutia|35.75|36.0|in|the hills of Latakia
+Pinus brutia|37.9|32.5|out|the plain of Konya
+Pinus halepensis|38.05|23.8|in|Attica
+Pinus halepensis|37.7|22.6|in|Argolis
+Pinus halepensis|43.4|5.5|in|Provence
+Pinus halepensis|24.0|28.0|out|the Libyan Desert
+Pinus halepensis|27.0|-10.0|out|the Western Sahara
+# (TR-0024) the kermes oak where it is a tree; in the west it is a bush of the garrigue
+Quercus coccifera|32.95|35.4|in|Upper Galilee
+Quercus coccifera|31.75|35.05|in|the Judean hills
+Quercus coccifera|31.55|35.05|in|the hills of Hebron
+Quercus coccifera|32.2|35.2|in|Samaria
+Quercus coccifera|33.85|35.7|in|the hills above Beirut
+Quercus coccifera|34.95|32.75|in|Cyprus
+Quercus coccifera|37.0|30.5|in|the hills of Antalya
+Quercus coccifera|35.25|24.8|in|the hills of Crete
+Quercus coccifera|38.05|23.8|in|Attica
+Quercus coccifera|40.7|17.0|in|the Murge in Apulia
+Quercus coccifera|37.95|13.4|in|the hills of Palermo
+Quercus coccifera|30.85|34.8|out|the Negev
+Quercus coccifera|37.9|32.5|out|the plain of Konya
+Quercus coccifera|43.4|5.5|out|Provence
+Quercus coccifera|39.6|-0.8|out|the hills of Valencia
+Quercus coccifera|36.4|3.0|out|the Tell Atlas
+# (TR-0028) the planes: wild by rivers of the eastern Mediterranean, in eastern North America and California; planted in the parks of the rest of Europe
+Platanus orientalis|39.6|22.0|in|Thessaly
+Platanus orientalis|35.3|24.6|in|Crete
+Platanus orientalis|38.3|27.6|in|the valleys inland of Izmir
+Platanus orientalis|37.0|31.2|in|the foot of the Taurus
+Platanus orientalis|37.1|15.0|in|the gorges of south-eastern Sicily
+Platanus orientalis|38.25|69.0|in|the Hissar range
+Platanus orientalis|45.0|10.0|out|the plain of the Po, where they are planted
+Platanus orientalis|51.5|-0.1|out|London, where they are planted
+Platanus orientalis|37.9|32.5|out|the plain of Konya
+Platanus orientalis|33.3|44.4|out|Baghdad
+Platanus occidentalis|40.0|-82.5|in|Ohio
+Platanus occidentalis|37.5|-78.5|in|Virginia
+Platanus occidentalis|33.4|-90.8|in|the Mississippi's lowland
+Platanus occidentalis|30.1|-99.0|in|the Edwards Plateau
+Platanus occidentalis|34.6|-120.0|in|the hills of Santa Barbara, as California's plane
+Platanus occidentalis|46.5|-69.0|out|the north of Maine
+Platanus occidentalis|44.0|-122.5|out|western Oregon
+Platanus occidentalis|26.5|-81.2|out|southern Florida

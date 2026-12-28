@@ -1,0 +1,8 @@
+# Lake rules 1: an unlisted lake takes HydroLAKES' median mean depth for its area class (LakeDepthData.AreaDepths).
+# below_km2 is the class's exclusive upper area bound in square kilometres and depth_m is metres; the last row is unbounded.
+# Written by tests/SpawnDistributionTests write-k3-tables from the compiled-in arrays of Earth 335a2543 (SU-0013 K3-D).
+below_km2	depth_m
+1	3
+10	4.2
+100	7
+	12.9

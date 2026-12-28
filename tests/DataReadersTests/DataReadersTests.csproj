@@ -3,5 +3,14 @@
        DamRemovalData, TiledGrid and the water overlays (SeaRefereeData, RiverSnapData, RiverArmsData), on the files a
        server reads. -->
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>12</LangVersion><ImplicitUsings>enable</ImplicitUsings><Nullable>disable</Nullable></PropertyGroup>
+  <!-- (1.23 port P6) GameCodeChecks reads the assets of the game this is built for, found as EarthMap.csproj finds it -->
+  <PropertyGroup>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == '' and Exists('$(MSBuildProjectDirectory)\..\..\.local\vs\VintagestoryAPI.dll')">$(MSBuildProjectDirectory)\..\..\.local\vs</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+  </PropertyGroup>
   <ItemGroup><ProjectReference Include="..\Earth.Core.Tests.Common\Earth.Core.Tests.Common.csproj" /></ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>VintageStoryPath</_Parameter1><_Parameter2>$(VintageStoryPath)</_Parameter2></AssemblyAttribute>
+  </ItemGroup>
 </Project>

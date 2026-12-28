@@ -1,0 +1,11 @@
+{
+  "says": "Thin wide sheets in sandstone, black shale and limestone.",
+  "map": "sediment",
+  "resource": "copper",
+  "ore": "game:ore-*-malachite-{rock}",
+  "grades": ["poor", "medium", "rich"],
+  "hosts": ["sandstone", "shale", "limestone", "conglomerate", "whitemarble", "claystone", "dolostone", "slate", "schist"],
+  "scattered": {"long": [32, 56], "broad": [26, 46], "tall": [1, 2], "lean": 0, "filled": 0.8, "top": [4, 30]},
+  "known": {"long": [150, 190], "broad": [120, 150], "tall": [2, 3], "lean": 0, "filled": 0.8, "top": [4, 70], "apart": 60},
+  "sources": ["Papers on the Lubin district, Poland: ore 1.2-20 m thick over hundreds of km2, nearly flat (seen in a search excerpt, page not opened)", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

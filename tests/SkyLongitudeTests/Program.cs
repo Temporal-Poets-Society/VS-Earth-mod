@@ -12,7 +12,8 @@ namespace EarthMap.Tests
     /// <summary>
     /// Offline checks of Earth's sky longitude (EarthGeometry.SkyLonAt, SkyLongitude) and of handing it to AstraTerra by
     /// reflection (LongitudeProviderBinding), against fakes, the local AstraTerra branch build (with SetLongitudeProvider)
-    /// and the installed AstraTerra 0.15.0 package (without it; read from the zip in memory, nothing extracted).
+    /// and the upstream AstraTerra 0.15.0 package (without it; read from the zip in memory, nothing extracted). By default both
+    /// come from the suite's fork, forks\AstraTerra (its Release build and dist\AstraTerra-0.15.0.zip).
     ///   dotnet run -c Release -- [repoRoot] [branchAstraTerra.dll] [AstraTerra-0.15.0.zip]
     /// A missing AstraTerra build or package is reported as SKIP, not as a failure.
     /// </summary>
@@ -26,19 +27,20 @@ namespace EarthMap.Tests
             if (!ok) failures++;
         }
 
-        static void Skip(string what)
+        static void Skip(int count, string what)
         {
-            Console.WriteLine("  SKIP " + what);
-            skipped++;
+            Console.WriteLine($"SKIPPED {count}: {what}");
+            skipped += count;
         }
 
         static int Main(string[] args)
         {
             string root = args.Length > 0 ? args[0] : FindRoot();
-            string branchDll = args.Length > 1 ? args[1]
-                : Path.GetFullPath(Path.Combine(root, "..", "AstraTerra", "src", "AstraTerra", "bin", "Release", "net10.0", "AstraTerra.dll"));
-            string releaseZip = args.Length > 2 ? args[2]
-                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VintagestoryData", "Mods", "AstraTerra-0.15.0.zip");
+            // (EA-0311) by default the suite's AstraTerra fork (forks\AstraTerra beside suite.json): its build, and the
+            // upstream 0.15.0 package it keeps in dist
+            string astra = AstraTerraFolder(root);
+            string branchDll = args.Length > 1 ? args[1] : Path.Combine(astra, "src", "AstraTerra", "bin", "Release", "net10.0", "AstraTerra.dll");
+            string releaseZip = args.Length > 2 ? args[2] : Path.Combine(astra, "dist", "AstraTerra-0.15.0.zip");
             Console.WriteLine("runtime " + Environment.Version);
 
             var data = EarthData.LoadFromFolder(root, false);
@@ -54,7 +56,14 @@ namespace EarthMap.Tests
             CheckRelease(releaseZip);
 
             Console.WriteLine((failures == 0 ? "all checks passed" : failures + " check(s) failed") + (skipped > 0 ? $", {skipped} skipped" : ""));
-            return failures == 0 ? 0 : 1;
+            return failures > 0 ? 1 : skipped > 0 ? 3 : 0;
+        }
+
+        static string AstraTerraFolder(string root)
+        {
+            for (var d = new DirectoryInfo(root); d != null; d = d.Parent)
+                if (File.Exists(Path.Combine(d.FullName, "suite.json"))) return Path.Combine(d.FullName, "forks", "AstraTerra");
+            return Path.GetFullPath(Path.Combine(root, "..", "forks", "AstraTerra"));
         }
 
         static string FindRoot()
@@ -275,7 +284,7 @@ namespace EarthMap.Tests
             Console.WriteLine("AstraTerra branch build (feat/world-longitude-provider): " + dll);
             if (!File.Exists(dll))
             {
-                Skip("branch DLL not built; build it with the repo-local SDK (see docs/decisions/0010)");
+                Skip(6, "AstraTerra longitude integration; branch DLL not built at " + dll);
                 return;
             }
             Type type;
@@ -340,7 +349,7 @@ namespace EarthMap.Tests
             Console.WriteLine("Earth's sky look suggested to the AstraTerra branch build");
             if (!File.Exists(dll))
             {
-                Skip("branch DLL not built");
+                Skip(SkyLook.Settings.Count + 6, "AstraTerra sky look integration; branch DLL not built at " + dll);
                 return;
             }
             Assembly asm;
@@ -418,7 +427,7 @@ namespace EarthMap.Tests
             Console.WriteLine("installed AstraTerra 0.15.0 package: " + zip);
             if (!File.Exists(zip))
             {
-                Skip("package not found");
+                Skip(4, "AstraTerra release integration; package not found at " + zip);
                 return;
             }
             Type type;

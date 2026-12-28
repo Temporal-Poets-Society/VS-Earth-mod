@@ -10,4 +10,5 @@
   <ItemGroup>
     <ProjectReference Include="..\Earth.Core.Tests.Common\Earth.Core.Tests.Common.csproj" />
   </ItemGroup>
+  <Import Project="..\RealWorlds\RealWorlds.props" />
 </Project>

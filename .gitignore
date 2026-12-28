@@ -37,6 +37,5 @@ docs/research/regional-fauna-2026-09-29/felinae-source.json
 # editor / agent state
 .claude/worktrees/
 
-# installer cache and generated previews
-modpack/*.zip
+# generated previews
 preview/

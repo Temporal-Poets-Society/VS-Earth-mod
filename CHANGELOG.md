@@ -2,6 +2,356 @@
 
 What each version changed. What the current version needs and does is in [README.md](README.md).
 
+## 2.3.0 (unreleased; 2.3.0-rc.1 and 2.3.0-rc.2 of 23 December 2026 and 2.3.0-rc.3 to 2.3.0-rc.5 of 24 December for the author's play test)
+
+Needs game 1.23.0-pre.5, Cylinder World 1.2.0 and Hydrology 0.7.0 (their release candidates serve until then).
+
+Fixes and the support floor (before the SU-0013 baseline):
+
+- **Servers with many players no longer stop or fail to save while people join and teleport** (SU-0009, SU-0010, SU-0011, SU-0018, EA-0433,
+  decision 0140): the game could shut an Earth server down when about 30 players explored far apart, could not save
+  while many joined or teleported, and could throw out a player who joined during a save. Earth now prevents this in its own worlds. A teleport or join that meets a save waits for it. Land is the same.
+- **Reeds along rivers and lakes, also in the north** (EA-0338, EA-0349, decision 0136; worlds with plants as around 1318, new land):
+  Canada, Siberia and half of Scandinavia had no reeds at all, so no baskets, and the Nile few. Reeds now stand along nearly every bank: cattail up to the tundra, sedge on it, papyrus by the
+  Nile to its delta and in the rest of Africa, its giant kin in tropical America, bulrushes and sedges in between. Lakes of the Sahel have them too. In worlds you already play they come on land nobody has visited yet.
+- **Real spruce and fir from tree mods take the place of the game's fir** (EA-0339; new land, also in worlds you already play): the game's fir stands for every fir
+  and spruce. With Wildcraft Trees half of the trees of Finland, Sweden and eastern Norway were that fir and one in 25 a spruce; now half are spruce. Canada gets its
+  balsam fir, white and black spruce and tamarack from Floral Zones' Circumboreal Region the same way. Douglas fir and western red cedar are the main trees
+  of the Pacific coast from Vancouver Island to Oregon. With or without mods, larch no longer grows in Norway, Sweden and Finland, where it is not native.
+- **Heather and gorse on poor soil, not on black earth** (EA-0357; new land, also in worlds you already play): heather, gorse, lupine, bilberry and cloudberry now ask
+  what soil lies there, not how rainy it is. They leave good farmland alone, and cover the wet moors of Scotland, Norway, Brittany and Galicia, where the game's
+  rule let none grow. Horsetail grows in wet lands too, on any soil.
+- **No common gorse on rich meadows** (EA-0489; with Floral Zones, new worlds): the pack's gorse and Iceland moss stood in dozens on the good soil of Flanders' meadows, the gorse as cream-coloured cushions
+  once its bloom was over. They now keep to poor or sour soil, as in Galicia, Wales and on the heaths of the Campine.
+- **Bushes in hot deserts also where plants go by climate** (TR-0039; with our Trees mod 0.2.0-rc.20, new worlds): without the range maps the deserts let in only a fixed list of kinds, so none of the mod's
+  bushes stood there. The Sahel now has about 12 a chunk, inner Australia 1.6, Arabia 0.5, the driest land none.
+- **Floral Zones plants fill more of their ranges** (EA-0348; new worlds): heliconia now grows in most rain forests of its range, where the pack's
+  limit of soil fertility, worked out from rain, let hardly any grow. Bush tomato and red mallee in Australia's deserts no longer ask for a forest, and king sago no longer refuses one. How the plants look and how thickly each patch grows is unchanged.
+- **No hot springs in Cairo or Baghdad** (EA-0454, decision 0057; new worlds): from Iraq to Tunisia most of the map's hot springs were
+  wrongly marked homes, shops and oil wells. 1,631 are gone; those that a name or a second list confirms stay.
+  The rest of the world is checked the same way: 883 more are gone, such as those in Casablanca and Kyiv, and 627 real ones come in, such as Helwan and many of Japan's.
+- **Hot springs in the mountains** (EA-0454, geothermal rules 6, decision 0057; new worlds): the game makes a hot spring only on nearly level
+  ground, so most real ones never appeared, none at all round Kusatsu in Japan at 1:100. A spring on a slope now gets a smaller pool on the nearest level ground, up to 16 blocks away.
+- **No story place in the sea** (EA-0446, decision 0016; new worlds): on a start on an island, such as New Zealand,
+  a story location could stay where vanilla put it, in open water. Now the search goes on to the nearest land that fits, as far as it takes.
+- **Side roads reach the road they end on** (EA-0356, roads rules 5, decision 0110; new worlds): about half of them stopped
+  up to 26 blocks beside it, because both courses were smoothed on their own. They now meet it, level with it.
+- **A bridge is of one rock** (EA-0264; all worlds with roads): with the game's own rocks, a bridge built partly after a restart could go on in another rock.
+  The first rock is now kept with the world. A bridge half built before this version can still change its rock once.
+- **No white haze where no rain falls** (EA-0476; all worlds): a cloudburst up to 500 blocks away could wrap you in thick haze for an hour or two under a dry sky, in India's
+  July more than a third of all the haze there was, and one right over you could come with clear air. The air is now thick only where the rain or the fog itself is.
+- **Earth's messages come in the chat tab you have open** (SU-0024; all worlds): the game now opens the chat on a new tab, Nearby. Earth's notices and late answers
+  to `/earth` commands no longer switch you to General.
+- **A warning when Rough Seas is installed too** (EA-0140): both mods make the weather, and the two together are not supported. The host
+  sees it once in the chat and in the log.
+- **Green floods in dry lands** (EA-0188, decision 0145; new worlds): grass, shrubs, scattered
+  trees and animals fill the whole natural flood of rivers such as the Nile, the Tigris and the Indus, not a narrow belt by the water.
+  The plains have tall grass, Seasons keeps them green, and trees of the river woods stand on them: the Nile acacia along the Nile, the rivers
+  of the Sahel and the Indus, the Euphrates poplar from Mesopotamia to the Tarim, in the shapes of the game's acacia and willow. On the Nile from Faiyum to Dongola the acacia comes with
+  this version (EA-0462): its map had a hole there, and up to rc.4 umbrella thorns of the same shape stood in its place.
+  A mod's own Nile acacia or Euphrates poplar stands there too: before, Iraq's summers kept the poplar away (EA-0461, flood green rules 3).
+  Tanta, Mansoura, Baghdad and other cities on these plains are no longer bare sand: the land heights measure roofs, so they had counted as dry desert.
+- **The Nile delta is open land, and green fades into the desert** (EA-0466, decision 0145, flood green rules 4 and 5; new worlds): the flood
+  plains of dry lands' rivers had so many trees that they looked like a wood, now single trees stand over grass, with groves by the water. Where such a plain ends the
+  soil gets poorer and breaks up into patches with sand between them, then islands in the sand, and the grass thins out with it, at every scale. Before, green met sand in one step.
+- **Tree mods' own desert trees grow in hot deserts** (EA-0457, decision 0124; new worlds): only acacias, tamarisks, olives and
+  Saharan cypresses could. Now a mod's tree also stands where the map of its species says it can. The deserts stay open, with 2 in 100 tries for a tree as before.
+- **Wild olives and mangos** (EA-0467; new worlds with trees and plants of their own lands): the game's olive is a normal tree of the wild again from Portugal to Israel, about
+  one tree in 18, and scattered in the mountain forests of East Africa; its mango stands in the hill forests from Assam to Burma. Before, a whole district had a handful.
+- **Trees know their soil** (EA-0472; new worlds): with the usual settings every tree stood on the same fertile loam, though the ground showed sand or black earth. Pines and birches now
+  take a larger share on poor sand, maples on black earth, where a species' soil is known (Europe's trees so far), and trees stay a little smaller on poor ground.
+- **Desert trees keep to the desert in the Levant** (TR-0022; new land of every world, with our Trees mod): umbrella thorn, athel tamarisk and saxaul stood on Israel's coast, in Galilee, Judea and
+  Lebanon. They now grow in the Arava, by the Dead Sea, in the Judean Desert and the Negev. In Egypt saxaul now grows in Sinai and by the Gulf of Suez only, no longer in the
+  Nile delta, and umbrella thorn has left the delta too. The saxaul of Wildcraft Trees keeps to the same places. Nowhere else in the world does their land change.
+- **Date palms on the Nile and in North Africa's oases** (EA-0477; new land of every world, with our Trees mod): the date palm ended at Arabia, for botanists count it as brought to Egypt. People had
+  grown it there for some three thousand years by 1318, so it now also stands by the water from Egypt and the Jordan to the Atlas and Mauritania.
+- **Calabrian pine** (new land of every world, with our Trees mod): Aleppo pine now also stands for its nearest relative of the same look, in Crete, the Aegean islands, Cyprus, southern Turkey and Syria.
+- **No straight lines between soils** (EA-0469; new worlds): where two soils met, as on the Serengeti, the border ran dead straight for up to 60 blocks with right corners, the
+  cells of the soil map. It now wanders like other edges of the land.
+- **Rain reaches every column** (EA-0418; new chunks): the game put a loose stone under the world's floor now and then, and no rain or
+  snow fell on that column.
+- **Lands with dry summers have the trees their drought allows** (EA-0467, decision 0154, zone rules 3; new worlds): from Gaza
+  to Lebanon, and in California, Chile, the Cape and south-western Australia, the forest was equally dense however long the drought. Now Israel's coast and hills,
+  Attica, Cyprus and Los Angeles are open, with fewer trees and shrubs, and the wetter ends (Rome, Antalya, Mount Lebanon) carry real forest.
+- **More trees in Greece and southern Spain** (EA-0467, zone rules 5; new worlds): by the rule Attica has about 17 % of its land under trees instead of 11, the Argolid 21 to 23 instead of 14 to 18, Seville 25 instead of 18; Israel's coast and hills keep what they had.
+- **Dry-season forests of the tropics** (EA-0468, decision 0154, zone rules 4; new worlds): all savanna had the few trees of the Sahel, also where
+  it rains enough for a forest. Central India, north-east Thailand, Guinea's inland, the miombo and Australia's north are now woodland, denser with the rain; the Sahel stays as open as it was.
+- **Woods in Flanders, Bangladesh and on the Po** (EA-0473, decision 0158, wetland rules 2; new worlds): the wetland map calls flood plains open where
+  people cleared them, and draws whole river deltas as marsh with their woods and fields, so these lands stood open. Where people farmed in 1300 the forest is back.
+  The Danube delta, the Camargue, Doñana, the Sudd, the marshes of Iraq and the Everglades stay as open as they were.
+- **Swamp forest at the mouths of the Amazon and the Niger** (EA-0481, decision 0159, wetland rules 3; new worlds with GLO-90 land heights): the same map draws a large delta as marsh even where forest
+  stands today and nobody ever farmed. GLO-90 measures the tops of the trees, so high ground in a flat delta is forest. The west of Marajó, most of the Niger delta, the Atchafalaya and parts of the
+  Orinoco have their woods; the grassland of eastern Marajó, the Plain of Reeds, the Danube delta and the Mississippi's mouth stay open.
+- **No silver birches in Patagonia** (EA-0456; with our Trees mod, new land of every world): the map had southern Argentina and Chile, where people planted the tree; the list it was made from calls it native there by mistake. The bake now
+  knows the list's mistakes and names any land that lies far from all of a tree's others.
+- **Rivers run in gentle bends** (EA-0483, decision 0162; new worlds, 1:50 and finer): at 1:10 rivers and brooks ran in ruler-straight
+  legs of 50 to 150 blocks with sharp corners, like canals. Now they wind as real ones do, longer bends on broad rivers and small ones on brooks. In a gorge or where the
+  real water is mapped they keep their course. A river also no longer jumps from narrow to broad at one spot, as the Wainganga did. At 1:10 this takes some 350 MB more memory.
+- **A simpler screen for new worlds** (SU-0025, decision 0161): the one long Earth tab is now four short ones, with plain names and a quarter of the words: the world itself with
+  where you start, nature, land and water, and roads.
+  - **The size brings the rest** (EA-0488): world height, mountains, river width and small streams fit the size of the Earth unless you choose them. Before, a size chosen by hand kept the height and rivers of the play style: 1:10 came out 384
+    blocks high, with small rivers up to five times too wide and no brooks. 1:5 needs no play style any more.
+  - **One choice for nature:** Plants and animals where they really live, or anywhere the climate suits: no borders, for plants, trees, animals and forests alike. Plants, animals and forests can still be chosen on their own.
+  - Roads of 1318: all, half, few or none. River width is now a share of what fits the size.
+  - Every play style makes the same world as before. A server's configuration with the older keys works as it did, and worlds you already play are not touched.
+- **Whole crowns on the trees of our Trees mod** (EA-0486; with our Trees mod, new land of every world): Height to first branches took leaves off them too, though they come as ready
+  shapes with bare trunks of their own. An old fir on open land lost nearly a third of its leaves. The setting now works on the game's trees and those of other mods only.
+- **Names on the Earth tab fit their boxes** (EA-0455): the longest were cut in the closed box, among them the default Earth size. The help of GLO-90 land heights fits a 1080 screen at scale 1.5.
+- **A quieter log with a mod that brings its own trees** (EA-0458, EA-0459): some 40 warnings at each start about trees that don't grow in that world are gone; a tree rule that can never grow a tree is named instead.
+- **A word to owners about generation threads** (SU-0020): with `MaxWorldgenThreads` above 1 the log says that this is not safe with Earth.
+- **New worlds start faster** (SU-0022, decision 0067): laying out the rivers takes 10 to 20 seconds, and every new world did it again. Now a new world of the same size, height
+  and river choices takes them from the world before it. An update of Earth keeps them too (EA-0479), unless it changes the rivers themselves.
+- **Every start is shorter** (SU-0022, decision 0067; all worlds): before anyone could join, the game made or loaded 49 land columns at
+  the middle of the map, where no Earth world begins. Now it is one: about 9 seconds less for a new world with many mods, 5 to 6 for one you already play. A `SpawnChunksWidth` that a server's owner has set stays.
+- **No modern reservoirs beside the rivers** (EA-0471, decision 0156; new worlds): 13,800 reservoirs that the lake lists take for natural lakes stood in the land of 1318, from those by London
+  over Voronezh's and Minsk's to most of China's. They are land now, and their rivers run through the valleys.
+- **Rainy days as at real stations** (EA-0094, decision 0147; new worlds): the same rain falls on more or fewer days, place by place. Perth,
+  Sacramento and Seattle come much nearer their records.
+- **Green shores round fresh lakes in dry land** (EA-0449, decision 0157; new worlds): lakes and ponds of the Sahel, Anatolia or the Mongolian steppe lay in bare land, though rivers there have a belt of soil,
+  grass, bushes and trees. Now they have one too. Salt lakes, salt pans and tidal flats stay bare.
+- **Rainforest no longer burns** (EA-0496, decision 0165; new worlds): the Amazon, the Congo and the Western Ghats had burns and thinned stands like dry pine woods. Now
+  tropical forest burns by its own dry season: rainforest practically never, teak and dipterocarp woods in light ground fires. Open savanna, Europe, the Mediterranean and temperate North America stay as they were.
+- **Great floodplains are rich** (EA-0495, decision 0164; new worlds): the Nile, Sindh, Bengal, the Yellow River, the Yangtze, the Mekong, the Ganges, the Mississippi and the Po
+  had medium soil where Mesopotamia had high. Now the floodplain of every great river in warm and temperate land has high-fertility soil, and so has river silt elsewhere. Salt land, dunes, peat and the cold north stay as they were.
+- **Deserts no longer end in a straight line** (EA-0482, decision 0160; new worlds): in Sonora, the Sahel or the Gobi bare sand met soil along one ruler-straight line for hundreds of blocks. Now the border swings in bays,
+  with patches of sand in the green land, then islands of thin soil in the sand. The deserts are as large as they were.
+- **No dry canal trenches** (EA-0123, decision 0146; new worlds): the deep cuts of the Corinth,
+  Danube-Black Sea, Albert and Kiel canals, dug after 1318, are filled to the ground beside them.
+- **The Nile's Damietta branch** (EA-0185; new worlds): the delta's eastern branch is a river from the split to the sea at every scale. At
+  1:100 and 1:200 it was missing.
+- **Streams of a new world's first session** (EA-0412): streams near story places are drawn as at every later start, not as if the ground
+  there had not been levelled.
+- **Loose ore in Earth's rocks lies under snow too** (EA-0343): the bits of ore on gneiss, schist, quartzite, dolostone and some granite and slate stayed bare spots in the
+  snow, because they lacked the snow-covered form that game 1.23 gives its own.
+- **Real ores from open maps alone** (EA-0437, EA-0438, decisions 0132 and 0134; new worlds):
+  four geological maps whose makers forbid commercial use are out of the ore data. All known places stay. The ground between them
+  is read from coarser maps in Africa and most of South America, so ores can lie elsewhere there. Belts such as the Copperbelt, Bolivia's tin
+  and the Hoggar are filled by wider rules, and seven belts of Africa and Arabia by reasoned guesses.
+- **Tin and bismuth in sandstone and shale, and less guessed tin ground where a region has none to show** (EA-0440, EA-0441, decision 0135; new worlds):
+  Bolivia's tin now lies near the surface too, in the beds where it is really mined. Where a region is searched and tin was hardly found, its rock is no longer called likely, such as the granite of Patagonia.
+- **Ores in all the rock that really holds them** (EA-0443, decision 0137; new worlds): alum, manganese and fluorite now also lie in volcanic rock, obsidian
+  in rhyolite, weathered lead and zinc ores in granite, gneiss, schist and lava, brown iron ore in slate and schist, rubies in basalt. Before, the maps called such ground likely and nothing lay there. There is no more of them than before, only better spread.
+- **Digging experience on Earth's own ground with XSkills** (EA-0389): Earth's own soils, gravels and peat now give the digging experience and extra drops the game's own soils give, with XSkills or its fork.
+- **Worlds of test builds with older ores are refused** (EA-0438, decision 0133): a world with real ores rules 1 to 4 (4 were in 2.3.0-rc.1), or geology
+  rules 6, needs files that are gone from Earth. It says so when it is opened, and is left unchanged. No released version made such a world.
+- **Clay under clayey soils** (EA-0167, decision 0131; new worlds with
+  ground columns): ground columns turn the game's own clay deposits off and lay clay only where water left it, so outside the
+  old ice sheets a player could walk tens of kilometres to the first clay. Now, where the real soil is clayey (black cotton
+  soils, the clay loams of loess and weathered rock, the red clays of the tropics), a block of raw clay lies right under the
+  grass: blue, or red under red tropical soils. Worlds you already play keep their ground.
+- **Players no longer get the world's generation seed** (SU-0017, decision 0130):
+  game 1.23 keeps it for admins, but Earth sent it, and the sites of story places and of other mods' places, to everyone who joined. Land stays as it is. Earth's weather now
+  follows the random number the game makes with each world, so a world you already play gets other rain and storms from this version on, in the same climate.
+- **Grass is the game's own again** (EA-0423, decision 0129): Earth places plants, trees and
+  grass when it makes land, and does nothing with them afterwards. With Earth alone you now see grass as in the game without Earth: its one
+  season calendar for every place, no tall grass flattened by the winter's snow, no dry land greening after rain and withering again. New land is made as before.
+  In worlds you already play, grass that Earth had flattened stays short until it is cut or grazed and grows back.
+  The Seasons mod is to bring seasonal looks of its own. Earth no longer reads `earth-client.json`; you can delete it.
+- **No American pines in the Sahel** (EA-0399): where no tree of the land could grow by the game's limits, Earth took the game's own choice, and
+  that was the Rocky Mountains' bristlecone pine in the Sahel, Kenya and Rajasthan, or a mountain pine on Arctic tundra. Now such a tree never leaves its own land.
+  The Sahel gets its umbrella thorn, which the game kept out as too dry; tundra and high mountains without a tree of their own stay bare. In new land, also in
+  worlds you already play.
+- **Dry land keeps its grass** (EA-0424): the game's soil slowly lost its grass, block by block, where the game's own rules would have placed
+  less than Earth did. Near Tucson dozens of bare squares showed after about 130 days. Now soil keeps at least the grass it has, in
+  worlds you already play too; blocks that are bare already stay so. The Seasons mod does the same itself.
+- **The Edit button no longer crashes on an Earth world** (EA-0247): the game's Modify world screen read Earth's Start
+  coordinates as JSON without escaping them, and Google Maps' degrees, minutes and seconds (`56°56'58.6"N`) crashed it.
+  Earth now stores its own settings in a form that screen reads (`"` as `″`, `\` as `/`), and reads them the same; a world
+  saved before opens in the Edit screen after its next start.
+- **Why copied settings made a vanilla world** (EA-0248): the game's New world screen makes the world with the play style
+  selected in its list, even when Earth's play style was chosen or Earth's settings were pasted under Customize. Such a
+  world still keeps vanilla generation, but now says why in the log and in chat: select an Earth play style in the list
+  first, then Customize.
+- **Worlds made before Earth 2.0.0 are refused** (decision 0122,
+  EA-0119): opening one stops with a message naming its version or its old rules, and the world is left as it was. The
+  rules only those worlds used are gone from the code; every 2.x world generates exactly as before, except for the 1318 temperatures below (EA-0384).
+- **`/earth tp` no longer stops the server for everyone** (EA-0426): where Earth had to lay out many small streams to find the
+  ground to land on (5 to 10 seconds in the Amazon), every player stood still meanwhile. Now only the teleporting player waits.
+- **Windmills turn** (EA-0428): the game's windmills are made for its own, stronger wind, and in Earth's real wind they
+  needed a gale for full speed and stood nearly still most days. They now get their own reading of Earth's wind: by
+  default a real 7 m/s at the sails (an open coast or ridge) gives full speed, and a calm day still turns them slowly. The
+  wind for full speed is a new setting on the Earth tab (Weather · Windmills: wind for full speed: 3, 5, 7 or 10 m/s,
+  or Real wind), also for worlds you already play (Modify world, or `/worldconfig earthWindmillWind`). Only windmills
+  change; the weather, waves, trees and everything else keep the real wind.
+- **Raspberry and edelweiss grow again** (EA-0348): a listed plant's own height limits and lowest fertility, tuned for the
+  game's climate, give way to its climate on Earth, as its temperature and rain limits did. Running worlds get it on land
+  nobody has visited yet.
+- **Faster and lighter, with the same world** (EA-0413):
+  - A world's later starts read its rivers back instead of laying them out again: on the author's PC about 20 seconds less at
+    1:10 and 10 at 1:100. It takes up to 200 MB of disk for a world, at most 512 MB for all of them
+    (decision 0067). A world's first start takes as long as before.
+  - New land around the coasts and lakes of 1318, such as Rotterdam, is made about four times as fast.
+  - At 1:25 and finer a server lets the small streams go that nobody has been near for a long time, instead of keeping all it ever made.
+- **Willows still grow** (EA-0377): game 1.23.0-pre.4 took the willow out of its own world generation. Earth keeps it where
+  willows are native, by water.
+- **No weeping willows on dry hills** (EA-0434): the game's willow is a weeping willow, and Earth let it grow on any ground. On the dry hills of
+  southern Spain nearly half the trees were willows. It now grows only by rivers and lakes and on wet ground, as white and bay willow do, and oak
+  and pine take its place on the hills. With Wildcraft Trees nothing changes. Running worlds get it in new land; trees that stand stay.
+- **Meadows full of grass** (EA-0363): meadows, prairie and burns have the tall grass of open land; they had the few short
+  tufts of a dense forest's floor. Running worlds get it in new land.
+- **Plants, animals and loot vessels are three choices** on the Earth tab (EA-0381): "Nature · Plants", "Nature · Animals" and
+  "Nature · Seeds in loot vessels", each as around 1318 (the default) or vanilla, instead of one for plants and animals.
+  Worlds already made keep their plants and animals; where the plants are as around 1318, a loot vessel broken from now on gives seeds of its land.
+- **Rocks and ores are one choice** on the Earth tab (EA-0417, decision 0128): vanilla rock
+  with the game's ores (the default), or regional rock or ground columns, each with the game's ores or the real distribution. The real
+  distribution could be chosen on vanilla rock before, where it did nothing. The two older keys, `earthRocks` and `earthOreDeposits`, still work in a server's
+  configuration; one that asks for real ores on vanilla rock is now told so in chat. Worlds already made don't change.
+- **Africa has its herds** (EA-0385, decision 0125): where few kinds of
+  animals live, each comes in more herds, so the savanna has more than twice as many. Predators are at most one for every five
+  other animals, which thins them everywhere a little, and spotted hyenas come in packs of four to eight. Running worlds get it in new land.
+- **Wild cabbage** (EA-0383): the game's cabbage, which the game never places, grows in small patches where gardens had it by 1318:
+  Europe, the Mediterranean and the Near East. It gives seeds, no heads.
+- **Loot vessels give seeds of their country's crops** (EA-0371): no pumpkin or potato from a vessel in Europe. Where Earth
+  knows no crop, the game's usual seeds stay.
+- **Flocks and Feverstone Wilds** (EA-0388): with Animals: As around 1318, the real animals of these two mods live in their own lands and waters:
+  bison in North America, giraffes in Africa, carrion crows in western Europe and eastern Asia. Feverstone's griffons, golems and other monsters don't spawn by themselves then,
+  and Flocks' birds only spawn in their lands: no flocks pass over or fly in to land, and its geese, ducks and herons come in spring and are gone after autumn.
+- **America has its pines and oaks** (EA-0397): the game's pine, oak and willow stand for 53 American kinds, each in its own land, also with
+  tree mods installed. They give way when a mod brings the real tree.
+- **Slightly salty lakes are fresh water** (EA-0206, decision 0150; new worlds): Balkhash, Issyk-Kul, Qinghai, Texcoco, Turkana
+  and some twenty others were sea water with sea plants and sea fish. They now have a lake's water, plants and fish. Very salty lakes, such as the Dead Sea and the Great Salt Lake, stay salt
+  water in which nothing of the sea lives. The Caspian stays as the sea.
+- **River fish by river basin** (EA-0350, EA-0205, decision 0151): the game's lake and river fish live where their kind, or its nearest relative,
+  lived before people moved them, and no longer wherever the water is as warm as they like. Rivers that had none have fish now. Running worlds get it too.
+- **Caribou, taruca, guemal and ostriches** (EA-0368, EA-0415): the three deer live above the trees too, as they do in reality, and ostriches in northern Nigeria. Running worlds get it too.
+- **Animals on rainy coasts** (EA-0408): wolves, red foxes, brown bears, roe deer, lynx and many others were missing from the wettest coasts of cool lands,
+  such as the western Highlands and western Norway. Too much rain now keeps an animal away in the tropics only. Running worlds get it too.
+- **Plants, trees and animals live where nature puts them** (EA-0347,
+  decision 0124): every species has its part of the world by natural regions, not
+  by countries, and the climate of the places it was really found in. Rainforest trees stand on the rainy coasts, mountain trees on the mountains. No more ranges that end along a straight border, and no olives in the Sahara.
+  The land animals of packs share the game's number of animals with its own. Elephants, rhinos, buffalo and wild cattle stay
+  within a day's walk of water, and the forest elephant and forest buffalo in the rainforests and the country around them.
+  Wild animals live where they would without people: aurochs across Europe, lions in the Balkans, bears and lynx in
+  Britain, elephants in the Maghreb and southern China. Domestic animals stay where people kept them. Running worlds get it in
+  new land.
+- **Worlds made before Earth 2.1.0 get slightly colder** (EA-0384,
+  decision 0087): they now use the temperatures of around 1318 too.
+- **Mining Earth's own ores gives experience in XSkills** (EA-0387): chalcopyrite, pyrite, garnet and the others now count as the
+  game's ores do, with XSkills or xSkills Fork installed. Running worlds get it too.
+
+Starts, for new worlds:
+
+- **A random start is never a desert** (EA-0362, decision 0037): it has
+  enough rain for its warmth that plants grow there. The steppe, the Sahel and the tundra can still come; the Sahara, the
+  Karakum and the Gobi cannot. Capitals and start coordinates can still be in a desert.
+
+Rock, for new worlds with regional rock or ground columns:
+
+- **Regional rock under the ice of Greenland and Antarctica** (geology rules 7, EA-0407, decision 0127), and on
+  the few other lands whose rock nobody has mapped. It is plausible, not mapped: each piece copies mapped land with the same kind of crust. Islands without mapped rock, such as
+  Kerguelen, Tahiti and Socotra, copy other islands. All other land keeps its rock.
+
+Ores, for new worlds that choose them:
+
+- **Real distribution of ores** (EA-0246, [rules](src/RealOres/README.md)): a choice under Rocks and ores, for worlds with regional rock
+  or ground columns. More than 17,000 known places, such as Kiruna, Cornwall and the Ruhr, hold more ore than a group of players will dig. Elsewhere most
+  ore is rarer than in vanilla and lies in the rock and the regions where nature makes it. Each of the 65 kinds of deposit has its own shape and
+  depth. All chances and amounts can be changed in `ModConfig/earth.json` before a world is made. Other worlds keep their ores.
+- **Ores in Greenland, Antarctica and on all islands** (EA-0407, decision 0127) in those worlds: known places such as
+  Isua, Maarmorilik and Mount Ruker, and ores by chance as everywhere else. Most of the rock under the ice is unknown, so there the ores are plausible, not mapped. They lie in the rock, as deep below the ice as elsewhere below the ground.
+  Both ice lands are rich: spots of ore are three times as common there (`chances.iceLands`).
+  Small islands and coasts have as much ore as the same ground inland (EA-0419).
+  Land that had ores on the maps before keeps them, but for three things: more ore beside the sea, some ore within about 40 km of an added island or of a changed known place, and ore under the ice
+  caps of Canada's far north, which now lies as deep below the ice as elsewhere below the ground.
+- **Salt domes where they are real** (EA-0392) in those worlds: round the Gulf of Mexico, northern Germany, the Zagros, the Caspian lowland and some
+  40 other regions. Elsewhere salt lies in flat beds, about as much and as near as before.
+- **Sulfur at active volcanoes** (EA-0395) in those worlds: every volcano that was active in the game's time has sulfur near the surface, such as
+  Etna, Cotopaxi and Erta Ale. Left without are some 20 islands in the open sea where Earth has no land or no rock for it.
+- **The prospecting pick reads through the ground** (EA-0223) in those worlds: it works on soil, sand, gravel and clay too.
+- The new choice brings 157 ore blocks in rocks that had none of them, such as magnetite in granite and sulfur in tuff. In worlds with Earth's ore layers, also
+  older ones, the pick may therefore read a little more of those ores; the ore in the ground does not change.
+
+Lakes, for new worlds (lake rules 3); worlds made with 2.2.0 keep their lakes:
+
+- **Lakes as deep as the sea** (EA-0228, decision 0111): a lake is as
+  many blocks deep as a sea of its depth, at every scale, with shores at most half a block per block. Lakes Michigan,
+  Huron and Ontario get ETOPO's measured beds (15 to 18 blocks instead of a flat few), and 114 more large lakes, among them
+  Como, Maggiore, Great Slave and Onega, get their measured depths. A lake is always a block deeper than the river that
+  carries its water, and the river's channel comes in without a wall. `lake-depths-2.bin` is in the mod.
+- **Each lake of the coarse map at its own depth** (EA-0406, decision 0126):
+  worlds with included or built-in heights made up every lake's bed from its width, and all worlds did so for salt lakes
+  and lakes where rivers end. They now follow each lake's published average depth: at 1:100 Tanganyika is 23 blocks
+  deep on average instead of 5, Issyk-Kul 18 instead of 4, Khanka 4 instead of 9. Where a lake is deepest is modelled, so
+  the deepest points of very deep lakes fall short of the real ones. Broad shallow lakes stay a block deeper than their
+  river (Winnipeg 9, Erie 10). Rock layers no longer sag under big lakes (14 blocks at Victoria, 48 at Baikal). Shores stay where they
+  were. New worlds only.
+- **Rivers at the levels of their lakes** (EA-0229, decision 0113):
+  a river running through a lake now takes the level of the lake the world draws, not the river data's, which was off by
+  more than 1.5 m at 26,909 places and by up to 254 m. The Adda at Lecco no longer stands above Lake Como and Lago di
+  Garlate and pours into both, and the rivers above lakes held too high come down with them. `lake-course-levels-1.bin`
+  (291 kB) is in the mod.
+
+Roads, for new worlds (roads rules 2, decision 0110):
+
+- **Roads of 1318** (EA-0201 to EA-0240): the roads and tracks in use around 1318, laid at the end of the terrain pass as
+  vanilla's stone path (main roads 4 blocks wide, the rest 3), level across, stepped where steep, coming down to the
+  water at a ford with the stream keeping its own bed (no stone path in water, EA-0252), and stone bridges of the local rock where the record has a crossing. They join the places of 1318 by level:
+  regional centres about 400 km apart, joined at every scale, and towns about 200 and 100 km apart on and between those
+  roads; in Europe from its recorded roads (Itiner-e, Viabundus, the Gough Map, al-Thurayya, OpenHistoricalMap), elsewhere
+  where a route of the time is recorded, in Africa and North America as tracks. China and India had dense roads, so there
+  neighbouring towns are joined as in Europe too, and India, Burma, Siam and China are linked by the recorded ways between them (EA-0239, EA-0403).
+  Deserts are crossed only on known trade routes (EA-0402). "Roads of 1318" on the Earth tab, on by default, turns them off; Road density (25 to 100 %) sets how close the
+  places are kept. A Roman bridge that no longer stood in 1318, as at Cologne, is not laid: the road ends on both banks (EA-0352).
+  The roads run along the rivers' new bends, not into them (EA-0493, decision 0163).
+  The road file, `roads-1318-world-23.bin` (2.4 MB), is not in the data release yet: a new world finds
+  it in ModData/earth/data, else it has no roads and the log says so.
+
+Forests, for new worlds with Earth's biomes (forest rules 1, EA-0231, decision 0112);
+worlds made before keep 2.2.0's forest:
+
+- **Forest from nature alone**: five centuries after people vanished the land that grows trees is closed forest at
+  vanilla's densest, without vanilla's forest noise and without the farmland of 1318. Open land comes from what keeps it
+  open without people: meadows on floodplains and along brooks' valley floors, meadows wild grazers keep on the low
+  ground by the water (up to a height above the water the land drains to, larger where herds gather, groves on rises and
+  poor soil) and along the old roads, steppe with groves where fire keeps grassland open, and natural fire by how dry the
+  forest gets in summer: burns stretched by the summer wind and stopped by rivers and lakes, young thickets after crown
+  fires, stands thinned by ground fires. Patches are sized in blocks, so they read at 1:25 as at 1:100.
+- **Earth tab**: Meadows along rivers, Meadow fill height (0-20 m, default 10), Meadow range (40-320 blocks or
+  unlimited, default 80), Meadows along roads (in worlds with roads), Forest fires, and Height to first branches (forest
+  trees clear of leaves to 40 % of their height by default, so you pass below full crowns).
+- **Forest pattern** on the Earth tab: `nature` (the default) or `vanilla`, vanilla's own forest noise as the pattern of
+  forest and clearings, as dense as vanilla's densest where the climate grows full forest and none in desert or tundra,
+  with Earth's regional trees, their sizes and the height to first branches.
+- **Crops, fruit trees and grazing animals in the open land** (EA-0345): plants and animals with a forest limit look at the
+  trees that stand there. Wild crops, berries, meadow flowers, fruit trees and grazers come in meadows, steppe and burns,
+  ferns and forest animals under the closed forest.
+- **Vanilla's land animals where they belong** (EA-0346, decision 0123):
+  inside its range of about 1318 an animal now lives wherever the ground's climate and the country suit it (open land, the
+  forest's edge, forest): moose in Latvia, wolves and horses on the steppe. The game's own temperature, rain, height and
+  forest limits, which kept most of them out, no longer count for them. There are as many animals per area as in the game's
+  own temperate land, shared among more kinds: each has territories of 512 blocks, so the animals change as you travel.
+  Lions, leopards, tigers, jaguars, snow leopards, cheetahs, pumas, striped hyenas, horses and dromedaries have ranges too. `/earth where` and `/earth fauna`
+  name the animals of the ground you stand on. Running worlds get it in new chunks and in later spawning.
+- **Maps read the forest as it is placed**: `TerrainModel.ForestMapValue`, `TreeKeep`, `TreeKeepExpected` and
+  `ForestIdentity` for World Map's forest prediction (WM-0063); `/earth forest` tells what decided a place.
+
+Rocks, ground and ores, for new worlds (geology rules 5, bauxite rules 1, deep ocean rules 1, ground rules 3, deposit set
+2); worlds made with 2.2.0 keep theirs:
+
+- **Bauxite at its real deposits** (EA-0244, decision 0119,
+  first 0114): regional-rock
+  and ground-column worlds have only the 43 real bauxite deposits, Weipa, Boké,
+  Trombetas, Jamaica, the Darling Range, Les Baux, Parnassos, Bakony and the others, each at its real place and size;
+  Earth's refractory recipes (fire clay, kyanite, sillimanite and andalusite in bauxite's place) come with it. A server's
+  `earthOreDeposits` `"vanilla"` keeps the game's bauxite layers, now under ground columns too.
+- **The ophiolites back** (EA-0243, decision 0118): Troodos, the
+  Massif du Sud, Vourinos, Kempirsai and the Bay of Islands are pillow lavas, gabbro and peridotite again, not granite or
+  sediment.
+- **Sand, andalusite, malachite, tuff** (decision 0120):
+  the game's sand, gravel, beach and lake-bed layers on gneiss, schist, dolostone, marble and tuff (EA-0190); andalusite
+  only in metamorphic belts (EA-0242); malachite also in sandstone, shale, conglomerate, granite and andesite, new ore
+  blocks (EA-0189); tuff at the surface of volcanic tuff country, Cappadocia, the Taupo plateau, the Atacama (EA-0205).
+- **One rock under the deep ocean** (EA-0182, decision 0117): below
+  a seabed 200 m down, oceanic basalt (or the place's regional rock) from the mantle up, no layers; saves are smaller.
+- **Bog iron** (EA-0180, decision 0115): Earth's bog peat drops a piece of
+  limonite, and worlds without ground columns get it in the game's peat.
+- **Ground columns 3** (under Rocks and ores, back on the screen for testing, 0116;
+  decision 0121): the ground as events in time order: beds under
+  their water, ice-lake and sea clay below the highest shoreline, frozen placers on permafrost rivers, peat from the real
+  peatlands, the ice limits of the mountains, Patagonia and Tasmania. Its four small data sets are in the mod. A bog's
+  peat is always its surface: at 1:25 thin ground had left four bogs in ten as bare sand (EA-0253).
+- The ore data released worlds read is pinned, each world reading its own catalogue version (EA-0166).
+
 ## 2.2.0 (21 November 2026)
 
 New worlds get their lakes and rivers on GLO-90's own grid, streams at 1:25 and 1:10, lakes at their real depths and

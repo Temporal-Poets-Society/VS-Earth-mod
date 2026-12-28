@@ -4,6 +4,14 @@ What it is: the level (m) the natural flood of Earth's dry-season rivers reaches
 only. In worlds with ground columns and soil rules 3, arid ground at or below that level keeps its topsoil (the Nile
 valley and delta, Mesopotamia, the Indus plain). It is Earth's own model of a flood, not a measured flood map.
 
+flood-reach.bin beside it holds the same grid's outline without the levels (FloodReach.Write), for players' games.
+
+great-floodplains.bin (baked 2026-12-28; decision 0164, soil rules 5) holds the outline of the great rivers' floodplains, in dry
+and in wet land, from the same sources by the same tool: every river of 500 m3/s or more where the mean of the year's and the
+warmest month's temperature is 10 C or more. A 15" cell is in it where the flood covers at least half of it. Between two rivers
+the flood's greatest height and depth change by and by, not on the line half way. Beyond a river's reach (the square root of its
+discharge in km, at most 60) the flood falls faster with every km, so that it does not creep along level plains far from its river.
+
 Sources:
 - Copernicus DEM GLO-90 (the Copernicus WorldDEM(TM)-90, COP-DEM_GLO-90-DGED/2022_1), as Earth's GLO-90 worlds keep it
   (VintagestoryData/ModData/earth/glo90, with the reservoirs of its dam list removed). Used under the "Licence for

@@ -1,0 +1,149 @@
+{
+	// Roads rules 2 (decision 0110, 28 November 2026, EA-0252): roads rules 1 with no road block in water: the author, in
+	// game: "road stone path being placed on 1 block stream beds". A road comes down to a stream as before (fordRun,
+	// fordMaxDrop: its last block at the water's top) and the stream keeps its own bed. Worlds made with rules 1 keep them.
+	//
+	// Roads rules 1 (decision 0110): how Earth lays the road file's roads (RoadData, decision 0110) in blocks. The file says
+	// what was on the ground in 1318 (its ground kind), how important a road was (its rank) and whether it was still in use
+	// (its state); this file turns those into a surface block and a width in blocks.
+	//
+	// The author, 23 November 2026, on the roads proposal ("Roads in the game"):
+	// - width: "Yes that is good size, could be later configured": a fixed width by class at every scale (3 blocks for main
+	//   built roads, 2 for main tracks, 1 for paths), not the real 2 to 12 m, which is under a block at 1:100; after seeing
+	//   them in game: "my mind Large roads we can up to 4 block wide", so main built roads are 4 blocks wide; and on 25
+	//   November, after europe-7 in game: "Large main roads crossed by 1-2 block paths looks bad. Make 3 block wide a
+	//   minimum", and of a wide road ending in narrow ones, "3 block minimum width", so every other road is 3 wide;
+	// - surface: "Vanilla stone path we can use - it has speed bonus. Maybe later for roman roads add something else";
+	// - crossings: a ford where the river is shallow; "Stone bridges would need some generator - later could be refined".
+	//
+	// Every road is vanilla's stone path, which walks 1.3 times faster; the author, 24 November 2026, after seeing tracks of
+	// trampled earth in game: "I said to use only stone path for now". Trodden earth (vanilla's packed dirt, trampled earth)
+	// stays defined for later. Neither has fertility, so vanilla's trees and plants don't grow on them.
+	// New worlds only, with the Earth tab's Roads of 1318 on (EarthParams.RoadRules).
+	"version": 2,
+	// the stairs: vanilla's stone path stairs, {side} the side of their higher part (the way up), set on the higher column of
+	// each one-block step so a player walks up without jumping (the author, 24 November 2026: "Stone path roads now does not
+	// use stone path stair block when height changes but should - otherwise player is not autoelevated and need jump")
+	"surfaces": {
+		"paved": { "block": "game:stonepath-free", "snow": "game:stonepath-snow",
+			"stairs": "game:stonepathstairs-up-{side}-free", "stairsSnow": "game:stonepathstairs-up-{side}-snow" },
+		"trodden": { "block": "game:packeddirt-trampledearth" }
+	},
+	// by ground kind: the surface and the width in blocks for a main, secondary and local road; "none" is not laid
+	"kinds": {
+		"built road": { "surface": "paved", "width": [4, 3, 3] },
+		"earth road": { "surface": "paved", "width": [3, 3, 3] },
+		"track or trail": { "surface": "paved", "width": [3, 3, 3] },
+		"water": { "surface": "none" },
+		"course not recorded": { "surface": "paved", "width": [3, 3, 3] },
+		"modelled trail": { "surface": "paved", "width": [3, 3, 3] }
+	},
+	// by state in 1318, where it overrides the ground kind: a road out of use by 1318 is a path 3 wide (the narrowest), and
+	// one first used after 1318 is not laid
+	"states": {
+		"out of use before 1318": { "surface": "paved", "width": [3, 3, 3] },
+		"first used after 1318": { "surface": "none" }
+	},
+	// a road's height (Core.RoadCourses.Profile). The author, 24 November 2026, after roads.13: "we need to make surface flat
+	// by either elevating or carving terrain or both. Also height changes on road should be made in shortest length aligning
+	// mostly with grid", "or if narrow angle for height change cannot be avoided then make it clean as one line instead making
+	// it jagged", "when there are small height chances that go down and up or reverse - we should just flatten them", and the
+	// road "placed inside cave". So a road has one height per station (a column of its course along x or z, whichever it runs
+	// along more), the same across its width; a step is a straight row or column of blocks across it.
+	// - smooth: the ground under the course, its median over 2 smooth + 1 stations;
+	// - flatten: rises and dips shorter than this many stations are levelled (filled or cut);
+	// - then a block of rise at most each station, the stairs' steepest;
+	// - shoulder: the ground beside the road is cut or raised to at most a block above or below it for every column out,
+	//   this many columns out (no walls by the road);
+	// - solidBelow: air under the road (a cave) is filled this many blocks down;
+	// - caveFill: where a cave's mouth took a road column's top block, the column is filled from the first block up to this
+	//   many blocks down (the author, 24 November 2026, after roads.15: "Caves should not spawn on roads");
+	// - fordRun, fordMaxDrop: at water crossed without a bridge (a ford, or deeper water where the road ends) the banks come
+	//   down to the water's level, the bank's last road block at the water's top, at a block in fordRun stations, where
+	//   neither bank stands more than fordMaxDrop blocks over the water (a gorge keeps its banks). The author, after roads.15:
+	//   "rivers or streams without bridge should have gradual slope down so that ford have stone path block at water level
+	//   at bank".
+	"profile": { "smooth": 2, "flatten": 12, "shoulder": 2, "solidBelow": 3, "caveFill": 16, "fordRun": 2, "fordMaxDrop": 6 },
+	// no tree's trunk within this many blocks of a road's edge (the author, 24 November 2026: "maybe would be good to clear a
+	// bit of forest around roads as offset"); shrubs stay
+	"verge": 4,
+	// no pond within this many blocks of a road's edge, in a world that lets vanilla's surface ponds into its wetlands (pond
+	// rules; off on the Earth tab by default): vanilla digs them in the next pass and would dig over the road
+	"pondsOff": 16,
+	// no surface structure (vanilla's ruins, a village's buildings) within this many blocks of a road's edge: they come in the
+	// next pass, and one stood across the road in the author's world (EA-0218). Vanilla's soil and gravel deposits of that pass
+	// that write over a road get the road's block back at its end (RoadPass.RestoreSurface).
+	"structuresOff": 2,
+	// a course running along water (Core.RoadCourses.KeepOffWater): points every spacing blocks, each moved sideways by up to
+	// shift blocks where that takes the road's width and a block either side off the water. The courses were placed on
+	// Earth's water without the streams layer, which a world draws at 1:25 and finer; the author, after roads.15: "stream and
+	// road very close and road goes back and forth over it as small angle. Can we just move road to not do that".
+	"keepOffWater": { "spacing": 4, "shift": 6 },
+	// knots and switchbacks (Core.RoadCourses.Straighten): a stretch of course whose ends lie at most maxChord blocks apart but
+	// which runs minRatio times that or more between them is straightened (a hairpin, not a bend of 120° or less), then a
+	// corner turning sharpTurn° or more with a leg shorter than shortLeg blocks is cut off; only where the straight line climbs
+	// no more than maxGrade blocks a block end to end, the ground along it stays within maxCut blocks of that even climb, it
+	// crosses no more water than the course did and it keeps clear of bridges. The author, 24 November 2026, on a Roman
+	// road's Z near Aosta: "sharp bend that probably IRL is due to slope, but here is very weird looking and we should just
+	// make straight these kind of places", and the Great St Bernard road's hairpins: "here in alps also seen example of
+	// needed road straightening". Sizes in blocks, so a world of another scale straightens what is short at its own.
+	"straighten": { "maxChord": 64, "minRatio": 1.25, "sharpTurn": 60, "shortLeg": 8, "maxGrade": 0.5, "maxCut": 6 },
+	// a road crosses water no deeper than this many blocks as a ford, on the bed; deeper water has no road in it unless a
+	// bridge crosses it. 0 from rules 2: no road block in any water (EA-0252; rules 1 had 1, a stone path on the bed of
+	// a stream a block deep)
+	"fordDepth": 0,
+	// stone bridges (Core.RoadBridges): at the road file's crossings of these recorded kinds (RoadData.CrossingKinds), where
+	// the water is no wider than maxSpan blocks. The author, 23 November 2026: "a stone bridge only where one really stood",
+	// "Stone bridges would need some generator - later could be refined"; 24 November 2026, after seeing the first ones on the
+	// bench: "Bridge should not use stone paths. My mind only aged block variants of local rock. Also should have at least 3
+	// block clearance from water - it can be done also by not lowering terrain when approaching bridge part. Aka have raised
+	// road on approach (at certain distance idk - maybe up to 4 bridge lengths). Also if possible make arching visible (don`t
+	// use chiseled blocks) but stair block if needed"; then "also i think we should always align bridge with coordinate planes
+	// in game" (a bridge runs along x or z, Core.RoadBridges). And on 25 November 2026, after a bridge in Rome that ran along
+	// its river: "Bridges should be straight and in this particular case 90 deg alignment would solve problem. Also we should
+	// make bridges with longer spans (for boats to pass) and maybe bit higher clearance. Moving bank supports bit closer and
+	// bit longer span could get rid of middle support. Maybe 10-12 span could be made and still look ok." So a bridge lies
+	// along whichever axis crosses the river in fewer blocks, its abutments may step a block onto the shallow edge to spare
+	// a pier (Core.RoadBridges.EdgeDepth), arches span up to 12 and stand 4 blocks clear.
+	// - blocks: the local rock's ({rock}: the first rock under the bridge's first abutment, from Earth's geology) aged stone
+	//   bricks; vanilla has no aged stairs or slabs, so an arch's curve takes upside-down cobblestone stairs ({side}: the side
+	//   of their lower part) and a deck's half steps and an arch's top cobblestone slabs ({half}: down, up), whose texture is
+	//   the aged bricks' small dressed stones. A rock without all of them (vanilla makes them for its 14 common rocks) takes
+	//   its substitute, else fallbackRock;
+	// - clearance: no bridge block but the piers lower than this many blocks of air over the highest water;
+	// - maxArch, archRise: the widest arch in blocks (piers a block wide between arches), and the most its underside rises from
+	//   where it leaves a pier to its crown, in blocks: each arch is the tallest circle through both springings, a half circle
+	//   where it fits, else a flatter segment, whose underside as built rises no more than archRise and never steps more than
+	//   half a block. The author, 24 November 2026: "we can make arch spans longer without raising height". archRise 1.5 is a
+	//   half circle of 5's, so the deck stands as high as over arches of up to 5; at 9 a segment still shows its curve in a
+	//   stair and a half step at each end, wider ones (up to 12) are mostly a flat run of slabs;
+	// - minWidth: the narrowest deck in blocks, whatever the road's width (the author, 24 November 2026, after a trail's
+	//   bridge a block wide on roads.13: "lets not make bridges less than 2 block wide path");
+	// - approach: from each abutment the road stays up on an embankment and comes down a block in "run" blocks, steeper (down
+	//   to a block in steepestRun, half a block a block, the steepest one walks up) only where the gentle fall would run on
+	//   for more than bridgeLengths bridge lengths, and never longer than max blocks.
+	"bridges": {
+		"kinds": ["bridge"],
+		"blocks": {
+			"full": "game:agedstonebricks-{rock}",
+			"stairs": "game:cobblestonestairs-{rock}-down-{side}-free",
+			"slab": "game:cobblestoneslab-{rock}-{half}-free"
+		},
+		// rocks Earth lays that vanilla makes no aged bricks or cobblestone stairs of: the nearest common rock (for the
+		// geology rules' rocks from other mods, the vanilla rock Earth lays without them)
+		"substitutes": {
+			"whitemarble": "limestone", "redmarble": "limestone", "greenmarble": "limestone", "travertine": "limestone",
+			"tuff": "andesite", "suevite": "andesite", "scoria": "basalt", "obsidian": "basalt",
+			"kimberlite": "peridotite", "halite": "claystone",
+			"dolostone": "limestone", "gypsum": "limestone", "gneiss": "slate", "schist": "phyllite", "gabbro": "basalt",
+			"diorite": "andesite", "rhyolite": "granite"
+		},
+		"fallbackRock": "granite",
+		"maxSpan": 160,
+		"clearance": 4,
+		"maxArch": 12,
+		"archRise": 1.5,
+		"minWidth": 2,
+		"approach": { "run": 4, "steepestRun": 2, "bridgeLengths": 4, "max": 96 }
+	}
+}

@@ -1,0 +1,11 @@
+# Taxa that count as trees of hot deserts (RegionalTreePicker.DesertTree), tested in this order: genus, the taxon starts
+# with the name and a space; exact, the taxon is the name. The vanilla acacia generators are checked in code.
+# Transcribed from DesertTree by write-v-tables, which writes it only when the rows give that method's answer on 264 taxa.
+# Written by tests/SpawnDistributionTests write-v-tables from the compiled-in tables of Earth 02a9e801 (SU-0013 V-Data, docs/architecture/target.md 20.4).
+test	name
+genus	Vachellia
+genus	Acacia
+genus	Tamarix
+exact	Olea europaea
+exact	Olea europaea subsp. laperrinei
+exact	Cupressus dupreziana

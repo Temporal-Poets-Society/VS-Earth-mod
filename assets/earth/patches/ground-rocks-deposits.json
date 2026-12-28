@@ -101,7 +101,5 @@
   {"op": "add", "file": "game:worldgen/deposits/rock/flint.json", "path": "/1/attributes/inblock/allowedVariants/-", "value": "dolostone", "dependsOn": [{"modid": "geoaddons", "invert": true}]},
   {"op": "add", "file": "game:worldgen/deposits/rock/marble.json", "path": "/2/attributes/inblock/allowedVariants/-", "value": "gneiss", "dependsOn": [{"modid": "geoaddons", "invert": true}, {"modid": "advancedgeology", "invert": true}]},
   {"op": "add", "file": "game:worldgen/deposits/rock/marble.json", "path": "/2/attributes/inblock/allowedVariants/-", "value": "schist", "dependsOn": [{"modid": "geoaddons", "invert": true}, {"modid": "advancedgeology", "invert": true}]},
-  {"op": "add", "file": "game:worldgen/deposits/rock/travertine.json", "path": "/1/attributes/inblock/allowedVariants/-", "value": "gneiss", "dependsOn": [{"modid": "geoaddons", "invert": true}, {"modid": "advancedgeology", "invert": true}]},
-  {"op": "add", "file": "game:worldgen/deposits/rock/travertine.json", "path": "/1/attributes/inblock/allowedVariants/-", "value": "schist", "dependsOn": [{"modid": "geoaddons", "invert": true}, {"modid": "advancedgeology", "invert": true}]},
-  {"op": "add", "file": "game:worldgen/deposits/rock/travertine.json", "path": "/1/attributes/inblock/allowedVariants/-", "value": "dolostone", "dependsOn": [{"modid": "geoaddons", "invert": true}]}
+  {"op": "add", "file": "game:worldgen/deposits/rock/travertine.json", "path": "/1/attributes/inblock", "value": {"code": "rock-*", "name": "rock", "allowedVariants": ["limestone", "dolostone"]}, "dependsOn": [{"modid": "geoaddons", "invert": true}]}
 ]

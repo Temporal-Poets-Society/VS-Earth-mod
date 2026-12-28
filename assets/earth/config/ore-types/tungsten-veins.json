@@ -1,0 +1,11 @@
+{
+  "says": "Steep sheets in and round granite, and in limestone against it.",
+  "map": "wolframite",
+  "resource": "tungsten",
+  "ore": "earth:ore-*-wolframite-{rock}",
+  "grades": ["poor", "medium", "rich"],
+  "hosts": ["granite", "gneiss", "schist", "slate", "phyllite", "limestone", "dolostone"],
+  "scattered": {"long": [14, 30], "broad": [1, 2], "tall": [8, 18], "lean": 0.2, "filled": 0.8, "top": [4, 45]},
+  "known": {"long": [80, 120], "broad": [2, 4], "tall": [50, 75], "lean": 0.2, "filled": 0.8, "top": [4, 25], "apart": 18},
+  "sources": ["shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

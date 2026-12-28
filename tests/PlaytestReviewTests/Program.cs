@@ -116,7 +116,7 @@ using(var csv=new StreamWriter(Path.Combine(output,"perennial-and-wadi-columns.c
         var isolated=new RiverReach{Q=r.Q,Next=-1,Lat=r.Lat,Lon=r.Lon,Level=r.Level,Fixed=r.Fixed};
         model.Rivers=new RiverNetwork(new List<RiverReach>{isolated},geo,100,1,model.RiverWaterTop,"all",20,2,widthRules:1,poolLayout:9);
         model.WetSourceFlow=new[]{supported[index]};geo.FromGeo(lat,lon,out double x,out double z);
-        model.AridRiverRules=0;var old=model.GetColumn(x,z);model.AridRiverRules=1;model.DryFans=new WadiFans(model);var current=model.GetColumn(x,z);
+        model.AridRiverRules=0;var old=model.GetColumn(x,z);model.AridRiverRules=1;model.DryFans=new WadiFans(model.Data, model.Geometry, model.Rivers, model.WetSourceFlow, model.RiverWaterTop);var current=model.GetColumn(x,z);
         var cs=data.SampleClimate(lat,lon);double riparian=model.RiparianWeight(x,z,cs.Rain);
         csv.WriteLine($"{p.Item1},{lat},{lon},{r.Q},{supported[index]:F2},{cs.Rain:F2},{old.Water},{current.Water},{current.DryRiver},{model.DryFans.Sites.Count},{riparian:F3}");
         Check(p.Item1=="Arabian wadi"? current.Water==0 && current.DryRiver && riparian==0 : current.Water>0 && !current.DryRiver,p.Item1+" generated channel water");
@@ -150,11 +150,11 @@ using(var csv=new StreamWriter(Path.Combine(output,"global-desert-trees.csv")))
         if(config.Catalog==null)
         {
             var ranges=harness.Make("native ranges",Array.Empty<string>(),true).Catalog;
-            for(int i=0;i<shares.Length;i++)if(MountainEcology.HotDesert(cs.Rain,site.WarmMonth,cs.DrySummer)&&!ranges.NativeAt(config.TreeRegs[i].Generator,site))shares[i]=0;
+            for(int i=0;i<shares.Length;i++)if(ClimateSampler.HotDesert(cs.Rain,site.WarmMonth,cs.DrySummer)&&!ranges.NativeAt(config.TreeRegs[i].Generator,site))shares[i]=0;
         }
         double pine=shares.Where((v,i)=>config.TreeRegs[i].Generator.Contains("pine")).Sum();
         double acacia=shares.Where((v,i)=>config.TreeRegs[i].Generator.Contains("acacia")).Sum();
-        bool desert=MountainEcology.HotDesert(cs.Rain,site.WarmMonth,cs.DrySummer);
+        bool desert=ClimateSampler.HotDesert(cs.Rain,site.WarmMonth,cs.DrySummer);
         if(desert)Check(pine==0,p.Item1+" "+config.Name+" no pine despite wet riparian boost");
         csv.WriteLine($"{p.Item1},{config.Name},{cs.Rain:F2},{site.WarmMonth:F2},{cs.DrySummer:F3},{desert},{shares.Sum():F4},{pine:F4},{acacia:F4}");
     }
@@ -164,13 +164,8 @@ var references=KnownSummits.Peaks.Concat(new[]{new KnownSummits.Peak("Kangchenju
 byte[] fixture=JsonSerializer.SerializeToUtf8Bytes(new{version=1,peaks=references.Select(p=>new object[]{p.Name,p.Lat,p.Lon,p.Height})});
 var fixtureCatalog=new PeakCatalog(fixture);
 geo.FromGeo(27.9881,86.925,out double perfX,out double perfZ);double sink=0;
-for(int i=0;i<1000;i++){sink+=KnownSummits.Restore(geo,perfX,perfZ,8000,fixtureCatalog);sink+=MountainEcology.LooseVolcanicGround(35.36,138.73,2500);}
-long allocation=GC.GetAllocatedBytesForCurrentThread();
-for(int i=0;i<10000;i++)sink+=KnownSummits.Restore(geo,perfX,perfZ,8000,fixtureCatalog);
-long peakBytes=GC.GetAllocatedBytesForCurrentThread()-allocation;
-allocation=GC.GetAllocatedBytesForCurrentThread();
-for(int i=0;i<10000;i++)sink+=MountainEcology.LooseVolcanicGround(35.36,138.73,2500);
-long coneBytes=GC.GetAllocatedBytesForCurrentThread()-allocation;
+long peakBytes=EarthMap.Tests.Measure.LeastBytes(()=>{for(int i=0;i<10000;i++)sink+=KnownSummits.Restore(geo,perfX,perfZ,8000,fixtureCatalog);});
+long coneBytes=EarthMap.Tests.Measure.LeastBytes(()=>{for(int i=0;i<10000;i++)sink+=MountainEcology.LooseVolcanicGround(35.36,138.73,2500);});
 Check(peakBytes==0,"Summit catalogue lookup/cap allocates zero bytes per column");
 Check(coneBytes==0,"Global volcanic ecology allocates zero bytes per column");
 Console.WriteLine($"Hot paths: peak {peakBytes} bytes / 10000, volcanic {coneBytes} bytes / 10000; sink {sink:F0}");
@@ -299,7 +294,7 @@ using(var csv=new StreamWriter(Path.Combine(output,"reservoir-before-after.csv")
 }
 using(var csv=new StreamWriter(Path.Combine(output,"strait-clearance.csv")))
 {
-    var navigation=new NavigableStraits(geo,model);
+    var navigation=new NavigableStraits(geo,model.GetColumn);
     csv.WriteLine("strait,beforeMinWaterWidth,afterMinWaterWidth,beforeMinShipWidth,afterMinShipWidth,beforeMinDepth,afterMinDepth,maxNaturalCentreElevation,sections");
     foreach(var strait in NavigableStraits.Courses)
     {

@@ -1,0 +1,15 @@
+{"about": "Places confirmed by a written source, which the models missed or only one of them named. top_m: depth of the top below the ground. Positions are the nearest town unless the source gives them.",
+"sources": {
+ "karuss-2026": "Karušs, Stinkulis, Brants, Vorobjovs, Zandersons 2026, Economic potential for iron ores in the Precambrian basement of Latvia, Bulletin of the Geological Society of Finland (advance online)",
+ "lu-2015": "University of Latvia news, 5 October 2015: ironworks of the Duchy of Courland and Semigallia at Renda, Ezermuiža, Engure, Baldone, Lutriņi and Turlava; 'Gone to smelt iron in Courland' (Post-Medieval Archaeology 2019): blast furnaces on mainly local bog ore"},
+"places": [
+ {"ore": "magnetite", "country": "LVA", "name": "Staicele (2.9 Gt, drilled)", "lat": 57.84, "lon": 24.75, "radius": 12, "size": 2, "top_m": 690, "source": "karuss-2026"},
+ {"ore": "magnetite", "country": "LVA", "name": "Gārsene (2 Gt, up to 64 % iron, drilled)", "lat": 56.1, "lon": 25.85, "radius": 12, "size": 2, "top_m": 1070, "source": "karuss-2026"},
+ {"ore": "magnetite", "country": "LVA", "name": "Strenči (drilled)", "lat": 57.63, "lon": 25.69, "radius": 10, "size": 1, "top_m": 350, "source": "karuss-2026"},
+ {"ore": "magnetite", "country": "LVA", "name": "Zaube-Annas belt (drilled)", "lat": 57.0, "lon": 25.25, "radius": 20, "size": 1, "top_m": 900, "source": "karuss-2026"},
+ {"ore": "magnetite", "country": "LVA", "name": "Inčukalns (drilled)", "lat": 57.1, "lon": 24.68, "radius": 10, "size": 1, "top_m": 890, "source": "karuss-2026"},
+ {"ore": "magnetite", "country": "LVA", "name": "Taurkalne (drilled)", "lat": 56.55, "lon": 24.95, "radius": 15, "size": 1, "top_m": 900, "source": "karuss-2026"},
+ {"ore": "limonite", "country": "LVA", "name": "Courland ironworks on bog ore, north (Renda, Engure)", "lat": 57.1, "lon": 22.7, "radius": 35, "size": 1, "top_m": 0, "source": "lu-2015"},
+ {"ore": "limonite", "country": "LVA", "name": "Courland ironworks on bog ore, south (Turlava, Lutriņi)", "lat": 56.8, "lon": 22.2, "radius": 25, "size": 1, "top_m": 0, "source": "lu-2015"},
+ {"ore": "limonite", "country": "LVA", "name": "Baldone ironworks on bog ore", "lat": 56.74, "lon": 24.4, "radius": 15, "size": 1, "top_m": 0, "source": "lu-2015"}
+]}

@@ -1,0 +1,8 @@
+[
+  {"op": "addmerge", "side": "server", "file": "earth:blocktypes/stone/ore-graded.json", "path": "/behaviors", "value": [{"name": "XSkillsOres", "properties": {"xpByType": {"*-poor-*": "0.5", "*-medium-*": "0.7", "*-rich-*": "0.9", "*-bountiful-*": "1.0"}}}], "dependsOn": [{"modid": "xskills"}]},
+  {"op": "addmerge", "side": "server", "file": "earth:blocktypes/stone/ore-graded.json", "path": "/behaviors", "value": [{"name": "XSkillsOres", "properties": {"xpByType": {"*-poor-*": "0.5", "*-medium-*": "0.7", "*-rich-*": "0.9", "*-bountiful-*": "1.0"}}}], "dependsOn": [{"modid": "xskillsfork"}, {"modid": "xskills", "invert": true}]},
+  {"op": "addmerge", "side": "server", "file": "earth:blocktypes/stone/ore-ungraded.json", "path": "/behaviors", "value": [{"name": "XSkillsOres", "properties": {"xp": 0.3}}], "dependsOn": [{"modid": "xskills"}]},
+  {"op": "addmerge", "side": "server", "file": "earth:blocktypes/stone/ore-ungraded.json", "path": "/behaviors", "value": [{"name": "XSkillsOres", "properties": {"xp": 0.3}}], "dependsOn": [{"modid": "xskillsfork"}, {"modid": "xskills", "invert": true}]},
+  {"op": "addmerge", "side": "server", "file": "earth:blocktypes/stone/ore-gem.json", "path": "/behaviors", "value": [{"name": "XSkillsGems", "properties": {"xp": 0.7}}], "dependsOn": [{"modid": "xskills"}]},
+  {"op": "addmerge", "side": "server", "file": "earth:blocktypes/stone/ore-gem.json", "path": "/behaviors", "value": [{"name": "XSkillsGems", "properties": {"xp": 0.7}}], "dependsOn": [{"modid": "xskillsfork"}, {"modid": "xskills", "invert": true}]}
+]

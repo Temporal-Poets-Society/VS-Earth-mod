@@ -1,0 +1,12 @@
+{
+  "says": "Lead ore with silver in it.",
+  "map": "silver",
+  "resource": "silver",
+  "ore": "game:ore-*-galena_nativesilver-{rock}",
+  "rest": "game:ore-*-galena-{rock}",
+  "grades": ["poor", "medium"],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert", "dolostone", "quartzite", "granite", "gneiss", "schist", "slate", "phyllite"],
+  "scattered": {"long": [10, 20], "broad": [8, 14], "tall": [2, 4], "lean": 0, "filled": 0.25, "top": [4, 45]},
+  "known": {"long": [70, 100], "broad": [50, 70], "tall": [8, 14], "lean": 0, "filled": 0.25, "top": [4, 55], "apart": 50},
+  "sources": ["shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

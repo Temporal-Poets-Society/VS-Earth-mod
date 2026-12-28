@@ -1,0 +1,11 @@
+{
+  "says": "Specks of copper ore through a great mass of broken granite and lava, under old volcanoes. Poor, but very much of it.",
+  "map": "porphyry",
+  "resource": "copper",
+  "ore": "earth:ore-*-chalcopyrite-{rock}",
+  "grades": ["poor", "medium"],
+  "hosts": ["granite", "andesite", "basalt", "schist", "gneiss", "slate", "phyllite"],
+  "scattered": {"long": [28, 48], "broad": [24, 40], "tall": [16, 32], "lean": 0, "filled": 0.14, "top": [6, 60]},
+  "known": {"long": [110, 130], "broad": [90, 110], "tall": [70, 80], "lean": 0, "filled": 0.14, "top": [6, 14], "apart": 100},
+  "sources": ["Arizona Geological Survey, idealized porphyry copper section: 1-2 km across (seen in a search excerpt, page not opened)", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

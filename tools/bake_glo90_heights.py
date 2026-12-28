@@ -13,7 +13,7 @@ ascending: north to south, west to east).
 
 The store must hold egl-v1's tiles. (Fable's overview low 10, 14 November 2026) That is checked here, not trusted: the
 release's manifest (by default the store's own copy, manifest-egl1.json) must be egl-v1's (the size and SHA-256 that
-src/Core/DemDownloader.cs pins), list exactly the tile list's squares, and every tile file must be its entry's length
+src/Elevation/Core/DemDownloader.cs pins), list exactly the tile list's squares, and every tile file must be its entry's length
 and SHA-256; any difference stops the bake, naming the square. Then each tile's header is read; ElevationTests decodes
 tiles and checks them against this table.
 """
@@ -41,13 +41,12 @@ def header(data):
 
 
 def pinned_manifest():
-    """egl-v1's manifest size and SHA-256 as the mod pins them (Glo90ManifestBytes, Glo90ManifestSha256)."""
-    src = open(os.path.join(HERE, '..', 'src', 'Core', 'DemDownloader.cs'), encoding='utf-8').read()
-    size = re.search(r'Glo90ManifestBytes\s*=\s*([0-9_]+)', src)
-    sha = re.search(r'Glo90ManifestSha256\s*=\s*"([0-9a-f]{64})"', src)
-    if not size or not sha:
-        raise SystemExit('the pinned manifest (Glo90ManifestBytes, Glo90ManifestSha256) is not in src/Core/DemDownloader.cs')
-    return int(size.group(1).replace('_', '')), sha.group(1)
+    """egl-v1's manifest size and SHA-256 as the mod pins them (DemDownloader.Glo90Manifest)."""
+    src = open(os.path.join(HERE, '..', 'src', 'Elevation', 'Core', 'DemDownloader.cs'), encoding='utf-8').read()
+    pin = re.search(r'Glo90Manifest\s*=\s*new\(\s*ManifestName\s*,\s*([0-9_]+)\s*,\s*"([0-9a-f]{64})"\s*\)', src)
+    if not pin:
+        raise SystemExit('the pinned manifest (Glo90Manifest) is not in src/Elevation/Core/DemDownloader.cs')
+    return int(pin.group(1).replace('_', '')), pin.group(2)
 
 
 def release_tiles(manifest_path):

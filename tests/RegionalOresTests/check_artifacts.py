@@ -19,6 +19,7 @@ V1_BAKE_COMMIT = '5f147b8'   # the commit that wrote ore-heatmaps-v1/bake-manife
 changed_since = []
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 release = '--release' in sys.argv
+skipped = 0
 
 
 def sha(b): return hashlib.sha256(b).hexdigest()
@@ -64,6 +65,8 @@ try:
     js = 'JavaScript syntax passed'
 except FileNotFoundError:
     js = 'node not found; JavaScript syntax not checked'
+    print(f'SKIPPED 1: JavaScript syntax check needs Node.js ({node})')
+    skipped += 1
 for test in ['test_bake_depths.py', 'test_bake_geometry.py', 'test_ore_regression.py']:
     subprocess.run([PY, str(HERE / test)], check=True)
 result = {'status': 'PASS', 'datasetId': data['datasetId'], 'layers': 44, 'inputHashesChecked': len(manifest['inputs']),
@@ -73,6 +76,11 @@ result = {'status': 'PASS', 'datasetId': data['datasetId'], 'layers': 44, 'input
 if release:
     version = json.loads((ROOT / 'modinfo.json').read_text())['version']
     archive = ROOT / 'release' / f'earth-{version}.zip'
+    if not archive.is_file():
+        print(f'SKIPPED 1: release artifact check needs built archive {archive}')
+        skipped += 1
+        release = False
+if release:
     with zipfile.ZipFile(archive) as z:
         assert z.testzip() is None
         entries = {n.replace('\\', '/'): n for n in z.namelist()}
@@ -83,6 +91,10 @@ if release:
         assert z.read(entries['EarthMap.dll']) == (ROOT / 'bin/Release/mod/EarthMap.dll').read_bytes()
     result.update(version=version, archiveSha256=sha(archive.read_bytes()), releaseDllSha256=sha((ROOT / 'bin/Release/mod/EarthMap.dll').read_bytes()))
 else:
+    if '--release' not in sys.argv:
+        print('SKIPPED 1: release artifact check not requested (--release needs a built release archive)')
+        skipped += 1
     result['release'] = 'not checked (run with --release after rebuilding the release archive)'
 (OUT / 'artifact-validation.json').write_text(json.dumps(result, indent=2), encoding='utf8')
 print(json.dumps(result, indent=2))
+sys.exit(3 if skipped else 0)

@@ -26,7 +26,8 @@ var zonesHoldridge = new ClimateZones(zonesJson);
 var data = EarthData.LoadFromFolder(root, true);
 data.SetClimateFix(true);
 data.SetFineRain(true);
-// as new worlds read it (climate rules 2, decision 0009): CHELSA temperatures on the 2' grid, real mountain climates
+// CHELSA temperatures on the 2' grid (climate rules 2, decision 0009), real mountain climates: today's, not those of around
+// 1318 that worlds read (decision 0087)
 data.SetFineTemperature(true);
 Check(data.FineTemperatures, "CHELSA temperatures load (earthdata/temperature.bin)");
 data.SetPenmanAridity(true);
@@ -45,7 +46,7 @@ Check(Math.Abs(total - 1) < 1e-9, "Weights sum to 1");
 // ---------------------------------------------------------------- the aridity index (EarthParams.AridityRules, aridity.bin)
 {
     var plain = new EarthData.ClimateSample { Rain = 120, DrySummer = .3 };
-    Check(plain.Aridity == SoilFertility.Aridity(120, .3) && plain.AridityOf(80) == SoilFertility.Aridity(80, .3), "Without the Penman factor the index is the rainfall's (older worlds)");
+    Check(plain.Aridity == ClimateSampler.Aridity(120, .3) && plain.AridityOf(80) == ClimateSampler.Aridity(80, .3), "Without the Penman factor the index is the rainfall's (older worlds)");
     double Factor(double lat, double lon) => data.SampleClimate(lat, lon).PenmanFactor;
     double paris = Factor(48.86, 2.35), lincoln = Factor(40.81, -96.7), kherson = Factor(46.64, 32.6), yakutsk = Factor(62.03, 129.73);
     Console.WriteLine($"Penman factors: Paris {paris:F2}, Lincoln {lincoln:F2}, Kherson {kherson:F2}, Yakutsk {yakutsk:F2}");
@@ -144,6 +145,91 @@ foreach (var (name, lat, lon) in new[] { ("Kano", 12.0, 8.52), ("Alice Springs",
     Check(Math.Abs(f[G("oak")] - 1) < .02 && f[G("arid")] < .5, "Rainforest keeps its native species' own weights, no thorn trees");
 }
 
+// ---------------------------------------------------------------- zone rules 3 (EA-0467): cover by drought where summers are dry
+{
+    var before = new ClimateZones(zonesJson, true, 2);
+    (double F, double S, double Was, double Water) Cover(double lat, double lon)
+    {
+        var d = At(lat, lon, double.NaN);
+        zones.Density(d, out double f, out double s);
+        before.Density(d, out double was, out _);
+        return (f, s, was, ClimateZones.DroughtWater(d.Aridity, d.DryMonths));
+    }
+    // every continent's lands with dry summers, from the driest; the forest density may be this much
+    (string Name, double Lat, double Lon, double From, double To)[] places =
+    {
+        ("Merredin", -31.48, 118.28, .05, .16), ("Fresno", 36.74, -119.79, .05, .18), ("Gaza", 31.5, 34.45, .08, .2), ("Nicosia", 35.17, 33.36, .1, .22), ("Los Angeles", 34.05, -118.24, .14, .26),
+        ("Israel's coast", 32.3, 34.92, .2, .32), ("Attica", 38.05, 23.8, .3, .42), ("Santiago", -33.45, -70.67, .2, .33), ("Judea", 31.75, 35.05, .22, .34), ("Galilee", 32.95, 35.4, .24, .36),
+        ("Seville", 37.39, -5.98, .36, .48), ("Argolis", 37.7, 22.6, .4, .5), ("Izmir", 38.4, 27.2, .38, .5), ("Perth", -31.95, 116.1, .4, .52), ("Antalya", 36.95, 30.7, .52, .68),
+        ("the Sahel", 14.0, 2.5, .03, .16), ("the Deccan", 16.5, 76.5, .12, .28), ("the miombo", -11.5, 31.0, .42, .62), ("Darwin's hinterland", -13.75, 133.5, .45, .62), ("the Serengeti", -2.3, 34.8, .2, .4),
+        ("Nagpur", 21.15, 79.09, .55, .7), ("Gadchiroli", 20.1, 80.2, .6, .72),
+        ("Mount Lebanon", 33.85, 35.7, .52, .68), ("Rome", 41.9, 12.5, .64, .82), ("Mendocino", 39.3, -123.4, .7, .85),
+    };
+    foreach (var p in places)
+    {
+        var c = Cover(p.Lat, p.Lon);
+        Console.WriteLine($"Drought {p.Name,-16} water {c.Water:F2}: forest {c.Was:F2} -> {c.F:F2}, shrubs {c.S:F2}");
+        Check(c.F >= p.From && c.F <= p.To, $"{p.Name}: forest density {c.F:F2}, not {p.From} to {p.To}");
+    }
+    // zone rules 5: months beyond five count twice, so Greece gains and lands with seven dry months keep what they had; worlds with rules 3 and 4 keep their curve
+    var four = new ClimateZones(zonesJson, true, 4);
+    foreach (var (name, lat, lon, gains) in new[] { ("Attica", 38.05, 23.8, true), ("Argolis", 37.52, 22.95, true), ("Israel's coast", 32.3, 34.92, false), ("Judea", 31.75, 35.05, false), ("Merredin", -31.48, 118.28, false), ("Santiago", -33.45, -70.67, false),
+        ("Rome", 41.9, 12.5, false), ("Gadchiroli", 20.1, 80.2, false) })
+    {
+        var d = At(lat, lon, double.NaN); four.Density(d, out double f4, out _); zones.Density(d, out double f5, out _);
+        Check(gains ? f5 - f4 is > .06 and < .13 : Math.Abs(f5 - f4) < .03, $"{name}: zone rules 5 make {f4:F2} to {f5:F2}");
+    }
+    // the plains of northern India count as Mediterranean by their cool winters and dry springs: a trace less there
+    {
+        var d = At(26.37, 80.41, double.NaN); four.Density(d, out double f4, out _); zones.Density(d, out double f5, out _);
+        Check(f4 - f5 is >= 0 and < .04, $"The Ganges plain: zone rules 5 make {f4:F2} to {f5:F2}");
+    }
+    // the wet savannas, half of them humid summer-dry forest by the zones, keep every tree
+    foreach (var (name, lat, lon) in new[] { ("Guinea", 12.37, -11.59), ("the Central African Republic", 7.37, 18.41), ("Ethiopia's west", 10.37, 34.41), ("Piaui", -4.63, -43.59) })
+    {
+        var d = At(lat, lon, double.NaN); four.Density(d, out double f4, out double s4); zones.Density(d, out double f5, out double s5);
+        Check(Math.Abs(f5 - f4) < .002 && Math.Abs(s5 - s4) < .002, $"{name}: zone rules 5 make {f4:F3} to {f5:F3}, shrubs {s4:F3} to {s5:F3}");
+    }
+    Check(ClimateZones.LongDroughtWater(.5, 5) == .5 && Math.Abs(ClimateZones.LongDroughtWater(.5, 10) - .125) < 1e-12 && ClimateZones.LongDroughtWater(.5, 3) == ClimateZones.DroughtWater(.5, 3) && ClimateZones.LongDroughtWater(.5, double.NaN) == .5,
+        "Dry months beyond five count twice");
+    // zone rules 3 leave the tropics as they were
+    var three = new ClimateZones(zonesJson, true, 3);
+    foreach (var (lat, lon, same) in new[] { (20.1, 80.2, true), (14.0, 2.5, true), (37.7, 22.6, false), (31.5, 34.45, false) })
+    {
+        var d = At(lat, lon, double.NaN);
+        three.Density(d, out double f3, out _); before.Density(d, out double f2, out _); zones.Density(d, out double f4, out _);
+        four.Density(d, out f4, out _);
+        Check(same ? Math.Abs(f3 - f2) < .01 && Math.Abs(f4 - f3) > .03 : Math.Abs(f3 - f4) < .01, $"Zone rules 3 at {lat} {lon}: {f2:F2}, {f3:F2}, {f4:F2}");
+    }
+    // more drought never means more trees; the ends meet the zones beside them
+    var dry = new ZoneDrivers { Gdd5 = 4500, TCold = 9, TWarm = 26, TMean = 17, Aridity = .6, DrySummer = 1 };
+    double lastForest = double.PositiveInfinity;
+    bool falls = true;
+    for (double months = 0; months <= 12; months += .25)
+    {
+        dry.DryMonths = months;
+        zones.Density(dry, out double f, out _);
+        falls &= f <= lastForest + 1e-9;
+        lastForest = f;
+    }
+    Check(falls && lastForest < .3, $"Longer droughts leave fewer trees (twelve months: {lastForest:F2})");
+    Check(ClimateZones.DroughtWater(.5, 5) == .5 && ClimateZones.DroughtWater(.5, 10) == .25 && ClimateZones.DroughtWater(.5, double.NaN) == .5 && ClimateZones.DroughtWater(.5, 0) == 1, "The drought's water: the aridity index over its months");
+    zones.Density(dry with { Aridity = double.NaN }, out double unknown, out double unknownShrub);
+    Check(!double.IsNaN(unknown) && !double.IsNaN(unknownShrub), "A place without a climate still has a density");
+    // nothing changes where summers are not dry, nor in worlds with rules 2
+    foreach (var (name, lat, lon) in new[] { ("Riga", 56.9, 24.1), ("Paris", 48.85, 2.35), ("Atlanta", 33.75, -84.39), ("Manaus", -3.12, -60.02), ("Riyadh", 24.7, 46.7), ("Astana", 51.13, 71.43) })
+    {
+        var c = Cover(lat, lon);
+        Check(Math.Abs(c.F - c.Was) < .01, $"{name}: no dry summers, no change ({c.Was:F2} -> {c.F:F2})");
+    }
+    foreach (string broken in new[] { zonesJson.Replace("\"zones\": [ \"mediterranean\"", "\"zones\": [ \"mediteranean\""), zonesJson.Replace("\"water\": 0.2,", "\"water\": 0.1,") })
+    {
+        bool threw = false;
+        try { _ = new ClimateZones(broken, true); } catch (FormatException) { threw = true; }
+        Check(threw && broken != zonesJson, "An unknown zone or falling knots in drought throw");
+    }
+}
+
 // ---------------------------------------------------------------- habitats step 7: animals by forest and open land
 // Vanilla's animals already gate on the forest and shrub density at the spawn position (ClimateSpawnCondition MinForest,
 // MaxForest, MinForestOrShrubs; e.g. wolf minForest 0.5, gazelle maxForest 0.1, moose minForestOrShrubs 0.35), and in
@@ -173,36 +259,6 @@ foreach (var (name, lat, lon, elev, arable) in new[] { ("Hoggar", 23.3, 5.8, 140
     Check(arable ? share >= .5 : share < .5, $"{name} is {(arable ? "" : "not ")}arable (arable zones {share:P0})");
 }
 
-// ---------------------------------------------------------------- 5b: grass colour through the wet and dry seasons
-Check(Math.Abs(SoilFertility.RainFromAridity(SoilFertility.Aridity(130, 0)) - 130) < 1e-6 && Math.Abs(SoilFertility.RainFromAridity(SoilFertility.Aridity(42, 0)) - 42) < 1e-6,
-    "Rainfall from aridity inverts the aridity of the rainfall");
-Check(GrassSeason.SeasonalRain(120, 0) == 120, "No anomaly keeps the yearly rainfall");
-var grassCurve = new float[GrassSeason.Steps];
-int GrassRain(double lat, double lon, int month)
-{
-    GrassSeason.Curve(data.Weather, lat, lon, grassCurve);
-    int yearly = (int)Math.Round(data.SampleClimate(lat, lon).Rain);
-    return GrassSeason.SeasonalRain(yearly, GrassSeason.At(grassCurve, (month - 0.5) / 12));
-}
-foreach (var (name, lat, lon, wet, dry) in new[] {
-    ("Seville", 37.39, -5.98, 1, 7), ("Athens", 37.98, 23.73, 1, 7), ("Perth", -31.95, 115.86, 7, 1), ("Kano", 12.0, 8.52, 8, 3),
-    ("Nagpur", 21.15, 79.09, 8, 4), ("Darwin", -12.46, 130.84, 2, 8), ("Bamako", 12.64, -8.0, 8, 3), ("Phoenix", 33.45, -112.07, 8, 5) })
-{
-    GrassSeason.Curve(data.Weather, lat, lon, grassCurve);
-    double mean = grassCurve.Average();
-    int yearly = (int)Math.Round(data.SampleClimate(lat, lon).Rain);
-    string months = string.Join(" ", Enumerable.Range(1, 12).Select(m => GrassRain(lat, lon, m).ToString().PadLeft(3)));
-    Console.WriteLine($"Grass rain {name,-8} yearly {yearly,3}: {months}");
-    Check(Math.Abs(mean) < .3, $"{name}'s curve averages about 0 (exactly 0 before the swing is capped)");
-    Check(GrassRain(lat, lon, wet) >= GrassRain(lat, lon, dry) + 30, $"{name} greener in month {wet} than in {dry}");
-}
-{
-    string months = string.Join(" ", Enumerable.Range(1, 12).Select(m => GrassRain(56.95, 24.1, m).ToString().PadLeft(3)));
-    Console.WriteLine($"Grass rain Riga     yearly {(int)Math.Round(data.SampleClimate(56.95, 24.1).Rain),3}: {months}");
-    int y = (int)Math.Round(data.SampleClimate(56.95, 24.1).Rain);
-    Check(Enumerable.Range(1, 12).Where(m => m != 12 && m != 1).All(m => Math.Abs(GrassRain(56.95, 24.1, m) - y) <= 30), "Riga stays green all year (December and January aside: the weather data's December gap)");
-}
-
 // ---------------------------------------------------------------- no gaps: every land cell is clearly inside some zone
 int land = 0, weak = 0;
 double aridLand = 0, aridPenman = 0, aridHoldridge = 0;
@@ -220,7 +276,7 @@ for (double lat = -89.75; lat < 90; lat += .5)
             double cw = Math.Cos(lat * Math.PI / 180);
             aridLand += cw;
             if (cs.Aridity < .2) aridPenman += cw;
-            if (SoilFertility.Aridity(cs.Rain, cs.DrySummer) < .2) aridHoldridge += cw;
+            if (ClimateSampler.Aridity(cs.Rain, cs.DrySummer) < .2) aridHoldridge += cw;
         }
         // the strongest zone's raw (unnormalised) weight: below 0.05 the cell falls between envelopes
         int dom = zones.Dominant(d);
@@ -246,15 +302,14 @@ if (File.Exists(soilTiles))
     for (int l = 0; l < SoilSiteGrid.LayerNames.Length; l++) for (int r = 0; same && r < soils.Rows; r++) for (int c = 0; same && c < soils.Cols; c++) same = again.Cell(l, r, c) == soils.Cell(l, r, c);
     Check(same, "soil-site.bin is the bake of the ground pack's SoilGrids tiles (run ZoneTests --bake-soil-site after changing them)");
 }
+else Check(false, "required soil-grid comparison input is missing: " + soilTiles);
 var fire = new FireRegime(soils);
-var fire1 = new FireRegime(soils, 1);
-Check(fire.Rules == FireRegime.RulesVersion && fire1.Rules == 1 && new FireRegime(soils, 99).Rules == FireRegime.RulesVersion, "The fire rules version is kept and capped");
-Check(FireRegime.ForestCutFor(.99, 1) == FireRegime.ForestCut && FireRegime.ForestCutFor(.5, 1) == FireRegime.ForestCut, "Fire rules 1: open land keeps a fifth of the forest at any chance");
-Check(FireRegime.ForestCutFor(FireRegime.CoreFrom, 2) == FireRegime.ForestCut && FireRegime.ForestCutFor(.7, 2) == FireRegime.ForestCut
-    && Math.Abs(FireRegime.ForestCutFor(FireRegime.CoreAt, 2) - FireRegime.CoreForestCut) < 1e-12 && FireRegime.ForestCutFor(.999, 2) == FireRegime.CoreForestCut,
+// (decision 0122: fire rules 1, the same fifth kept at any chance, is gone)
+Check(FireRegime.ForestCutFor(FireRegime.CoreFrom) == FireRegime.ForestCut && FireRegime.ForestCutFor(.7) == FireRegime.ForestCut
+    && Math.Abs(FireRegime.ForestCutFor(FireRegime.CoreAt) - FireRegime.CoreForestCut) < 1e-12 && FireRegime.ForestCutFor(.999) == FireRegime.CoreForestCut,
     "Fire rules 2: a fifth kept up to the chance 0.9, a fiftieth from 0.98");
 bool cutRises = true;
-for (double c = .5; c < 1; c += .005) cutRises &= FireRegime.ForestCutFor(c + .005, 2) >= FireRegime.ForestCutFor(c, 2);
+for (double c = .5; c < 1; c += .005) cutRises &= FireRegime.ForestCutFor(c + .005) >= FireRegime.ForestCutFor(c);
 Check(cutRises, "Fire rules 2: the surer the grassland, the more forest it loses");
 Check(FireRegime.Chance(1, 24, 90, 1.2) > FireRegime.Chance(0, 24, 90, 1.2) && FireRegime.Chance(.8, 25, 90, 1.2) > FireRegime.Chance(.8, 20, 90, 1.2)
     && FireRegime.Chance(.8, 24, 60, 1.2) > FireRegime.Chance(.8, 24, 120, 1.2) && FireRegime.Chance(.8, 24, 90, .9) > FireRegime.Chance(.8, 24, 90, 1.4),
@@ -269,14 +324,6 @@ Check(FireRegime.Openness(0, 30, 20, .5, 0) <= FireRegime.WithoutSoil + 1e-9, "W
     return (f, f * fire.ForestKeptAt(data, lat, lon, d, .0065 * elev), fire.GrassSoilShare(lat, lon));
 }
 // fire rules 1 as they were: open land keeps a fifth of the forest
-bool v1Same = true;
-foreach (var (lat, lon) in new[] { (41.59, -93.6), (50.0, 36.23), (45.80, 33.81), (-33.89, -60.57), (48.85, 2.35), (49.9, -97.14) })
-{
-    var d = At(lat, lon);
-    double lapse = .0065 * Math.Max(0, data.ElevBilinear(lat, lon));
-    v1Same &= Math.Abs(fire1.ForestKeptAt(data, lat, lon, d, lapse) - (1 - FireRegime.ForestCut * fire1.OpennessAt(data, lat, lon, d, lapse))) < 1e-12;
-}
-Check(v1Same, "Fire rules 1 keep a fifth of the zones' forest on open land, as before");
 // open in 1318: tallgrass prairie, aspen parkland, Pampas, forest-steppe and steppe edge
 foreach (var (name, lat, lon, most) in new (string, double, double, double)[]
 {
@@ -324,7 +371,8 @@ double PerChunk(double potential, bool floor)
     var d = At(lat, lon);
     zones.Density(d, out double f, out _);
     double lapse = .0065 * Math.Max(0, data.ElevBilinear(lat, lon));
-    return (PerChunk(f * fire1.ForestKeptAt(data, lat, lon, d, lapse), true), PerChunk(f * fire.ForestKeptAt(data, lat, lon, d, lapse), false));
+    // (decision 0122: fire rules 1's count, the first, is the zones' forest with a fifth kept on open land)
+    return (PerChunk(f * (1 - FireRegime.ForestCut * fire.OpennessAt(data, lat, lon, d, lapse)), true), PerChunk(f * fire.ForestKeptAt(data, lat, lon, d, lapse), false));
 }
 // steppe, Pampas and tallgrass prairie in 1318: no trees outside the river belts (the belts are added on top of this). The
 // steppe at most a tree in 100 chunks; the Pampas and the prairie keep a fiftieth of a larger zone forest (0.9), so at most

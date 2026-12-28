@@ -1,0 +1,11 @@
+{
+  "says": "Pale zinc ore in weathered limestone and marble.",
+  "map": "smithsonite",
+  "resource": "weathered zinc",
+  "ore": "earth:ore-*-smithsonite-{rock}",
+  "grades": ["poor", "medium", "rich"],
+  "hosts": ["limestone", "dolostone", "sandstone", "whitemarble"],
+  "scattered": {"long": [8, 18], "broad": [6, 12], "tall": [2, 4], "lean": 0, "filled": 0.5, "top": [1, 16]},
+  "known": {"long": [50, 70], "broad": [40, 60], "tall": [6, 10], "lean": 0, "filled": 0.5, "top": [1, 16], "apart": 50},
+  "sources": ["rock (EA-0443): it needs lime, and marble is baked limestone, as at Laurion in Greece", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

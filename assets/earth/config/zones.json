@@ -45,6 +45,81 @@
 		// rainforest: no forest type; native species keep their own weights, no thorn trees
 		"rainforest":    { "arid": 0.1 }
 	},
+	// Zone rules 3 (EA-0467, 25 December 2026; new worlds): in the zones with dry summers, forest and shrub follow the water the
+	// drought leaves, not one value each: water = aridity x 5 / dry months (Core.ClimateZones.DroughtWater; at least 2.5 months count).
+	// One curve for the whole world: Merredin 0.13 and Gaza 0.18 (open steppe woodland), Nicosia 0.21, Los Angeles 0.25, Israel's
+	// coast 0.31, Athens 0.32, Galilee 0.36, Seville 0.44, Argolis 0.48, Izmir 0.54, Perth 0.59, Palermo 0.8, Antalya 0.9, Rome 1.4.
+	// The tree cover that comes of it is about: forest 0.17 5 %, 0.25 10 %, 0.33 17 %, 0.4 25 %, 0.6 48 %, 0.8 70 %. No published
+	// curve gives cover by drought for such climates; the ends are the neighbours' (scrub 0.08, broadleaf forest 0.85-0.9), and the
+	// middle holds what is described of the natural land: Israel without trees below 350 mm, open park forest on its coast, maquis in
+	// Galilee; Greece's evergreen belt open and low, its deciduous oaks a forest. Shrubs are thickest where trees no longer close.
+	// EA-0468: the seasonally dry tropics (savanna, tropical dry forest) by the same measure. They had 0.15 from the Sahel to central India, so
+	// teak and sal country (water 1.15) was as open as the Serengeti. Their own curve lies lower, as grass fires keep these lands open at any
+	// rain: half closed at most, about 45 % of the land under trees. Published canopies of standing woodland are in decision 0154.
+	// Medians of 20 points: Sahel 0.13, caatinga 0.26, Deccan 0.27, Chaco and dry Burma 0.49, miombo and Australia's north 0.61, Serengeti
+	// 0.63, Guinea 1.0, central India 1.15, north-east Thailand 1.4, cerrado 1.7.
+	"drought": [
+		{
+			"rules": 3, "until": 4,
+			"zones": [ "mediterranean", "submediterranean", "summerdryforest" ],
+			"cover": [
+				{ "water": 0.13, "forest": 0.1, "shrub": 0.4 },
+				{ "water": 0.2, "forest": 0.15, "shrub": 0.55 },
+				{ "water": 0.3, "forest": 0.25, "shrub": 0.75 },
+				{ "water": 0.4, "forest": 0.33, "shrub": 0.85 },
+				{ "water": 0.5, "forest": 0.42, "shrub": 0.9 },
+				{ "water": 0.9, "forest": 0.6, "shrub": 0.8 },
+				{ "water": 1.4, "forest": 0.75, "shrub": 0.6 },
+				{ "water": 2, "forest": 0.85, "shrub": 0.55 }
+			]
+		},
+		{
+			"rules": 4,
+			"zones": [ "savanna", "tropicaldry" ],
+			"cover": [
+				{ "water": 0.1, "forest": 0.1, "shrub": 0.35 },
+				{ "water": 0.2, "forest": 0.15, "shrub": 0.4 },
+				{ "water": 0.35, "forest": 0.25, "shrub": 0.5 },
+				{ "water": 0.5, "forest": 0.38, "shrub": 0.5 },
+				{ "water": 0.65, "forest": 0.52, "shrub": 0.5 },
+				{ "water": 1.0, "forest": 0.64, "shrub": 0.45 },
+				{ "water": 1.6, "forest": 0.7, "shrub": 0.45 }
+			]
+		},
+		// Zone rules 5 (EA-0467, 25 December 2026; new worlds): the lands with dry summers again. By the curve above Attica (0.30, five dry months) had the cover of Israel's coast (0.31, seven), 11 % of the land under trees
+		// with its fires and meadows, though Aleppo pine forest stands on a third of today's Attica and Israel's sites with 385 to 666 mm are scrub. So the dry months beyond five count twice ("longDrought"), and the curve is set
+		// anew: lands with seven dry months keep about what they had, Attica gets 17 %, the Argolid 21 to 23, the lower half of what is reckoned for them without people. From 0.9 on as above.
+		// The humid summer-dry forest keeps its curve and its water: that zone has no upper limit of the coldest month, so it holds half of the wet savanna from Guinea to Ethiopia too, whose three warmest months are the dry ones before the rains.
+		{
+			"rules": 5, "longDrought": true,
+			"zones": [ "mediterranean", "submediterranean" ],
+			"cover": [
+				{ "water": 0.08, "forest": 0.1, "shrub": 0.4 },
+				{ "water": 0.14, "forest": 0.15, "shrub": 0.55 },
+				{ "water": 0.22, "forest": 0.26, "shrub": 0.75 },
+				{ "water": 0.3, "forest": 0.34, "shrub": 0.82 },
+				{ "water": 0.38, "forest": 0.4, "shrub": 0.87 },
+				{ "water": 0.5, "forest": 0.46, "shrub": 0.9 },
+				{ "water": 0.9, "forest": 0.6, "shrub": 0.8 },
+				{ "water": 1.4, "forest": 0.75, "shrub": 0.6 },
+				{ "water": 2, "forest": 0.85, "shrub": 0.55 }
+			]
+		},
+		{
+			"rules": 5,
+			"zones": [ "summerdryforest" ],
+			"cover": [
+				{ "water": 0.13, "forest": 0.1, "shrub": 0.4 },
+				{ "water": 0.2, "forest": 0.15, "shrub": 0.55 },
+				{ "water": 0.3, "forest": 0.25, "shrub": 0.75 },
+				{ "water": 0.4, "forest": 0.33, "shrub": 0.85 },
+				{ "water": 0.5, "forest": 0.42, "shrub": 0.9 },
+				{ "water": 0.9, "forest": 0.6, "shrub": 0.8 },
+				{ "water": 1.4, "forest": 0.75, "shrub": 0.6 },
+				{ "water": 2, "forest": 0.85, "shrub": 0.55 }
+			]
+		}
+	],
 	"zones": [
 		{ "code": "ice", "name": "ice and polar desert", "forest": 0, "shrub": 0, "trees": "boreal", "arable": false,
 		  "limits": { "tWarm": { "max": 0, "soft": 1 } } },

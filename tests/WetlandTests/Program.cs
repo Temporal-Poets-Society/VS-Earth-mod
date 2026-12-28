@@ -171,6 +171,142 @@ Check(Open(25.9, -80.8) > .5 && Open(45.1, 29.3) > .55 && Open(58.4, -3.9) > .25
 Check(Open(-0.5, 103.0) < .05 && Open(21.9, 89.2) < .05 && Open(-17.5, -57.0) < .05, "Peat swamp forest, mangrove and the Pantanal's flooded forest keep their trees");
 Check(Open(49.9, 2.8) < .05 && Open(45.1, 10.5) < .15, "Damp farmland (Picardy, the Po plain) is not opened");
 Check(Open(23.0, 10.0) == 0 && Open(90, 0) == 0 && Open(double.NaN, 0) == 0, "Dry land, the grid's edge and NaN are not open");
+// ---------------------------------------------------------------- wetland rules 2 (EA-0473, decision 0158): what the map calls marsh and is none
+{
+    Check(WetlandGrid.CutsAsset(2) == "earth:config/wetland-cuts-1.bin", "Wetland rules 2 read wetland-cuts-1.bin");
+    var cuts = WetlandGrid.Read(File.ReadAllBytes(Path.Combine(root, "assets/earth/config/wetland-cuts-1.bin")));
+    const int Delta = WetlandGrid.DeltaOutline, Cleared = WetlandGrid.ClearedFlood, Coast = WetlandGrid.ClearedCoast;
+    Check(cuts.Cols == grid.Cols && cuts.Rows == grid.Rows && cuts.Step == grid.Step && cuts.West == grid.West && cuts.North == grid.North
+        && string.Join(",", cuts.Layers) == "delta,cleared,coast" && cuts.Layers[Delta] == "delta" && cuts.Layers[Cleared] == "cleared" && cuts.Layers[Coast] == "coast", "The cuts lie on the wetlands' own cells");
+    var now = grid.WithCuts(cuts);
+    long deltas = 0, cleared = 0, beyond = 0, more = 0, low = 0, rules1 = 0;
+    for (int r = 0; r < grid.Rows; r++)
+        for (int c = 0; c < grid.Cols; c++)
+        {
+            int d = cuts.Cell(Delta, r, c), k = cuts.Cell(Cleared, r, c), s = cuts.Cell(Coast, r, c), marsh = grid.Cell(M, r, c), open = Math.Min(250, grid.Cell(B, r, c) + marsh + grid.Cell(SM, r, c));
+            if (d > 0) deltas++;
+            if (k + s > 0) cleared++;
+            if (d + k + s > marsh + 1) beyond++;    // (each layer is rounded by itself)
+            if (open == 0) continue;
+            double lat = grid.North - (r + .5) * grid.Step, lon = grid.West + (c + .5) * grid.Step;
+            foreach (double h in new[] { 0, 3.5, 60, double.NaN })
+            {
+                if (now.OpenShare(lat, lon, h) > grid.OpenShare(lat, lon)) more++;
+                if (Math.Abs(grid.OpenShare(lat, lon, h) - open / 250.0) > 1e-9 || grid.OpenShare(lat, lon, h) != grid.OpenShare(lat, lon)) rules1++;
+            }
+            if (Math.Abs(now.OpenShare(lat, lon, -1) - Math.Max(0, open - k) / 250.0) > 1e-9) low++;
+        }
+    Console.WriteLine($"wetland cuts: {deltas} cells with cleared land in a delta, {cleared} elsewhere");
+    Check(deltas > 1000 && cleared > 10000 && beyond == 0, $"Every cut is part of the marsh layer ({beyond} cells beyond it)");
+    Check(more == 0, $"No place has more marsh than before ({more})");
+    Check(rules1 == 0, $"Rules 1 have the map's marsh on every cell, at any height ({rules1})");
+    Check(low == 0, $"At sea level only the cleared flood plains are taken out: deltas and tide marsh stay ({low})");
+    // name, lat, lon, the ground's height (m, the model's at 1:100), the least open share by the map, the most under rules 2
+    foreach (var (name, lat, lon, height, mapped, most) in new[]
+    {
+        ("Ghent", 51.05, 3.80, 2.0, .6, .2), ("inland Flanders", 51.05, 3.45, 13.0, .6, .3), ("Bruges", 51.20, 3.20, 11.0, .6, .4), ("Dhaka", 23.80, 90.40, 11.0, .5, .1),
+        ("inner Bangladesh", 24.0, 90.0, 9.0, .6, .2), ("Pavia on the Po", 45.15, 9.1, 81.0, .35, .02), ("Mantua", 45.1, 10.85, 24.0, .08, .01), ("Ferrara", 44.85, 11.7, 3.0, .005, .003),
+        ("the Seine in Paris", 48.86, 2.35, 50.0, .1, .02), ("the Amik plain", 36.35, 36.35, 48.0, .7, .02),
+    })
+    {
+        double was = grid.OpenShare(lat, lon), open = now.OpenShare(lat, lon, height);
+        Say(name, lat, lon, height);
+        Check(was >= mapped && open <= most, $"{name}, farmed in 1300: open {open:0.00}, not {most} at the most");
+    }
+    // the last number: the most that may go. HYDE lays fields along the Euphrates through Basra's marshes (15 %, up to 25 % beside them):
+    // the first ends, 10 and 20 %, took half of the marsh there.
+    // Lakes Neusiedl and Poyang: people farmed close by (51 and 61 %), but reeds stand there by nature. GLWD's lake shores in Flanders' polders have no lake (Ghent, above).
+    foreach (var (name, lat, lon, height, mapped, lost) in new[]
+    {
+        ("Basra's marshes", 31.0, 47.3, 1.0, .85, .12), ("the Hammar marshes", 30.8, 47.0, 0.0, .65, .03), ("the central marshes", 31.1, 47.1, 0.0, .85, .03), ("the Tonle Sap", 12.9, 104.1, 1.0, 0, .03),
+        ("the Biebrza", 53.4, 22.6, 121.0, .02, .03), ("the Pripet marshes", 52.0, 27.5, 141.0, .01, .03), ("the Sudd", 7.5, 30.5, 405.0, .15, 0), ("the inner Niger delta", 15.3, -4.1, 254.0, .6, 0),
+        ("the Danube delta", 45.1, 29.3, 3.0, .75, 0), ("the Camargue", 43.55, 4.5, 0.0, .5, 0), ("the Mississippi's mouth", 29.5, -90.8, 0.0, .8, 0), ("the Everglades", 25.9, -80.8, 2.0, .6, 0),
+        ("Donana", 37.05, -6.3, 2.0, .8, 0), ("the Volga delta", 46.0, 48.3, -25.0, .8, 0), ("the Ibera", -28.4, -57.2, 62.0, .55, 0), ("the Kafue flats", -15.7, 27.3, 979.0, .55, 0),
+        ("the fens of Ely", 52.4, .25, 22.0, .5, .03), ("Lake Neusiedl's reeds", 47.7, 16.75, 116.0, .03, .003), ("Lake Poyang's south shore", 28.8, 116.4, 13.0, .45, .1), ("East Frisia's tide marsh", 53.55, 7.15, 0.0, .85, .02),
+    })
+    {
+        double was = grid.OpenShare(lat, lon), open = now.OpenShare(lat, lon, height);
+        Say(name, lat, lon, height);
+        Check(was >= mapped && was - open <= lost, $"{name}, a natural marsh: open {open:0.00} of {was:0.00}");
+    }
+    Check(now.OpenShare(45.1, 29.3, 3) == grid.OpenShare(45.1, 29.3) && now.OpenShare(45.1, 29.3, 900) == grid.OpenShare(45.1, 29.3), "The Danube delta stays whole at any height: hardly a field lay in it");
+    void Say(string name, double lat, double lon, double height) => Console.WriteLine($"  {name,-24} open {grid.OpenShare(lat, lon):0.000} by the map, {now.OpenShare(lat, lon, height):0.000} at {height} m " +
+        $"(delta {cuts.Share(Delta, lat, lon):0.00}, cleared {cuts.Share(Cleared, lat, lon):0.00}, coast {cuts.Share(Coast, lat, lon):0.00})");
+    double At(double h) => now.OpenShare(23.8, 90.4, h);
+    Check(At(1.9) == At(-3) && At(1.9) == grid.OpenShare(23.8, 90.4) && At(2.5) < At(2) && At(3.5) < At(2.5) && At(4.5) < At(3.5) && At(5) == At(900) && At(5) < .1 && At(double.NaN) == At(1),
+        "A farmed delta is marsh up to 2 m, less with the height, and none from 5 m; a place without a height keeps it");
+    Check(now.OpenShare(53.55, 7.15, 1) < now.OpenShare(53.55, 7.15, 0) && now.OpenShare(53.55, 7.15, 2) < .1 && now.OpenShare(53.55, 7.15, 2) == now.OpenShare(53.55, 7.15, 50),
+        "A farmed coast is marsh where the tide reaches, and none from 2 m");
+    // the trees of what is no marsh any more stand on damp ground
+    TreeSite Trees(WetlandGrid w, double lat, double lon, double h) { var s = new TreeSite { HasSoil = true, WetShare = .05f, PoorShare = .1f }; SoilNiche.AddWetlands(ref s, w, lat, lon, h); return s; }
+    var before = Trees(grid, 51.05, 3.8, 2); var after = Trees(now, 51.05, 3.8, 2); var same = Trees(now, 58.4, -3.9, 100); var rules1Site = Trees(grid, 58.4, -3.9, 100);
+    Console.WriteLine($"  Ghent's trees: waterlogged {before.WetShare:0.00} before, {after.WetShare:0.00} now");
+    Check(after.WetShare > .3 && after.WetShare < .6 && Near(same.WetShare, rules1Site.WetShare) && Near(same.PoorShare, rules1Site.PoorShare), "Half of what is taken from the marsh counts as waterlogged ground for the trees");
+}
+// ---------------------------------------------------------------- wetland rules 3 (EA-0481, decision 0159): a delta where GLO-90 measures treetops is no marsh
+{
+    Check(WetlandGrid.RulesVersion == 3 && WetlandGrid.CutsAsset(3) == "earth:config/wetland-cuts-2.bin", "Wetland rules 3 read wetland-cuts-2.bin");
+    WetlandGrid Cuts(int rules) => WetlandGrid.Read(File.ReadAllBytes(Path.Combine(root, "assets/earth", WetlandGrid.CutsAsset(rules)["earth:".Length..])));
+    var cuts2 = Cuts(2); var cuts3 = Cuts(3);
+    const int Whole = WetlandGrid.DeltaWhole;
+    Check(cuts3.Cols == grid.Cols && cuts3.Rows == grid.Rows && cuts3.Step == grid.Step && cuts3.West == grid.West && cuts3.North == grid.North
+        && string.Join(",", cuts3.Layers) == "delta,cleared,coast,outline" && cuts3.Layers[Whole] == "outline", "The new cuts lie on the wetlands' own cells and have the deltas' whole outline as a fourth layer");
+    var rules2 = grid.WithCuts(cuts2); var rules3 = grid.WithCuts(cuts3);
+    long other = 0, beyond = 0, outline = 0, silent = 0, more = 0, asked = 0, dry = 0;
+    for (int r = 0; r < grid.Rows; r++)
+        for (int c = 0; c < grid.Cols; c++)
+        {
+            for (int l = 0; l < Whole; l++) if (cuts2.Cell(l, r, c) != cuts3.Cell(l, r, c)) other++;
+            int whole = cuts3.Cell(Whole, r, c);
+            if (whole > 0) outline++;
+            if (whole > grid.Cell(M, r, c) + 1 || cuts3.Cell(WetlandGrid.DeltaOutline, r, c) > whole + 1) beyond++;
+            if (grid.Cell(B, r, c) + grid.Cell(M, r, c) + grid.Cell(SM, r, c) == 0) continue;
+            double lat = grid.North - (r + .5) * grid.Step, lon = grid.West + (c + .5) * grid.Step;
+            if (rules3.AsksTreetops(lat, lon) != cuts3.Share(Whole, lat, lon) > 0 || whole == 0 && cuts3.Share(Whole, lat, lon) > 1e-9 || rules2.AsksTreetops(lat, lon) || grid.AsksTreetops(lat, lon)) asked++;
+            foreach (double h in new[] { 0, 3.5, 60, double.NaN })
+            {
+                double was = rules2.OpenShare(lat, lon, h);
+                // without GLO-90's own height, and where only grass can be so low, rules 3 are rules 2 to the bit; rules 1 and 2 never listen to it
+                if (rules3.OpenShare(lat, lon, h) != was || rules3.OpenShare(lat, lon, h, double.NaN) != was || rules3.OpenShare(lat, lon, h, 7) != was
+                    || rules2.OpenShare(lat, lon, h, 40) != was || grid.OpenShare(lat, lon, h, 40) != grid.OpenShare(lat, lon)) silent++;
+                if (rules3.OpenShare(lat, lon, h, 9.5) > was || rules3.OpenShare(lat, lon, h, 40) > rules3.OpenShare(lat, lon, h, 9.5)) more++;
+                // high forest takes the whole outline and nothing beside it
+                if (Math.Abs(was - rules3.OpenShare(lat, lon, h, 40)) > whole / 250.0 + 1e-9) dry++;
+            }
+        }
+    Console.WriteLine($"wetland rules 3: {outline} cells with a river delta");
+    Check(other == 0, $"The cuts of rules 2 are in the new file as they were ({other} cells differ)");
+    Check(outline > 5000 && beyond == 0, $"The outline is part of the marsh layer, and what people had cleared is part of the outline ({beyond} cells beyond)");
+    Check(silent == 0, $"Without GLO-90's height, and up to 7 m, rules 3 are rules 2; rules 1 and 2 do not listen to it ({silent})");
+    Check(asked == 0, $"The treetops are asked for in the deltas alone ({asked})");
+    Check(more == 0 && dry == 0, $"The higher the treetops the less marsh, and never more gone than the delta's outline ({more}, {dry})");
+    // Dhaka's delta was cleared: rules 2 have taken all of it, and the trees find nothing left
+    Check(rules3.OpenShare(23.8, 90.4, 11, 40) <= rules2.OpenShare(23.8, 90.4, 11) && rules3.OpenShare(23.8, 90.4, 1, 40) < .1, "In a farmed delta the trees take what the fields have left");
+
+    // measured heights at places of ten deltas (delta-heights.csv): what goes and what stays. Least and most of the open marsh that may go, %
+    var places = File.ReadAllLines(Path.Combine(root, "tests/WetlandTests/delta-heights.csv")).Where(l => l.Length > 0 && l[0] != '#').Skip(1).Select(l => l.Split(',')).ToLookup(f => f[0]);
+    double Num(string s) => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+    foreach (var (name, least, most) in new[]
+    {
+        ("Marajo west", 60, 90), ("Niger delta", 50, 80), ("Atchafalaya", 40, 70), ("Orinoco", 12, 35),                                                                // forest and swamp forest
+        ("Marajo east", 0, 12), ("Danube delta", 0, 6), ("Plain of Reeds", 0, 2), ("Mississippi's mouth", 0, 16), ("Camargue", 0, 6), ("Parana delta", 0, 8),   // open by nature
+    })
+    {
+        double open2 = 0, open3 = 0; int n = 0;
+        foreach (var f in places[name])
+        {
+            double lat = Num(f[1]), lon = Num(f[2]), km = Num(f[3]), h = Num(f[4]), top = Num(f[5]);
+            open2 += km * rules2.OpenShare(lat, lon, h); open3 += km * rules3.OpenShare(lat, lon, h, top); n++;
+        }
+        double gone = 100 * (1 - open3 / open2);
+        Console.WriteLine($"  {name,-22} {n,4} places, {gone,3:0} % of its open marsh is forest land");
+        Check(n > 80 && gone >= least && gone <= most, $"{name}: {least} to {most} % of the open marsh go ({gone:0.0})");
+    }
+    // the trees that come back stand on damp ground
+    TreeSite Site(WetlandGrid w, double top) { var s = new TreeSite { HasSoil = true, WetShare = .05f, PoorShare = .1f }; SoilNiche.AddWetlands(ref s, w, -1.74, -50.44, 18, top); return s; }
+    Console.WriteLine($"  Marajo's trees: waterlogged {Site(rules2, 18).WetShare:0.00} under rules 2, {Site(rules3, 18).WetShare:0.00} now; marsh {rules2.OpenShare(-1.74, -50.44, 18):0.00} and {rules3.OpenShare(-1.74, -50.44, 18, 18):0.00}");
+    Check(Site(rules3, double.NaN).WetShare == Site(rules2, double.NaN).WetShare && Site(rules3, 18).WetShare > Site(rules2, 18).WetShare + .15, "Half of what the treetops take from the marsh counts as waterlogged ground for the trees");
+}
 // ---------------------------------------------------------------- surface ponds (EarthParams.PondRules): only in the mapped wetlands
 double Pond(double lat, double lon) => grid.PondShare(lat, lon);
 Console.WriteLine($"surface ponds kept: Everglades {Pond(25.9, -80.8):0.00}, Danube delta {Pond(45.1, 29.3):0.00}, Flow Country {Pond(58.4, -3.9):0.00}, " +

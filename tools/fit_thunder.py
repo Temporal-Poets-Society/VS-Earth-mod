@@ -13,7 +13,7 @@ Then the share of days with thunder in a month, from the density, is fitted to k
   tau = 1 - exp(-(D / Dt)^b)
 
 Usage: python -I tools/fit_thunder.py [--weather earthdata/weather.bin] [--wglc <rawdata>/wglc/wglc_climatology_30m_monthly.nc]
-Prints the constants for src/Core/Thunder.cs and the checks.
+Prints the constants for src/Weather/Core/Thunder.cs and the checks.
 
 Weather rules 7 (EA-0022): the density fit gives the desert Southwest about half its real summer thunder (WGLC's own strokes
 give about the real days there), because a month of 1 mm/day weighs as little rain. The hot dry months' boost
@@ -155,7 +155,7 @@ def main():
         print('  %-14s %8.0f %8.1f %8.1f %8.2f' % (name, td, days(q, dens), days(q, mod), np.sum(dens * MONTH_DAYS)))
 
 
-# the constants in src/Core/Thunder.cs (the density and the thunder days), which --dry keeps
+# the constants in src/Weather/Core/Thunder.cs (the density and the thunder days), which --dry keeps
 DENSITY = [-5.6707, 1.7736, 18.541, 3.772, 7.6689, 1.3957, 0.1827]
 DAYS = (0.0100, 0.8822)
 WEST = ('PHOENIX', 'EL PASO', 'ALBUQUERQUE', 'HARRY REID', 'ELKO', 'SALT LAKE', 'DENVER', 'BOISE')

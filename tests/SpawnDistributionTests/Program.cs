@@ -4,26 +4,39 @@ using System.Globalization;
 CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
 string root=Path.GetFullPath(args.Length>0?args[0]:".");
 string mode=args.Length>1?args[1]:"before";
+if(mode=="write-tables" || mode=="write-k3-tables" || mode=="write-v-tables")return TableWriter.Run(args);
 string output=Path.Combine(root,"tests/out/earth-playstyle");
 Directory.CreateDirectory(output);
 var data=EarthData.LoadFromFolder(root,true);
 data.SetClimateFix(true); data.SetFineTemperature(true); data.SetFineRain(true);
+// (EA-0362) the temperatures of 1318 and the aridity index as new worlds read them
+data.SetPaleo1318(true); data.SetPenmanAridity(true);
 data.SetIslandOverlay(true); data.SetLakeOverlay(true); data.SetShoreOverlay(true);
 data.SetSummits(true); data.SetGlaciers(true); data.SetReservoirExclusions(true);
 const int W=512000,L=204800;
 var geo=EarthLayout.Build(new LayoutInput {WorldWidth=W,CwRingStart=W/10,CwRingLength=W*4/5,
     CwEquatorZ=L/2,CwPoleDistance=L/2-48,CwBandInner=608,Gutter=false},data,out _);
 var vertical=new VerticalTerrainOptions().Build(512,110,.0625,200,20,.43);
-var m=new TerrainModel(data,geo,vertical,12345) {ClimateRules=TerrainModel.RealRainRules,
-    LocalAlpineEcology=true,AlpineSurfaceRules=MountainEcology.SurfaceVersion,Summits=true,SummitRules=KnownSummits.Version,
-    Islands=new IslandLayer(data.Islands,geo,4),LakeShores=true,GutterSeabed=TerrainModel.RealSeamVersion,
-    MinSeaDepth=TerrainModel.ShipSeaDepth};
-// Hydrological overlays use the same creation settings; river carving is intentionally included in measurements.
-var ends=RiverEnds.Prepare(data,data.Rivers);
-var reaches=RiverDeltas.Apply(ends.Reaches).Reaches;
-m.Rivers=new RiverNetwork(reaches,geo,100,1,m.RiverWaterTop,"ends",20,2,0.65,0.5,
-    falls:RiverFalls.All,continueDownstream:true,fadeEnds:ends.Fade,geometrySeams:true,
-    widthRules:RiverNetwork.WidthRulesVersion,poolLayout:RiverNetwork.PoolLayoutVersion);
+TerrainModel Model()
+{
+    var model=new TerrainModel(data,geo,vertical,12345) {ClimateRules=TerrainRules.RealRainRules,
+        LocalAlpineEcology=true,AlpineSurfaceRules=MountainEcology.SurfaceVersion,Summits=true,SummitRules=KnownSummits.Version,
+        Islands=new IslandLayer(data.Islands,geo,4),LakeShores=true,GutterSeabed=TerrainModel.RealSeamVersion,
+        MinSeaDepth=TerrainModel.ShipSeaDepth};
+    // Hydrological overlays use the same creation settings; river carving is intentionally included in measurements.
+    var ends=RiverEnds.Prepare(data,data.Rivers);
+    var reaches=RiverDeltas.Apply(ends.Reaches).Reaches;
+    model.Rivers=new RiverNetwork(reaches,geo,100,1,model.RiverWaterTop,"ends",20,2,0.65,0.5,
+        falls:RiverFalls.All,continueDownstream:true,fadeEnds:ends.Fade,geometrySeams:true,
+        widthRules:RiverNetwork.WidthRulesVersion,poolLayout:RiverNetwork.PoolLayoutVersion);
+    return model;
+}
+var m=Model();
+// (SU-0013 P-D) SpawnSearch on 8 threads against its sequential answers: alone with "threads", and first in the default run;
+// the threads search new models the oracle never touched, so they race on their first, cold searches
+if(mode=="threads" || mode=="before"){int differ=SpawnThreads.Check(m,Model,W,L);if(mode=="threads" || differ>0)return differ==0?0:1;}
+// (EA-0362) no random start is a desert: alone with "deserts", and in the default run
+if(mode=="deserts" || mode=="before"){int bad=DesertChecks.Check(m,W,L,root);if(mode=="deserts" || bad>0)return bad==0?0:1;}
 var counts=new SortedDictionary<string,int>();
 var stages=new SortedDictionary<string,long>();
 string Region(double lat,double lon) => SpawnSearch.StartRegion(lat,lon);
@@ -43,9 +56,9 @@ if(mode=="filters")
         {
             Hit(band.climate,region,"area");if(t<band.min || t>band.max)continue;
             Hit(band.climate,region,"climate");geo.FromGeo(lat,lon,out double x,out double z);var c=m.GetColumn(x,z);
-            if(c.Water!=TerrainModel.WaterNone || c.Top<110 || c.Top>170)continue;Hit(band.climate,region,"lowland");
+            if(c.Water!=TerrainColumns.WaterNone || c.Top<110 || c.Top>170)continue;Hit(band.climate,region,"lowland");
             if(!LegacySpawnSearch.Spawnable(m,W,L,x,z,60))continue;Hit(band.climate,region,"gentleIceFree");
-            int land=0;for(int k=0;k<8;k++){var d=m.GetColumn(x+256*Math.Cos(k*Math.PI/4),z+256*Math.Sin(k*Math.PI/4));if(d.Water==TerrainModel.WaterNone && !d.Gutter)land++;}
+            int land=0;for(int k=0;k<8;k++){var d=m.GetColumn(x+256*Math.Cos(k*Math.PI/4),z+256*Math.Sin(k*Math.PI/4));if(d.Water==TerrainColumns.WaterNone && !d.Gutter)land++;}
             if(land==8)Hit(band.climate,region,"oldInterior");
             if(SpawnSearch.RandomSpawnable(m,W,L,x,z))Hit(band.climate,region,"newCoast");
         }
@@ -67,7 +80,7 @@ if(mode=="probe")
         var source=data.SampleTerrain(la,lo);if(source.Ocean>=.5)continue;
         m.ClimateAt(la,lo,out double t,out _,out _);if(t < -5 || t > 1)continue;Hit("climateLand");
         geo.FromGeo(la,lo,out double x,out double z);var c=m.GetColumn(x,z);
-        if(c.Water!=TerrainModel.WaterNone || c.Top<110 || c.Top>170)continue;Hit("lowland");
+        if(c.Water!=TerrainColumns.WaterNone || c.Top<110 || c.Top>170)continue;Hit("lowland");
         bool ice=c.IceBottom<=c.Top;if(!ice)Hit("iceFree");
         bool gentle=SpawnSearch.Spawnable(m,W,L,x,z,60),coast=SpawnSearch.RandomSpawnable(m,W,L,x,z);
         if(gentle)
@@ -75,7 +88,7 @@ if(mode=="probe")
             Hit("gentle");
             foreach(int radius in new[]{64,128,256,512})
             {
-                int land=0;for(int k=0;k<8;k++){var d=m.GetColumn(x+radius*Math.Cos(k*Math.PI/4),z+radius*Math.Sin(k*Math.PI/4));if(d.Water==TerrainModel.WaterNone && !d.Gutter)land++;}
+                int land=0;for(int k=0;k<8;k++){var d=m.GetColumn(x+radius*Math.Cos(k*Math.PI/4),z+radius*Math.Sin(k*Math.PI/4));if(d.Water==TerrainColumns.WaterNone && !d.Gutter)land++;}
                 Console.WriteLine($"cool candidate {la:F3},{lo:F3} radius {radius}: {land}/8 land");
             }
         }

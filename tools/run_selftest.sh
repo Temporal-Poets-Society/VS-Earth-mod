@@ -81,7 +81,8 @@ if [ "$KEEP" = 1 ]; then rm -rf "$TS/EarthMap" "$TS/Logs"; else rm -rf "$TS/Save
 DATA="${EARTH_DATA-$PLAYER/ModData/earth}"
 if [ -n "$DATA" ] && [ -d "$DATA" ]; then
   mkdir -p "$TS/ModData/earth"
-  for sub in data ground cache; do
+  # (NO_MODEL_CACHE=1, the ruler's runs: the model is built, never read from a cache the environment pin does not hold)
+  for sub in data ground $([ -z "${NO_MODEL_CACHE:-}" ] && echo cache); do
     [ -d "$DATA/$sub" ] && [ ! -e "$TS/ModData/earth/$sub" ] && cp -r "$DATA/$sub" "$TS/ModData/earth/" && echo "Earth $sub copied from $DATA"
   done
   if [ -d "$DATA/glo90" ] && [ ! -e "$TS/ModData/earth/glo90" ]; then
@@ -103,7 +104,8 @@ else: text = zipfile.ZipFile(package).read("worldconfig.json").decode("utf-8-sig
 styles = {s["code"]: s for s in json.loads(text)["playStyles"]}
 if style not in styles: sys.exit("Earth has no play style %s (it has %s)" % (style, ", ".join(styles)))
 world = dict(styles[style]["worldConfig"])
-h = h or int(world.get("earthWorldHeight", 384))
+# (SU-0025) the height that fits the size, where the style names none (WorldOptions.AutoHeightFor)
+h = h or int(world.get("earthWorldHeight") or {"25": 512, "10": 1024, "5": 1024}.get(str(world.get("earthWorldSize")), 384))
 p = ts + "/serverconfig.json"
 d = json.load(open(p, encoding="utf-8-sig"))
 d["MapSizeX"], d["MapSizeZ"], d["MapSizeY"] = w, l, h
@@ -139,6 +141,25 @@ c.update(json.loads(os.environ.get("EARTH_CONFIG") or "{}"))
 json.dump(c, open(cfg, "w", encoding="utf-8"), indent=2)
 print("play style", style, "world", w, "x", l, "height", h, "seed", seed, "size", world.get("earthWorldSize"))
 EOF
+
+# The self-test is a test mod of its own (tests/SelfTestProbe, SU-0013 B2-Probe). When the run's SelfTest.Enabled is on,
+# it is built from a copy of its sources against the EarthMap.dll this run loads and added beside Earth. SELFTEST_PROBE=0
+# leaves it out, for an Earth from before B2-Probe, which carries its own self-test.
+SELFTEST_ON="$("$PY" -c 'import json, sys; print(1 if (json.load(open(sys.argv[1], encoding="utf-8")).get("SelfTest") or {}).get("Enabled") else 0)' "$TS/ModConfig/earth.json")"
+if [ "${SELFTEST_PROBE:-1}" != 0 ] && [ "$SELFTEST_ON" = 1 ]; then
+  [ -d "$ROOT/tests/SelfTestProbe" ] || { echo "SelfTest is on but $ROOT/tests/SelfTestProbe is missing; SELFTEST_PROBE=0 runs an Earth from before B2-Probe" >&2; exit 1; }
+  PROBE="$TS/selftest-probe"
+  rm -rf "$PROBE"; mkdir -p "$PROBE/src" "$PROBE/earth"
+  cp "$ROOT/tests/SelfTestProbe/"*.cs "$ROOT/tests/SelfTestProbe/"*.csproj "$ROOT/tests/SelfTestProbe/modinfo.json" "$ROOT/tests/SelfTestProbe/places.txt" "$PROBE/src/"
+  if [ -d "$EARTH_ZIP" ]; then EARTH_DLL="$EARTH_ZIP/EarthMap.dll"
+  else "$PY" -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extract("EarthMap.dll", sys.argv[2])' "$EARTH_ZIP" "$PROBE/earth"; EARTH_DLL="$PROBE/earth/EarthMap.dll"; fi
+  dotnet build "$(cygpath -w "$PROBE/src/SelfTestProbe.csproj")" -c Release -nologo -v q "-p:EarthDll=$(cygpath -wa "$EARTH_DLL")" \
+    "-p:VintageStoryPath=$(cygpath -wa "$VS")" -o "$(cygpath -w "$PROBE/bin")" > "$PROBE/build.txt" 2>&1 \
+    || { echo "the self-test probe did not build against $EARTH_DLL (see $PROBE/build.txt); SELFTEST_PROBE=0 runs an Earth from before B2-Probe" >&2; exit 1; }
+  "$PY" -c 'import sys, zipfile; z = zipfile.ZipFile(sys.argv[1], "w"); z.write(sys.argv[2], "modinfo.json"); z.write(sys.argv[3], "EarthSelfTest.dll"); z.close()' \
+    "$TS/Mods/earthselftest.zip" "$PROBE/src/modinfo.json" "$PROBE/bin/EarthSelfTest.dll"
+  echo "Earth self-test probe: built against $EARTH_DLL"
+fi
 
 cd "$VS"
 ./VintagestoryServer.exe --dataPath "$(cygpath -w "$TS")" > "$TS/server-console.log" 2>&1 || true

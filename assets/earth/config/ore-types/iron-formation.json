@@ -1,0 +1,11 @@
+{
+  "says": "Thick beds of red iron ore in the oldest rock.",
+  "map": "hematite",
+  "resource": "iron",
+  "ore": "game:ore-*-hematite-{rock}",
+  "grades": ["poor", "medium", "rich", "bountiful"],
+  "hosts": ["granite", "gneiss", "schist", "phyllite", "limestone", "dolostone", "peridotite", "slate"],
+  "scattered": {"long": [36, 64], "broad": [24, 40], "tall": [2, 4], "lean": 0.2, "filled": 0.9, "top": [3, 45]},
+  "known": {"long": [140, 180], "broad": [90, 120], "tall": [10, 16], "lean": 0.2, "filled": 0.9, "top": [3, 70], "apart": 70},
+  "sources": ["Cox and Singer 1986, USGS Bulletin 1693, model 34a; Minnesota Geological Survey Bulletin 38: iron formation about 180 m thick, flat to gently dipping (seen in a search excerpt, page not opened)", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

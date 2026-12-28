@@ -1,0 +1,16 @@
+{
+  "comment": "What tools/DepGraph cannot read from the compiler (SU-0013 phase 0). Change it in a commit of its own.",
+  "sources": [ "src" ],
+  "coreFolder": "src/Core",
+  "coreSegmentComment": "SU-0013 phase 2 (docs/architecture/target.md): a file is game-free when one of its folders is named Core, so src/Core/... today and src/<Mechanic>/Core/... after a move are both inside the wall.",
+  "coreSegment": "Core",
+  "savedParamsType": "EarthMap.EarthParams",
+  "savedNumberComment": "Every int field of the saved params with a ProtoMember number is taken as a saved rules number or switch, except the plain quantities below. The phase 1 audit classes each one (frozen version, or an option's switch).",
+  "notRulesNumbers": [ "MapHeight", "SeaLevel", "GutterSeabedY", "SpawnX", "SpawnZ" ],
+  "factFilesComment": "Types declared in these files are rules facts by declaration: their members count as derived from saved rules numbers even where the flow into them is not traced. An entry that names no source file fails the run.",
+  "factFiles": [ "src/Rivers/Core/PoolLayoutFacts.cs", "src/Surface/Core/AlpineSurfaceFacts.cs", "src/OpenLand/Core/ZoneFacts.cs", "src/OpenLand/Core/ForestFacts.cs", "src/Geology/Core/GeologyFacts.cs", "src/Ground/Core/GroundColumnFacts.cs", "src/Ores/Core/OreLayerFacts.cs", "src/Ores/Core/BauxiteFacts.cs", "src/Terrain/Core/TerrainRules.cs" ],
+  "nameUseComment": "Folders whose C# and Python text is searched by word for a member's name (tests read Core's internals by name; this part is by name, not by compiler).",
+  "nameUseFolders": [ "tests", "tools" ],
+  "contractDocs": [ "docs/REFLECTION-SURFACE.md" ],
+  "bigTypeLines": 800
+}

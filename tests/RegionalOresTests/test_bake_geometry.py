@@ -3,6 +3,7 @@
 Run: .venv\\Scripts\\python.exe tests/RegionalOresTests/test_bake_geometry.py
 """
 from pathlib import Path
+import os
 import sys
 import numpy as np
 from shapely.geometry import Polygon, MultiPolygon, mapping
@@ -61,7 +62,8 @@ assert cc.repair('Peru', 9.55564, 77.1087) == ('flip_both', (-9.55564, -77.1087)
 assert cc.repair('Ukraine', 30.56, 48.16) == ('swap', (48.16, 30.56))                 # lat/lon swapped
 assert cc.repair('Tunisia', 26.58, 10.46) == (None, None)                             # no unique repair -> drop
 # Natural Earth polygon mode (used by the bake): de-facto/de-jure label unions and overseas territories.
-ne = ROOT / 'docs/research/remaining-ores-2026-09-29/raw/naturalearth/ne_10m_admin_0_countries.zip'
+research = Path(os.environ.get('EARTH_RESEARCH') or r'C:\VS mods\data\earth-research')
+ne = research / 'remaining-ores-2026-09-29/raw/naturalearth/ne_10m_admin_0_countries.zip'
 if ne.exists():
     pc = B.CountryCheck(ROOT / 'docs/research/ore-heatmaps-v1/country-bboxes.csv', 1.5, ne, .5)
     assert pc.inside('Western Sahara', 26.35, -12.85) and pc.inside('Ukraine', 45.33, 36.45)   # Bou Craa, Kerch
@@ -70,5 +72,6 @@ if ne.exists():
     assert pc.inside('Congo', -4.55, 12.09) is None                                           # ambiguous label: unchecked
     assert pc.repair('France', 43.4167, -6.7667) == ('flip_lon', (43.4167, 6.7667))           # Fontsante fluorite, Var
 else:
-    print('note: Natural Earth zip absent; polygon mode not tested')
+    print(f'SKIPPED 1: Natural Earth polygon country checks need {ne} (EARTH_RESEARCH)')
+    sys.exit(3)
 print('PASS: floor indexing, kernel wrap, polygon repair/split/unwrap, area fractions, depth parsing, country checks')

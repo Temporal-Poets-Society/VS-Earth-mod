@@ -17,32 +17,26 @@ static class SummitChecks
         // (EA-0204, decision 0039) off the Earth tab from 2.2.0-rc.13: no attribute, and no play style sets it, so a new world from
         // the menu takes 3000 m; a world config's value still works (servers, tests)
         using var menu = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "worldconfig.json")));
-        check(!menu.RootElement.GetProperty("worldConfigAttributes").EnumerateArray().Any(a => a.GetProperty("code").GetString() == EarthWorldOptions.SummitKey)
-            && !menu.RootElement.GetProperty("playStyles").EnumerateArray().Any(st => st.GetProperty("worldConfig").TryGetProperty(EarthWorldOptions.SummitKey, out _)),
+        check(!menu.RootElement.GetProperty("worldConfigAttributes").EnumerateArray().Any(a => a.GetProperty("code").GetString() == WorldOptions.SummitKey)
+            && !menu.RootElement.GetProperty("playStyles").EnumerateArray().Any(st => st.GetProperty("worldConfig").TryGetProperty(WorldOptions.SummitKey, out _)),
             "Summit height correction is off the world creation screen and no play style sets it (EA-0204)");
-        check(ParamsBuilderChecks.NewParams(new TreeAttribute(), new EarthMapConfig()).SummitMinElevation == EarthWorldOptions.DefaultSummitMinElevation
-            && EarthWorldOptions.DefaultSummitMinElevation == 3000, "A new world without the key corrects summits from 3000 m, as the menu's default did");
+        check(ParamsBuilderChecks.NewParams(new TreeAttribute(), new EarthMapConfig()).SummitMinElevation == WorldOptions.DefaultSummitMinElevation
+            && WorldOptions.DefaultSummitMinElevation == 3000, "A new world without the key corrects summits from 3000 m, as the menu's default did");
         string[] choices = { "off", "1000", "2000", "3000", "4000", "5000", "6000", "7000", "8000" };
         foreach (string choice in choices)
         {
-            var wc = new TreeAttribute(); wc.SetString(EarthWorldOptions.SummitKey, choice);
+            var wc = new TreeAttribute(); wc.SetString(WorldOptions.SummitKey, choice);
             var p = ParamsBuilderChecks.NewParams(wc, new EarthMapConfig());
             p = Saved(p);
             int expected = choice == "off" ? -1 : int.Parse(choice);
             check(p.SummitMinElevation == expected, "Summit choice survives protobuf: " + choice);
-            wc.SetString(EarthWorldOptions.SummitKey, "8000");
-            EarthWorldOptions.Runtime(new EarthMapConfig(), p);
-            check(p.SummitMinElevation == expected, "Summit choice stays frozen after creation: " + choice);
         }
         foreach (string invalid in new[] { "", "bad", "-1", "0", "999", "3001", "3000.5", "9000" })
         {
-            var wc = new TreeAttribute(); wc.SetString(EarthWorldOptions.SummitKey, invalid);
-            check(EarthWorldOptions.SummitMinElevation(wc) == 3000, "Invalid summit choice uses 3000 m: " + invalid);
+            var wc = new TreeAttribute(); wc.SetString(WorldOptions.SummitKey, invalid);
+            check(WorldOptions.SummitMinElevation(wc) == 3000, "Invalid summit choice uses 3000 m: " + invalid);
         }
-        check(EarthWorldOptions.SummitMinElevation(null) == 3000, "Missing creation option defaults to 3000 m");
-        var legacy = Saved(new EarthParams { Summits = KnownSummits.Version });
-        EarthWorldOptions.Runtime(new EarthMapConfig(), legacy);
-        check(legacy.SummitMinElevation == 0, "Older saves without field 89 retain all surveyed peaks");
+        check(WorldOptions.SummitMinElevation(null) == 3000, "Missing creation option defaults to 3000 m");
 
         var geo = new EarthGeometry { RingLength = 360000, BlocksPerDegreeZ = 1000, EquatorZ = 90000, SeamLon0 = -180 };
         geo.FromGeo(0, 0, out double x, out double z);

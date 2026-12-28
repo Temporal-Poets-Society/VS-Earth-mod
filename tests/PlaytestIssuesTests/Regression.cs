@@ -144,7 +144,7 @@ static class Regression
         for(double lat=-89.75;lat<90;lat+=.5) for(double lon=-179.75;lon<180;lon+=.5)
         {
             model.Geometry.FromGeo(lat,lon,out double x,out double z);
-            if(model.GetColumn(x,z).Water!=TerrainModel.WaterNone) continue;
+            if(model.GetColumn(x,z).Water!=TerrainColumns.WaterNone) continue;
             bool now=people.Allows(lat,lon,model.WarmMonthAtGround(x,z));
             if(lat<-60){south++; if(!now) southOk++; continue;}
             if(Math.Abs((lat*2)%2)!=.5 || Math.Abs((lon*2)%2)!=.5) continue;   // 1 degree grid for the comparison

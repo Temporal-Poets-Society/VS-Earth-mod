@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SU-0013 P-D (target.md 18.8, 18.12 item 7): the four data tables' loading, initialisation and publication, measured on
+       built assemblies by reflection; no reference to Earth's code. It loads EarthMap.dll with the game's assemblies, so it
+       runs on the game's .NET. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>LatestMajor</RollForward>
+    <LangVersion>12</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>

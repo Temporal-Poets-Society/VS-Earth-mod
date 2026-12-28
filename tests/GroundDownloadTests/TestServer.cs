@@ -9,7 +9,7 @@ using System.Text;
 /// </summary>
 sealed class TestServer : IDisposable
 {
-    public enum Mode { Normal, Stall, Cut, IgnoreRange, NotFound, Endless }
+    public enum Mode { Normal, Stall, Cut, IgnoreRange, NotFound, Endless, Throttle }
 
     readonly TcpListener listener;
     readonly string folder;
@@ -20,6 +20,8 @@ sealed class TestServer : IDisposable
     public Func<string, int, Mode> Plan = (_, _) => Mode.Normal;
     /// <summary>Bytes of the body sent before a Cut.</summary>
     public int CutAfter = 100_000;
+    /// <summary>A Throttle body: this many bytes, then a pause of <see cref="ThrottleMs"/> (a slow or throttled connection).</summary>
+    public int ThrottleChunk = 16_384, ThrottleMs = 50;
 
     public TestServer(string folder)
     {
@@ -92,6 +94,16 @@ sealed class TestServer : IDisposable
                     ? $"HTTP/1.1 206 Partial Content\r\nContent-Length: {length}\r\nContent-Range: bytes {from}-{to}/{all.Length}\r\nConnection: close\r\n\r\n"
                     : $"HTTP/1.1 200 OK\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n");
                 if (mode == Mode.Stall) { await Task.Delay(Timeout.Infinite, stop.Token); return; }
+                if (mode == Mode.Throttle)
+                {
+                    for (int at = 0; at < length; at += ThrottleChunk)
+                    {
+                        await s.WriteAsync(all.AsMemory((int)from + at, Math.Min(ThrottleChunk, length - at)), stop.Token);
+                        await s.FlushAsync(stop.Token);
+                        await Task.Delay(ThrottleMs, stop.Token);
+                    }
+                    return;
+                }
                 int send = mode == Mode.Cut ? Math.Min(length, CutAfter) : length;
                 await s.WriteAsync(all.AsMemory((int)from, send), stop.Token);
                 await s.FlushAsync(stop.Token);

@@ -1,0 +1,2252 @@
+{
+ "note": "A tree is placed unless the mill drew it as another one (\"same look (both on the list)\"). A placed tree's map covers its own species and every species it stands in for, of every kind: a look the mill fused into it, a species taken off the list, another mod's tree, a species joined to its genus (the author, 21 December 2026: \"combined map shall take both or all habitats. as one is cosplaying other ingame\"). A species fused into a tree that is itself fused into another ends at the last one. --without-asked leaves out the stand-ins the author has yet to decide (\"ask the author\"). A stand-in that names several trees (\"A or B\") is listed as `either`; the bake wants it settled in the table first. Rows without a tree (ginkgo, the plane trees, shrubs) get no map.",
+ "trees": {
+  "Pinus banksiana": {
+   "pattern": "pine",
+   "plays": {
+    "Pinus contorta": "same look (both on the list)"
+   }
+  },
+  "Pinus densiflora": {
+   "pattern": "pine",
+   "plays": {
+    "Pinus thunbergii": "same look (both on the list)"
+   }
+  },
+  "Pinus edulis": {
+   "pattern": "pine",
+   "plays": {
+    "Pinus cembroides": "same look (both on the list)",
+    "Pinus monophylla": "same look (both on the list)"
+   }
+  },
+  "Pinus halepensis": {
+   "pattern": "pine",
+   "plays": {
+    "Pinus brutia": "a close relative, never on the list"
+   }
+  },
+  "Pinus kesiya": {
+   "pattern": "pine",
+   "plays": {
+    "Pinus latteri": "same look (both on the list)",
+    "Pinus merkusii": "same look (both on the list)"
+   }
+  },
+  "Pinus lambertiana": {
+   "pattern": "pine",
+   "plays": {}
+  },
+  "Pinus massoniana": {
+   "pattern": "pine",
+   "plays": {
+    "Pinus yunnanensis": "same look (both on the list)"
+   }
+  },
+  "Pinus montezumae": {
+   "pattern": "pine",
+   "plays": {
+    "Pinus pseudostrobus": "same look (both on the list)",
+    "Pinus tecunumanii": "another mod's tree"
+   }
+  },
+  "Pinus nigra": {
+   "pattern": "pine",
+   "plays": {}
+  },
+  "Pinus palustris": {
+   "pattern": "pine",
+   "plays": {
+    "Pinus caribaea": "same look (both on the list)",
+    "Pinus occidentalis": "same look (both on the list)"
+   }
+  },
+  "Pinus pinaster": {
+   "pattern": "pine",
+   "plays": {}
+  },
+  "Pinus pinea": {
+   "pattern": "pine",
+   "plays": {}
+  },
+  "Pinus ponderosa": {
+   "pattern": "pine",
+   "plays": {}
+  },
+  "Pinus pumila": {
+   "pattern": "pine",
+   "plays": {}
+  },
+  "Pinus rigida": {
+   "pattern": "pine",
+   "plays": {
+    "Pinus virginiana": "same look (both on the list)"
+   }
+  },
+  "Pinus roxburghii": {
+   "pattern": "pine",
+   "plays": {}
+  },
+  "Pinus sibirica": {
+   "pattern": "pine",
+   "plays": {
+    "Pinus koraiensis": "same look (both on the list)"
+   }
+  },
+  "Pinus strobus": {
+   "pattern": "pine",
+   "plays": {}
+  },
+  "Pinus sylvestris": {
+   "pattern": "pine",
+   "plays": {}
+  },
+  "Pinus taeda": {
+   "pattern": "pine",
+   "plays": {
+    "Pinus echinata": "same look (both on the list)"
+   }
+  },
+  "Pinus wallichiana": {
+   "pattern": "pine",
+   "plays": {}
+  },
+  "Quercus acutissima": {
+   "pattern": "broad dome",
+   "plays": {
+    "Davidia involucrata": "taken off the list",
+    "Quercus serrata": "same look (both on the list)",
+    "Quercus variabilis": "same look (both on the list)"
+   }
+  },
+  "Quercus agrifolia": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Quercus alba": {
+   "pattern": "broad dome",
+   "plays": {
+    "Quercus macrocarpa": "same look (both on the list)"
+   }
+  },
+  "Quercus brantii": {
+   "pattern": "broad dome",
+   "plays": {
+    "Quercus infectoria": "same look (both on the list)"
+   }
+  },
+  "Quercus cerris": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Quercus faginea": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Quercus frainetto": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Quercus glauca": {
+   "pattern": "broad dome",
+   "plays": {
+    "Quercus acuta": "same look (both on the list)"
+   }
+  },
+  "Quercus humboldtii": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Quercus ilex": {
+   "pattern": "evergreen dome",
+   "plays": {
+    "Quercus rotundifolia": "same look (both on the list)"
+   }
+  },
+  "Quercus coccifera": {
+   "pattern": "evergreen dome",
+   "plays": {
+    "Quercus calliprinos": "the same species (Kew)"
+   }
+  },
+  "Quercus lobata": {
+   "pattern": "broad dome",
+   "plays": {
+    "Quercus garryana": "same look (both on the list)"
+   }
+  },
+  "Quercus mongolica": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Quercus petraea": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Quercus pubescens": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Quercus pyrenaica": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Quercus robur": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Quercus rubra": {
+   "pattern": "broad dome",
+   "plays": {
+    "Quercus coccinea": "same look (both on the list)",
+    "Quercus falcata": "same look (both on the list)"
+   }
+  },
+  "Quercus rugosa": {
+   "pattern": "broad dome",
+   "plays": {
+    "Quercus costaricensis": "another mod's tree",
+    "Quercus crassifolia": "same look (both on the list)"
+   }
+  },
+  "Quercus semecarpifolia": {
+   "pattern": "broad dome",
+   "plays": {
+    "Quercus leucotrichophora": "same look (both on the list)"
+   }
+  },
+  "Quercus stellata": {
+   "pattern": "broad dome",
+   "plays": {
+    "Quercus marilandica": "same look (both on the list)"
+   }
+  },
+  "Quercus suber": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Quercus virginiana": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Eucalyptus alba": {
+   "pattern": "eucalypt",
+   "plays": {}
+  },
+  "Eucalyptus camaldulensis": {
+   "pattern": "eucalypt",
+   "plays": {
+    "Eucalyptus leucoxylon": "same look (both on the list)"
+   }
+  },
+  "Eucalyptus coolabah": {
+   "pattern": "eucalypt",
+   "plays": {
+    "Eucalyptus largiflorens": "same look (both on the list)",
+    "Eucalyptus microcarpa": "same look (both on the list)",
+    "Eucalyptus populnea": "same look (both on the list)"
+   }
+  },
+  "Eucalyptus deglupta": {
+   "pattern": "eucalypt",
+   "plays": {}
+  },
+  "Eucalyptus obliqua": {
+   "pattern": "eucalypt",
+   "plays": {
+    "Corymbia calophylla": "same look (both on the list)",
+    "Eucalyptus marginata": "same look (both on the list)"
+   }
+  },
+  "Eucalyptus pauciflora": {
+   "pattern": "eucalypt",
+   "plays": {}
+  },
+  "Eucalyptus regnans": {
+   "pattern": "eucalypt",
+   "plays": {
+    "Eucalyptus diversicolor": "same look (both on the list)",
+    "Eucalyptus viminalis": "same look (both on the list)"
+   }
+  },
+  "Eucalyptus sideroxylon": {
+   "pattern": "eucalypt",
+   "plays": {
+    "Eucalyptus melanophloia": "same look (both on the list)"
+   }
+  },
+  "Acacia aneura": {
+   "pattern": "umbrella",
+   "plays": {
+    "Acacia cambagei": "same look (both on the list)",
+    "Acacia harpophylla": "same look (both on the list)",
+    "Acacia tetragonophylla": "another mod's tree"
+   }
+  },
+  "Acacia koa": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Faidherbia albida": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Vachellia caven": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Vachellia erioloba": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Vachellia nilotica": {
+   "pattern": "umbrella",
+   "plays": {
+    "Balanites roxburghii": "taken off the list",
+    "Senegalia catechu": "same look (both on the list)",
+    "Vachellia leucophloea": "same look (both on the list)"
+   }
+  },
+  "Vachellia tortilis": {
+   "pattern": "umbrella",
+   "plays": {
+    "Balanites aegyptiaca": "taken off the list",
+    "Senegalia mellifera": "same look (both on the list)",
+    "Senegalia senegal": "same look (both on the list)",
+    "Vachellia flava": "same look (both on the list)"
+   }
+  },
+  "Vachellia xanthophloea": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Abies alba": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Abies nordmanniana": "same look (both on the list)",
+    "Abies pinsapo": "same look (both on the list)"
+   }
+  },
+  "Abies balsamea": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Abies lasiocarpa": "same look (both on the list)"
+   }
+  },
+  "Abies religiosa": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Abies guatemalensis": "same look (both on the list)"
+   }
+  },
+  "Abies sibirica": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Abies sachalinensis": "same look (both on the list)"
+   }
+  },
+  "Abies spectabilis": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Juniperus excelsa": {
+   "pattern": "scale conifer",
+   "plays": {
+    "Juniperus indica": "same look (both on the list)",
+    "Juniperus seravschanica": "same look (both on the list)",
+    "Juniperus thurifera": "same look (both on the list)",
+    "Juniperus tibetica": "same look (both on the list)"
+   }
+  },
+  "Juniperus occidentalis": {
+   "pattern": "scale conifer",
+   "plays": {
+    "Juniperus deppeana": "same look (both on the list)",
+    "Juniperus osteosperma": "same look (both on the list)"
+   }
+  },
+  "Juniperus phoenicea": {
+   "pattern": "scale conifer",
+   "plays": {}
+  },
+  "Juniperus procera": {
+   "pattern": "scale conifer",
+   "plays": {}
+  },
+  "Juniperus virginiana": {
+   "pattern": "scale conifer",
+   "plays": {}
+  },
+  "Picea abies": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Picea obovata": "same look (both on the list)",
+    "Picea orientalis": "same look (both on the list)"
+   }
+  },
+  "Picea asperata": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Picea schrenkiana": "same look (both on the list)"
+   }
+  },
+  "Picea glauca": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Picea engelmannii": "same look (both on the list)",
+    "Picea pungens": "another mod's tree",
+    "Picea rubens": "same look (both on the list)"
+   }
+  },
+  "Picea jezoensis": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Picea mariana": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Picea sitchensis": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Picea smithiana": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Nothofagus cunninghamii": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Nothofagus dombeyi": {
+   "pattern": "broad dome",
+   "plays": {
+    "Nothofagus betuloides": "same look (both on the list)"
+   }
+  },
+  "Nothofagus fusca": {
+   "pattern": "broad dome",
+   "plays": {
+    "Nothofagus menziesii": "same look (both on the list)"
+   }
+  },
+  "Nothofagus obliqua": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Nothofagus pumilio": {
+   "pattern": "broad dome",
+   "plays": {
+    "Nothofagus antarctica": "same look (both on the list)"
+   }
+  },
+  "Nothofagus solandri": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Platanus occidentalis": {
+   "pattern": "broad dome",
+   "plays": {
+    "Platanus racemosa": "same genus and look (TR-0028)"
+   }
+  },
+  "Platanus orientalis": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Populus alba": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Populus balsamifera": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Populus deltoides": {
+   "pattern": "slim pioneer",
+   "plays": {
+    "Populus fremontii": "same look (both on the list)"
+   }
+  },
+  "Populus euphratica": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Populus nigra": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Populus tremula": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Populus tremuloides": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Neltuma alba": {
+   "pattern": "umbrella",
+   "plays": {
+    "Neltuma chilensis": "same look (both on the list)",
+    "Neltuma nigra": "same look (both on the list)",
+    "Ramorinoa girolae": "taken off the list",
+    "Strombocarpa tamarugo": "same look (both on the list)"
+   }
+  },
+  "Neltuma glandulosa": {
+   "pattern": "umbrella",
+   "plays": {
+    "Neltuma laevigata": "same look (both on the list)"
+   }
+  },
+  "Neltuma juliflora": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Prosopis cineraria": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Terminalia amazonia": {
+   "pattern": "pagoda",
+   "plays": {}
+  },
+  "Terminalia anogeissiana": {
+   "pattern": "pagoda",
+   "plays": {
+    "Terminalia dhofarica": "same look (both on the list)"
+   }
+  },
+  "Terminalia elliptica": {
+   "pattern": "pagoda",
+   "plays": {
+    "Terminalia oliveri": "same look (both on the list)"
+   }
+  },
+  "Terminalia macroptera": {
+   "pattern": "pagoda",
+   "plays": {}
+  },
+  "Terminalia superba": {
+   "pattern": "pagoda",
+   "plays": {
+    "Alstonia boonei": "taken off the list"
+   }
+  },
+  "Acer campestre": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Acer macrophyllum": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Acer palmatum": {
+   "pattern": "broad dome",
+   "plays": {
+    "Acer ginnala": "another mod's tree"
+   }
+  },
+  "Acer platanoides": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Acer pseudoplatanus": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Acer rubrum": {
+   "pattern": "broad dome",
+   "plays": {
+    "Acer saccharum": "same look (both on the list)",
+    "Nyssa aquatica": "taken off the list",
+    "Nyssa sylvatica": "taken off the list"
+   }
+  },
+  "Betula alleghaniensis": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Betula alnoides": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Betula ermanii": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Betula papyrifera": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Betula pendula": {
+   "pattern": "slim pioneer",
+   "plays": {
+    "Betula platyphylla": "another mod's tree"
+   }
+  },
+  "Betula pubescens": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Betula utilis": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Shorea leprosula": {
+   "pattern": "emergent",
+   "plays": {
+    "Cotylelobium melanoxylon": "same look (both on the list)",
+    "Dryobalanops aromatica": "same look (both on the list)",
+    "Hopea cordata": "same look (both on the list)",
+    "Hopea odorata": "same look (both on the list)",
+    "Shorea albida": "same look (both on the list)",
+    "Shorea falcata": "same look (both on the list)",
+    "Shorea multiflora": "same look (both on the list)",
+    "Shorea parvifolia": "same look (both on the list)",
+    "Shorea polysperma": "same look (both on the list)",
+    "Shorea xanthophylla": "same look (both on the list)",
+    "Vatica pachyphylla": "same look (both on the list)"
+   }
+  },
+  "Shorea robusta": {
+   "pattern": "emergent",
+   "plays": {}
+  },
+  "Ulmus americana": {
+   "pattern": "broad dome",
+   "plays": {
+    "Ulmus crassifolia": "same look (both on the list)"
+   }
+  },
+  "Ulmus glabra": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Ulmus minor": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Ulmus pumila": {
+   "pattern": "broad dome",
+   "plays": {
+    "Eucommia ulmoides": "taken off the list",
+    "Ulmus davidiana": "same look (both on the list)",
+    "Ulmus parvifolia": "same look (both on the list)",
+    "Zelkova serrata": "taken off the list"
+   }
+  },
+  "Larix decidua": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Larix sibirica": "same look (both on the list)"
+   }
+  },
+  "Larix gmelinii": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Larix kaempferi": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Larix griffithii": "same look (both on the list)"
+   }
+  },
+  "Larix laricina": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Adansonia digitata": {
+   "pattern": "bottle",
+   "plays": {}
+  },
+  "Adansonia grandidieri": {
+   "pattern": "bottle",
+   "plays": {
+    "Adansonia suarezensis": "same look (both on the list)"
+   }
+  },
+  "Adansonia gregorii": {
+   "pattern": "bottle",
+   "plays": {}
+  },
+  "Adansonia madagascariensis": {
+   "pattern": "bottle",
+   "plays": {}
+  },
+  "Araucaria angustifolia": {
+   "pattern": "podocarp",
+   "plays": {}
+  },
+  "Araucaria araucana": {
+   "pattern": "podocarp",
+   "plays": {}
+  },
+  "Araucaria bidwillii": {
+   "pattern": "podocarp",
+   "plays": {}
+  },
+  "Araucaria cunninghamii": {
+   "pattern": "podocarp",
+   "plays": {
+    "Araucaria heterophylla": "another mod's tree",
+    "Araucaria hunsteinii": "same look (both on the list)"
+   }
+  },
+  "Dalbergia melanoxylon": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Dalbergia nigra": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Dalbergia sissoo": {
+   "pattern": "umbrella",
+   "plays": {
+    "Butea monosperma": "taken off the list",
+    "Dalbergia latifolia": "same look (both on the list)"
+   }
+  },
+  "Podocarpus lambertii": {
+   "pattern": "podocarp",
+   "plays": {}
+  },
+  "Podocarpus nubigenus": {
+   "pattern": "podocarp",
+   "plays": {
+    "Podocarpus oleifolius": "same look (both on the list)"
+   }
+  },
+  "Podocarpus totara": {
+   "pattern": "podocarp",
+   "plays": {
+    "Prumnopitys ferruginea": "same look (both on the list)",
+    "Prumnopitys taxifolia": "same look (both on the list)"
+   }
+  },
+  "Prunus africana": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Prunus padus": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Prunus serotina": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Prunus serrulata": {
+   "pattern": "broad dome",
+   "plays": {
+    "Prunus sibirica": "same look (both on the list)"
+   }
+  },
+  "Pterocarpus angolensis": {
+   "pattern": "umbrella",
+   "plays": {
+    "Pterocarpus erinaceus": "same look (both on the list)"
+   }
+  },
+  "Pterocarpus indicus": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Pterocarpus marsupium": {
+   "pattern": "umbrella",
+   "plays": {
+    "Pterocarpus macrocarpus": "same look (both on the list)"
+   }
+  },
+  "Pterocarpus officinalis": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Pterocarpus soyauxii": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Tsuga canadensis": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Tsuga diversifolia": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Tsuga dumosa": "same look (both on the list)"
+   }
+  },
+  "Tsuga heterophylla": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Tsuga mertensiana": "same look (both on the list)"
+   }
+  },
+  "Alnus acuminata": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Alnus glutinosa": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Alnus nepalensis": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Alnus rubra": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Carya ovata": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Carya tomentosa": {
+   "pattern": "broad dome",
+   "plays": {
+    "Carya cordiformis": "same look (both on the list)",
+    "Carya glabra": "same look (both on the list)"
+   }
+  },
+  "Fagus crenata": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Fagus grandifolia": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Fagus sylvatica": {
+   "pattern": "broad dome",
+   "plays": {
+    "Fagus orientalis": "same look (both on the list)"
+   }
+  },
+  "Syzygium cumini": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Syzygium grande": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Aquilaria malaccensis": "taken off the list",
+    "Syzygium tawahense": "same look (both on the list)"
+   }
+  },
+  "Syzygium guineense": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Tilia americana": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Tilia amurensis": {
+   "pattern": "broad dome",
+   "plays": {
+    "Cercidiphyllum japonicum": "taken off the list",
+    "Tilia japonica": "same look (both on the list)"
+   }
+  },
+  "Tilia cordata": {
+   "pattern": "broad dome",
+   "plays": {
+    "Tilia platyphyllos": "same look (both on the list)"
+   }
+  },
+  "Agathis australis": {
+   "pattern": "podocarp",
+   "plays": {}
+  },
+  "Castanopsis acuminatissima": {
+   "pattern": "evergreen dome",
+   "plays": {
+    "Lithocarpus fenestratus": "taken off the list"
+   }
+  },
+  "Diospyros buxifolia": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Diospyros sandwicensis": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Euterpe edulis": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Euterpe oleracea": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Euterpe precatoria": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Metrosideros excelsa": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Metrosideros polymorpha": {
+   "pattern": "evergreen dome",
+   "plays": {
+    "Metrosideros collina": "same look (both on the list)"
+   }
+  },
+  "Ocotea porosa": {
+   "pattern": "evergreen dome",
+   "plays": {
+    "Ilex paraguariensis": "taken off the list",
+    "Ocotea aciphylla": "same look (both on the list)",
+    "Ocotea odorifera": "same look (both on the list)"
+   }
+  },
+  "Salix gooddingii": {
+   "pattern": "weeping",
+   "plays": {
+    "Salix laevigata": "another mod's tree"
+   }
+  },
+  "Handroanthus impetiginosus": {
+   "pattern": "umbrella",
+   "plays": {
+    "Cordia gerascanthus": "taken off the list",
+    "Handroanthus heptaphyllus": "same look (both on the list)",
+    "Tabebuia rosea": "same look (both on the list)"
+   }
+  },
+  "Aspidosperma quebracho-blanco": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Bursera simaruba": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Calophyllum inophyllum": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Ceiba pentandra": {
+   "pattern": "emergent",
+   "plays": {
+    "Ceiba speciosa": "same look (both on the list)"
+   }
+  },
+  "Copernicia prunifera": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Ficus benjamina": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Inga edulis": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Inga alba": "same look (both on the list)",
+    "Swartzia polyphylla": "taken off the list",
+    "Tachigali paniculata": "taken off the list"
+   }
+  },
+  "Lophira lanceolata": {
+   "pattern": "emergent",
+   "plays": {
+    "Lophira alata": "same look (both on the list)"
+   }
+  },
+  "Oenocarpus bacaba": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Oenocarpus bataua": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Olea capensis": {
+   "pattern": "evergreen dome",
+   "plays": {
+    "Ilex mitis": "taken off the list"
+   }
+  },
+  "Olea europaea": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Pentaclethra macroloba": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Pentaclethra macrophylla": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Phoenix dactylifera": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Pouteria guianensis": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Micropholis guyanensis": "taken off the list"
+   }
+  },
+  "Protium altissimum": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Protium heptaphyllum": "same look (both on the list)"
+   }
+  },
+  "Schinopsis lorentzii": {
+   "pattern": "umbrella",
+   "plays": {
+    "Schinopsis balansae": "same look (both on the list)"
+   }
+  },
+  "Yucca brevifolia": {
+   "pattern": "succulent",
+   "plays": {}
+  },
+  "Afrocarpus falcatus": {
+   "pattern": "podocarp",
+   "plays": {
+    "Podocarpus latifolius": "same look (both on the list)"
+   }
+  },
+  "Apodytes dimidiata": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Astrocaryum murumuru": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Aucoumea klaineana": {
+   "pattern": "emergent",
+   "plays": {}
+  },
+  "Bertholletia excelsa": {
+   "pattern": "emergent",
+   "plays": {
+    "Cariniana legalis": "same look (both on the list)",
+    "Lecythis pisonis": "taken off the list"
+   }
+  },
+  "Brochoneura acuminata": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Carapa guianensis": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Guarea guidonia": "taken off the list"
+   }
+  },
+  "Carnegiea gigantea": {
+   "pattern": "succulent",
+   "plays": {}
+  },
+  "Casuarina equisetifolia": {
+   "pattern": "scale conifer",
+   "plays": {}
+  },
+  "Celtis mildbraedii": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Cola griseiflora": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Cordyline australis": {
+   "pattern": "succulent",
+   "plays": {}
+  },
+  "Dacrydium cupressinum": {
+   "pattern": "podocarp",
+   "plays": {}
+  },
+  "Dialium pachyphyllum": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Dichostemma glaucescens": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Elateriospermum tapos": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Baccaurea sumatrana": "taken off the list"
+   }
+  },
+  "Eperua falcata": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Eschweilera coriacea": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Licania alba": "taken off the list"
+   }
+  },
+  "Fouquieria columnaris": {
+   "pattern": "succulent",
+   "plays": {}
+  },
+  "Geissospermum sericeum": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Gilbertiodendron dewevrei": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Gluta oba": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Greenwayodendron suaveolens": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Anonidium mannii": "same look (both on the list)",
+    "Xylopia quintasii": "taken off the list"
+   }
+  },
+  "Hevea brasiliensis": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Calycophyllum spruceanum": "taken off the list"
+   }
+  },
+  "Hymenopus heteromorphus": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Intsia bijuga": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Iriartea deltoidea": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Isoberlinia doka": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Ixonanthes reticulata": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Klainedoxa gabonensis": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Mauritia flexuosa": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Metroxylon sagu": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Milicia excelsa": {
+   "pattern": "emergent",
+   "plays": {}
+  },
+  "Musanga cecropioides": {
+   "pattern": "pagoda",
+   "plays": {}
+  },
+  "Olneya tesota": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Palaquium rostratum": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Madhuca pallida": "taken off the list"
+   }
+  },
+  "Pandanus tectorius": {
+   "pattern": "succulent",
+   "plays": {}
+  },
+  "Paubrasilia echinata": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Petersianthus macrocarpus": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Pometia pinnata": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Octomeles sumatrana": "taken off the list"
+   }
+  },
+  "Ravenala madagascariensis": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Rinorea racemosa": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Roystonea regia": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Santiria trimera": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Sapindus oahuensis": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Socratea exorrhiza": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Staudtia kamerunensis": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Streblus ilicifolius": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Strombosia pustulata": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Strombosiopsis tetrandra": "same look (both on the list)"
+   }
+  },
+  "Symphonia globulifera": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Tabernaemontana crassa": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Triplochiton scleroxylon": {
+   "pattern": "emergent",
+   "plays": {}
+  },
+  "Tristaniopsis merguensis": {
+   "pattern": "eucalypt",
+   "plays": {}
+  },
+  "Uapaca bojeri": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Virola surinamensis": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Vitellaria paradoxa": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Washingtonia filifera": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Agathis robusta": {
+   "pattern": "podocarp",
+   "plays": {
+    "Agathis microstachya": "same look (both on the list)"
+   }
+  },
+  "Albizia amara": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Albizia lebbeck": {
+   "pattern": "umbrella",
+   "plays": {
+    "Albizia procera": "same look (both on the list)"
+   }
+  },
+  "Artocarpus heterophyllus": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Artocarpus altilis": "same look (both on the list)",
+    "Artocarpus anisophyllus": "same look (both on the list)"
+   }
+  },
+  "Carpinus betulus": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Carpinus laxiflora": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Carpinus orientalis": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Castanopsis sieboldii": {
+   "pattern": "evergreen dome",
+   "plays": {
+    "Castanopsis fargesii": "same look (both on the list)",
+    "Phoebe zhennan": "taken off the list"
+   }
+  },
+  "Cedrus deodara": {
+   "pattern": "pine",
+   "plays": {}
+  },
+  "Cedrus libani": {
+   "pattern": "pine",
+   "plays": {
+    "Cedrus atlantica": "same look (both on the list)"
+   }
+  },
+  "Diospyros crassiflora": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Garcinia punctata": "taken off the list"
+   }
+  },
+  "Dipterocarpus alatus": {
+   "pattern": "emergent",
+   "plays": {
+    "Dipterocarpus grandiflorus": "same look (both on the list)",
+    "Dipterocarpus turbinatus": "same look (both on the list)"
+   }
+  },
+  "Fraxinus americana": {
+   "pattern": "broad dome",
+   "plays": {
+    "Fraxinus nigra": "same look (both on the list)",
+    "Fraxinus pennsylvanica": "same look (both on the list)"
+   }
+  },
+  "Fraxinus excelsior": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Fraxinus ornus": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Metrosideros robusta": {
+   "pattern": "evergreen dome",
+   "plays": {
+    "Metrosideros umbellata": "same look (both on the list)"
+   }
+  },
+  "Salix alba": {
+   "pattern": "weeping",
+   "plays": {}
+  },
+  "Salix babylonica": {
+   "pattern": "weeping",
+   "plays": {}
+  },
+  "Arbutus menziesii": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Arbutus unedo": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Aspidosperma megalocarpon": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Attalea maripa": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Attalea speciosa": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Borassus aethiopum": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Borassus flabellifer": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Brosimum alicastrum": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Brosimum guianense": "same look (both on the list)",
+    "Pseudolmedia laevis": "same look (both on the list)"
+   }
+  },
+  "Bursera longipes": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Calophyllum brasiliense": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Cecropia peltata": {
+   "pattern": "pagoda",
+   "plays": {
+    "Cecropia obtusifolia": "another mod's tree",
+    "Cecropia sciadophylla": "same look (both on the list)",
+    "Oreopanax capitatus": "taken off the list",
+    "Pourouma guianensis": "taken off the list"
+   }
+  },
+  "Cinnamomum burmanni": {
+   "pattern": "evergreen dome",
+   "plays": {
+    "Dehaasia caesia": "same look (both on the list)"
+   }
+  },
+  "Cinnamomum camphora": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Combretum glutinosum": {
+   "pattern": "umbrella",
+   "plays": {
+    "Combretum imberbe": "same look (both on the list)"
+   }
+  },
+  "Copernicia alba": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Cupressus sempervirens": {
+   "pattern": "scale conifer",
+   "plays": {}
+  },
+  "Dacrycarpus dacrydioides": {
+   "pattern": "podocarp",
+   "plays": {}
+  },
+  "Dacrycarpus imbricatus": {
+   "pattern": "podocarp",
+   "plays": {
+    "Dacrydium elatum": "same look (both on the list)"
+   }
+  },
+  "Euphorbia ingens": {
+   "pattern": "succulent",
+   "plays": {}
+  },
+  "Euphorbia lactiflua": {
+   "pattern": "succulent",
+   "plays": {}
+  },
+  "Ficus benghalensis": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Haloxylon ammodendron": {
+   "pattern": "umbrella",
+   "plays": {
+    "Haloxylon persicum": "same look (both on the list)"
+   }
+  },
+  "Juglans nigra": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Juglans regia": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Liquidambar styraciflua": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Lysiloma latisiliquum": {
+   "pattern": "umbrella",
+   "plays": {
+    "Alvaradoa amorphoides": "taken off the list",
+    "Lysiloma divaricatum": "same look (both on the list)"
+   }
+  },
+  "Magnolia grandiflora": {
+   "pattern": "evergreen dome",
+   "plays": {
+    "Magnolia virginiana": "same look (both on the list)"
+   }
+  },
+  "Manilkara sansibarensis": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Manilkara zapota": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Pouteria caimito": "same look (both on the list)"
+   }
+  },
+  "Ostrya carpinifolia": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Ostrya virginiana": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Parkinsonia florida": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Parkinsonia praecox": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Phoenix reclinata": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Pistacia atlantica": {
+   "pattern": "evergreen dome",
+   "plays": {
+    "Pistacia terebinthus": "same look (both on the list)"
+   }
+  },
+  "Rhizophora apiculata": {
+   "pattern": "mangrove",
+   "plays": {}
+  },
+  "Rhizophora mangle": {
+   "pattern": "mangrove",
+   "plays": {}
+  },
+  "Swietenia macrophylla": {
+   "pattern": "emergent",
+   "plays": {
+    "Cedrela fissilis": "same look (both on the list)",
+    "Cedrela odorata": "same look (both on the list)",
+    "Swietenia mahagoni": "same look (both on the list)"
+   }
+  },
+  "Tamarix aphylla": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Tamarix ramosissima": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Taxodium distichum": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Taxodium mucronatum": "same look (both on the list)"
+   }
+  },
+  "Tectona grandis": {
+   "pattern": "broad dome",
+   "plays": {
+    "Tectona hamiltoniana": "same look (both on the list)"
+   }
+  },
+  "Thuja occidentalis": {
+   "pattern": "scale conifer",
+   "plays": {
+    "Chamaecyparis thyoides": "same look (both on the list)"
+   }
+  },
+  "Thuja plicata": {
+   "pattern": "scale conifer",
+   "plays": {
+    "Callitropsis nootkatensis": "same look (both on the list)"
+   }
+  },
+  "Toona ciliata": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Toona sinensis": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Yucca filifera": {
+   "pattern": "succulent",
+   "plays": {}
+  },
+  "Acrocomia aculeata": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Aesculus hippocastanum": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Allocasuarina verticillata": {
+   "pattern": "scale conifer",
+   "plays": {}
+  },
+  "Alluaudia procera": {
+   "pattern": "succulent",
+   "plays": {
+    "Didierea madagascariensis": "taken off the list"
+   }
+  },
+  "Aloidendron dichotomum": {
+   "pattern": "succulent",
+   "plays": {}
+  },
+  "Anacardium excelsum": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Anadenanthera colubrina": {
+   "pattern": "umbrella",
+   "plays": {
+    "Bowdichia virgilioides": "taken off the list"
+   }
+  },
+  "Austrocedrus chilensis": {
+   "pattern": "scale conifer",
+   "plays": {
+    "Pilgerodendron uviferum": "same look (both on the list)"
+   }
+  },
+  "Avicennia germinans": {
+   "pattern": "mangrove",
+   "plays": {}
+  },
+  "Azadirachta indica": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Baikiaea plurijuga": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Beilschmiedia tawa": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Bombax ceiba": {
+   "pattern": "pagoda",
+   "plays": {
+    "Tetrameles nudiflora": "taken off the list"
+   }
+  },
+  "Boswellia serrata": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Brachystegia spiciformis": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Bruguiera parviflora": {
+   "pattern": "mangrove",
+   "plays": {}
+  },
+  "Byrsonima crassifolia": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Callitris columellaris": {
+   "pattern": "scale conifer",
+   "plays": {}
+  },
+  "Cassipourea malosana": {
+   "pattern": "mangrove",
+   "plays": {}
+  },
+  "Castanea sativa": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Cavanillesia umbellata": {
+   "pattern": "bottle",
+   "plays": {}
+  },
+  "Ceratonia siliqua": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Ceroxylon quindiuense": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Chloroxylon swietenia": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Cocos nucifera": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Colophospermum mopane": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Conocarpus erectus": {
+   "pattern": "mangrove",
+   "plays": {
+    "Coccoloba uvifera": "taken off the list"
+   }
+  },
+  "Cryptomeria japonica": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Cryptosepalum exfoliatum": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Cunninghamia lanceolata": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Curatella americana": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Daniellia oliveri": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Dinizia excelsa": {
+   "pattern": "emergent",
+   "plays": {}
+  },
+  "Drimys winteri": {
+   "pattern": "evergreen dome",
+   "plays": {
+    "Quillaja saponaria": "taken off the list"
+   }
+  },
+  "Ekebergia capensis": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Elaeis guineensis": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Entandrophragma cylindricum": {
+   "pattern": "emergent",
+   "plays": {
+    "Khaya anthotheca": "same look (both on the list)",
+    "Khaya ivorensis": "same look (both on the list)",
+    "Khaya senegalensis": "same look (both on the list)"
+   }
+  },
+  "Enterolobium cyclocarpum": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Excoecaria agallocha": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Fitzroya cupressoides": {
+   "pattern": "scale conifer",
+   "plays": {}
+  },
+  "Geoffroea decorticans": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Hagenia abyssinica": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Heritiera littoralis": {
+   "pattern": "mangrove",
+   "plays": {}
+  },
+  "Hura crepitans": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Hymenaea courbaril": {
+   "pattern": "emergent",
+   "plays": {}
+  },
+  "Hyphaene thebaica": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Jubaea chilensis": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Kigelia africana": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Koompassia excelsa": {
+   "pattern": "emergent",
+   "plays": {}
+  },
+  "Laguncularia racemosa": {
+   "pattern": "mangrove",
+   "plays": {}
+  },
+  "Ilex aquifolium": {
+   "pattern": null,
+   "plays": {}
+  },
+  "Laurus nobilis": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Libidibia coriaria": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Liriodendron tulipifera": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Luma apiculata": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Macaranga capensis": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Maclura pomifera": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Malus sylvestris": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Mangifera indica": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Manicaria saccifera": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Melaleuca quinquenervia": {
+   "pattern": "eucalypt",
+   "plays": {}
+  },
+  "Metasequoia glyptostroboides": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Newtonia buchananii": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Nypa fruticans": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Ochroma pyramidale": {
+   "pattern": "slim pioneer",
+   "plays": {
+    "Schizolobium parahyba": "taken off the list",
+    "Triplaris americana": "taken off the list"
+   }
+  },
+  "Pachira aquatica": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Pachypodium lamerei": {
+   "pattern": "bottle",
+   "plays": {}
+  },
+  "Parkia biglobosa": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Pericopsis elata": {
+   "pattern": "emergent",
+   "plays": {}
+  },
+  "Machilus thunbergii": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Phyllogeiton zeyheri": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Piptadenia retusa": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Pithecellobium dulce": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Polylepis tarapacana": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Pseudotsuga menziesii": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Qualea grandiflora": {
+   "pattern": "umbrella",
+   "plays": {
+    "Caryocar brasiliense": "taken off the list"
+   }
+  },
+  "Raphia hookeri": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Rhododendron arboreum": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Rhopalostylis sapida": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Sabal palmetto": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Schima superba": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Sclerocarya birrea": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Sequoia sempervirens": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Sequoiadendron giganteum": {
+   "pattern": "cone conifer",
+   "plays": {}
+  },
+  "Sesamothamnus guerichii": {
+   "pattern": "bottle",
+   "plays": {}
+  },
+  "Sideroxylon spinosum": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Sorbus aucuparia": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Spondias mombin": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Astronium graveolens": "same look (both on the list)"
+   }
+  },
+  "Syagrus romanzoffiana": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Taxus baccata": {
+   "pattern": "scale conifer",
+   "plays": {}
+  },
+  "Toxicodendron succedaneum": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Trema lamarckianum": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Vitex cymosa": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Xylia xylocarpa": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Peltogyne paniculata": {
+   "pattern": "rainforest canopy",
+   "plays": {
+    "Peltogyne purpurea": "another mod's tree"
+   }
+  },
+  "Abies grandis": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Abies amabilis": "same look (both on the list)",
+    "Abies concolor": "same look (both on the list)"
+   }
+  },
+  "Abies firma": {
+   "pattern": "cone conifer",
+   "plays": {
+    "Abies holophylla": "same look (both on the list)",
+    "Abies koreana": "another mod's tree"
+   }
+  },
+  "Phoenix sylvestris": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Sabal mexicana": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Copernicia tectorum": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Astrocaryum aculeatum": {
+   "pattern": "palm",
+   "plays": {}
+  },
+  "Eucalyptus miniata": {
+   "pattern": "eucalypt",
+   "plays": {
+    "Eucalyptus tetrodonta": "same look (both on the list)"
+   }
+  },
+  "Juniperus communis": {
+   "pattern": "scale conifer",
+   "plays": {
+    "Juniperus oxycedrus": "same look (both on the list)"
+   }
+  },
+  "Cupressus lusitanica": {
+   "pattern": "scale conifer",
+   "plays": {}
+  },
+  "Podocarpus macrophyllus": {
+   "pattern": "podocarp",
+   "plays": {}
+  },
+  "Vitex altissima": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Prunus avium": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Prunus mahaleb": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Fraxinus angustifolia": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Fraxinus mandshurica": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Celtis laevigata": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Celtis australis": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Celtis africana": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Ulmus wallichiana": {
+   "pattern": "broad dome",
+   "plays": {
+    "Ulmus lanceifolia": "same look (both on the list)"
+   }
+  },
+  "Tilia tomentosa": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Terminalia catappa": {
+   "pattern": "pagoda",
+   "plays": {}
+  },
+  "Terminalia arjuna": {
+   "pattern": "pagoda",
+   "plays": {
+    "Terminalia bellirica": "same look (both on the list)"
+   }
+  },
+  "Terminalia platyphylla": {
+   "pattern": "pagoda",
+   "plays": {}
+  },
+  "Dalbergia retusa": {
+   "pattern": "umbrella",
+   "plays": {}
+  },
+  "Maclura tinctoria": {
+   "pattern": "rainforest canopy",
+   "plays": {}
+  },
+  "Phyllostachys edulis": {
+   "pattern": "bamboo",
+   "plays": {
+    "Phyllostachys aurea": "another mod's tree",
+    "Phyllostachys nigra": "another mod's tree"
+   }
+  },
+  "Dendrocalamus strictus": {
+   "pattern": "bamboo",
+   "plays": {}
+  },
+  "Bambusa bambos": {
+   "pattern": "bamboo",
+   "plays": {
+    "Gigantochloa apus": "same look (both on the list)",
+    "Melocanna baccifera": "same look (both on the list)"
+   }
+  },
+  "Schizostachyum glaucifolium": {
+   "pattern": "bamboo",
+   "plays": {}
+  },
+  "Guadua angustifolia": {
+   "pattern": "bamboo",
+   "plays": {
+    "Guadua weberbaueri": "same look (both on the list)"
+   }
+  },
+  "Chusquea scandens": {
+   "pattern": "bamboo",
+   "plays": {}
+  },
+  "Chusquea culeou": {
+   "pattern": "bamboo",
+   "plays": {}
+  },
+  "Oldeania alpina": {
+   "pattern": "bamboo",
+   "plays": {}
+  },
+  "Oxytenanthera abyssinica": {
+   "pattern": "bamboo",
+   "plays": {}
+  },
+  "Arundinaria gigantea": {
+   "pattern": "bamboo",
+   "plays": {}
+  },
+  "Sasa kurilensis": {
+   "pattern": "bamboo",
+   "plays": {
+    "Fargesia nitida": "same look (both on the list)"
+   }
+  },
+  "Corymbia aparrerinja": {
+   "pattern": "eucalypt",
+   "plays": {}
+  },
+  "Corymbia maculata": {
+   "pattern": "eucalypt",
+   "plays": {}
+  },
+  "Brachychiton populneus": {
+   "pattern": "bottle",
+   "plays": {
+    "Brachychiton gregorii": "another mod's tree"
+   }
+  },
+  "Gleditsia triacanthos": {
+   "pattern": "broad dome",
+   "plays": {}
+  },
+  "Corylus colurna": {
+   "pattern": "slim pioneer",
+   "plays": {}
+  },
+  "Sonneratia alba": {
+   "pattern": "mangrove",
+   "plays": {
+    "Sonneratia caseolaris": "another mod's tree"
+   }
+  },
+  "Chlorocardium rodiei": {
+   "pattern": "evergreen dome",
+   "plays": {}
+  },
+  "Talipariti elatum": {
+   "pattern": null,
+   "plays": {}
+  },
+  "Entelea arborescens": {
+   "pattern": null,
+   "plays": {}
+  },
+  "Catalpa bignonioides": {
+   "pattern": null,
+   "plays": {}
+  },
+  "Jacaranda mimosifolia": {
+   "pattern": null,
+   "plays": {}
+  },
+  "Searsia lancea": {
+   "pattern": null,
+   "plays": {}
+  },
+  "Erythrina sandwicensis": {
+   "pattern": null,
+   "plays": {}
+  },
+  "Trachycarpus fortunei": {
+   "pattern": null,
+   "plays": {}
+  },
+  "Oxydendrum arboreum": {
+   "pattern": null,
+   "plays": {}
+  },
+  "Paulownia tomentosa": {
+   "pattern": null,
+   "plays": {}
+  },
+  "Guaiacum officinale": {
+   "pattern": null,
+   "plays": {
+    "Guaiacum sanctum": "same look (both on the list)"
+   }
+  }
+ },
+ "either": {},
+ "nobody": [
+  "Alnus alnobetula",
+  "Andira inermis",
+  "Banksia integrifolia",
+  "Cenostigma pyramidale",
+  "Delonix regia",
+  "Diospyros whyteana",
+  "Erythrina crista-galli",
+  "Euphorbia milii",
+  "Ginkgo biloba",
+  "Lannea coromandelica",
+  "Leucadendron argenteum",
+  "Liquidambar formosana",
+  "Ocotea bullata",
+  "Podocarpus nivalis",
+  "Salix (shrub willow)",
+  "Santalum album",
+  "Syzygium (Australian satinash)",
+  "Tamarindus indica",
+  "Weinmannia pinnata"
+ ]
+}

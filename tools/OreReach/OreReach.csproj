@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- EA-0227: the refractory brick inputs' reach from spawns, offline, on Earth's terrain and regional rock as new worlds
+       build them. Reads src/Core through the shared test project, the rules from assets/earth/config and the data in
+       earthdata and VintagestoryData/ModData/earth. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Optimize>true</Optimize>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <ProjectReference Include="..\..\tests\Earth.Core.Tests.Common\Earth.Core.Tests.Common.csproj" />
+  </ItemGroup>
+</Project>

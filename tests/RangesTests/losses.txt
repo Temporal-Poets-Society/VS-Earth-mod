@@ -1,0 +1,21 @@
+# Species that hold less than two fifths of their finds (finds.txt), and why that is right: key | reason
+plant/carnegiea-gigantea|its warm limit is set by hand, with Phoenix and Tucson in and Prescott out; the wettest finds stand on the slopes above
+plant/floralzonescaribbeanregion/sabalmiamiensis|known only from the pine rockland by Miami; the finds up the coast are other palmettos
+plant/floralzonescosmopolitanregion/acrostichumaureum|kept to tidal land: its pack would set it by any water, also far up the Amazon
+plant/floralzoneseastasiaticregion/cycasrevoluta|wild on the Ryukyus, southern Kyushu and a strip of Fujian; the other finds are gardens
+plant/floralzonesmediterraneanregion/chamaeropshumilis|its real map; the other finds are palms in the parks of France and northern Italy
+tree/game:abieskoreana|wild on four mountains of southern Korea; the other finds are planted
+tree/game:horsechestnut|its real map: the mountains of Albania, northern Greece and their neighbours; everywhere else it was planted after 1576
+tree/game:metasequoiaglyptostroboides|wild in the valleys around Lichuan only; the other finds were planted after 1948
+tree/game:pinushalepensis|its real map; the other finds are plantations and the parks of Atlantic Spain and France
+tree/game:pinushalepensisshrub|as the tree
+tree/game:redwoodpine|the fog belt of the coast; the other finds are planted trees all over California and Oregon
+tree/game:sal|the Himalaya foot, the Ganges and the eastern Deccan; the finds on the Malabar coast are planted or other trees of its family
+plant/leontopodium-nivale|alpine meadows only, by the limit set by hand; the finds in the lowlands of Germany and France are rock gardens
+tree/game:laurusnobilis|its real map: the Mediterranean's coasts and Atlantic Iberia; the other finds are planted, most of them in France
+tree/game:larixkaempferi|wild in the mountains of central Honshu only; the finds in Hokkaido and northern Honshu are forestry
+plant/macadamia-integrifolia|wild in the hills on both sides of Brisbane; the other finds are plantations
+plant/maclura-pomifera|the Red River and the prairies of Texas; the other finds are hedges and their offspring
+plant/pinus-pinea|its real map; the other finds are planted trees of France, Galicia and the Levant
+plant/terminalia-catappa|a tree of the beaches; the finds inland, most of them in India, are shade trees
+plant/araucaria-bidwillii|two homes, the hills north-west of Brisbane and two mountains by Cairns; the other finds are parks and farms

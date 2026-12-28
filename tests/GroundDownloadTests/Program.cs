@@ -12,16 +12,16 @@ string root = Path.Combine(Path.GetTempPath(), "earth-ground-download-test-" + G
 string source = Path.Combine(root, "source"), data = Path.Combine(root, "data");
 Directory.CreateDirectory(source);
 var rng = new Random(7);
-GroundDownloader.Set Make(string name, int bytes)
+PinnedFile Make(string name, int bytes)
 {
     var b = new byte[bytes];
     rng.NextBytes(b);
     File.WriteAllBytes(Path.Combine(source, name), b);
-    return new GroundDownloader.Set(name, bytes, Convert.ToHexString(SHA256.HashData(b)).ToLowerInvariant());
+    return new PinnedFile(name, bytes, Convert.ToHexString(SHA256.HashData(b)).ToLowerInvariant());
 }
 var sets = new[] { Make("a-30s.egts", 3_000_000), Make("b-30s.egts", 1_234_567), Make("c-30s.egts", 10) };
 var log = new List<string>();
-bool Ensure(string src, IEnumerable<GroundDownloader.Set> s = null) => GroundDownloader.Ensure(data, src, m => log.Add(m), default, s ?? sets);
+bool Ensure(string src, IEnumerable<PinnedFile> s = null) => GroundDownloader.Ensure(data, src, m => log.Add(m), default, s ?? sets);
 bool NoParts() => !Directory.Exists(Path.Combine(data, "ground")) || Directory.GetFiles(Path.Combine(data, "ground"), "*.part").Length == 0;
 
 // shipped table
@@ -55,7 +55,7 @@ File.WriteAllBytes(GroundDownloader.PathOf(data, sets[0]) + ".part", whole[..1_5
 Check(Ensure(source) && GroundDownloader.Missing(data, true, sets).Count == 0 && NoParts(), "a broken download resumes and checks out");
 
 // a source whose bytes don't match the release: discarded, nothing put in place
-var wrong = new GroundDownloader.Set("c-30s.egts", 10, new string('0', 64));
+var wrong = new PinnedFile("c-30s.egts", 10, new string('0', 64));
 File.Delete(GroundDownloader.PathOf(data, sets[2]));
 log.Clear();
 Check(!Ensure(source, new[] { wrong }), "wrong bytes: not accepted");
@@ -114,7 +114,7 @@ Check(!File.Exists(GroundDownloader.PathOf(data, sets[2])), "missing in the sour
 // review A9: why the store's files could not be had, and a full disk named as such
 {
     string store = Path.Combine(root, "store");
-    var lakes = new EarthDataStore.File("lakes-test.bin", 10, new string('0', 64));
+    var lakes = new PinnedFile("lakes-test.bin", 10, new string('0', 64));
     Check(!EarthDataStore.Ensure(store, null, "", null, out string none, default, new[] { lakes }) && none.Contains("no data source is set"), "A9: no source: says so (" + none + ")");
     Check(!EarthDataStore.Ensure(store, null, source, null, out string lacking, default, new[] { lakes }) && lacking.StartsWith("lakes-test.bin: "), "A9: a source without the file: names it (" + lacking + ")");
     Check(DataTransport.DiskShortfall(store, long.MaxValue / 4) is string full && full.Contains("MB free") && DataTransport.DiskShortfall(store, 1) == null,
@@ -136,7 +136,7 @@ Check(!File.Exists(GroundDownloader.PathOf(data, sets[2])), "missing in the sour
     }
     Check(Stopped(() => GroundDownloader.Get(fresh, source, null, cancelled.Token, sets)) && GroundDownloader.Missing(fresh, false, sets).Count == sets.Length,
         "ER-16: the ground sets stop on a cancelled token, nothing fetched");
-    var storeFile = new EarthDataStore.File(sets[2].Name, sets[2].Bytes, sets[2].Sha256);
+    var storeFile = sets[2];
     Check(Stopped(() => EarthDataStore.Ensure(fresh, null, source, null, out _, cancelled.Token, new[] { storeFile })) && EarthDataStore.Missing(fresh, new[] { storeFile }).Count == 1,
         "ER-16: the data store stops on a cancelled token, nothing fetched");
     // (the GLO-90 release files' DemDownloader.FetchFile: ElevationTests)
@@ -226,7 +226,7 @@ using (var transport = new DataTransport(TimeSpan.FromSeconds(30)) { ReadTimeout
     Check(GroundDownloader.Get(a3, "", null, default, sets.Take(1)) == GroundDownloader.Result.Lacking, "A3: no ground source set: Lacking");
     Check(GroundDownloader.Get(a3, server.Url, null, default, sets.Take(1)) == GroundDownloader.Result.Lacking, "A3: a source without the set (404): Lacking");
     File.Copy(Path.Combine(source, sets[0].Name), Path.Combine(web, sets[0].Name), true);
-    var corrupt = new GroundDownloader.Set(sets[0].Name, sets[0].Bytes, new string('0', 64));
+    var corrupt = new PinnedFile(sets[0].Name, sets[0].Bytes, new string('0', 64));
     Check(GroundDownloader.Get(a3, server.Url, null, default, new[] { corrupt }) == GroundDownloader.Result.Failed && !File.Exists(GroundDownloader.PathOf(a3, corrupt)),
         "A3: a download that never checks out: Failed, nothing in place");
 
@@ -277,7 +277,7 @@ using (var transport = new DataTransport(TimeSpan.FromSeconds(30)) { ReadTimeout
     var lowGround = await GroundDownloader.GetAsync(Path.Combine(root, "low5"), away, s => lowLog.Add(s), default, sets.Take(1));
     lowWatch.Stop();
     bool lowStore = EarthDataStore.Ensure(Path.Combine(root, "low5-store"), null, away, null, out string lowWhy, default,
-        new[] { new EarthDataStore.File("lakes-test.bin", 10, new string('0', 64)) });
+        new[] { new PinnedFile("lakes-test.bin", 10, new string('0', 64)) });
     Check(!noFile.Ok && !noFile.NotThere && noFile.Error.Contains(awayFull) && noRange != null && noRange.Contains(awayFull),
         $"low 5: a whole file or a range from a folder that isn't there: a failure that may pass, naming it ({noFile.Error})");
     Check(lowGround == GroundDownloader.Result.Failed && lowLog.Any(l => l.Contains("GroundRepo") && l.Contains(awayFull)) && lowWatch.ElapsedMilliseconds < 2000,
@@ -318,8 +318,134 @@ using (var transport = new DataTransport(TimeSpan.FromSeconds(30)) { ReadTimeout
     foreach (var s in sets.Take(2)) File.Copy(GroundDownloader.PathOf(data, s), Path.Combine(web, s.Name), true);
     Check(GroundDownloader.Ensure(viaHttp, server.Url, _ => { }, default, sets.Take(2)) && GroundDownloader.Missing(viaHttp, true, sets.Take(2)).Count == 0,
         "the ground sets from a URL");
+
+    // EA-0249: a first start on a slow connection. The single-player loading screen stops updating for good once its lines
+    // pass 10,000 characters; Earth put every file there, and a line every 15 s per file, so on a slow connection the screen
+    // stood still while the download went on, as if hung. The screen gets a set's own lines now (its start, its progress at
+    // most every SetGap and SetStep percent, at least every SetQuiet, and its end); each file's lines go to the log only.
+    {
+        string slowWeb = Path.Combine(web, "ea0249");
+        Directory.CreateDirectory(slowWeb);
+        var (gap, quiet) = (DataTransport.SetGap, DataTransport.SetQuiet);
+        DataTransport.SetGap = TimeSpan.FromMilliseconds(200);
+        DataTransport.SetQuiet = TimeSpan.FromMilliseconds(800);
+        server.Plan = (_, _) => TestServer.Mode.Throttle;   // 16 kB every 50 ms: about 330 kB/s
+        async Task<(DataTransport.SetResult Result, List<string> Log, List<(double At, string Line, bool Progress)> Screen)> Slow(string into, IReadOnlyList<DataTransport.FileSpec> specs)
+        {
+            var fileLog = new List<string>();
+            var screen = new List<(double At, string Line, bool Progress)>();
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var (result, _) = await DataTransport.EnsureFilesAsync(into, specs, server.Url + "ea0249/", "DataRepo", "data source", "data file(s)",
+                m => { lock (fileLog) fileLog.Add(m); }, transport: transport, screen: (m, p) => { lock (screen) screen.Add((clock.Elapsed.TotalSeconds, m, p)); });
+            screen.Add((clock.Elapsed.TotalSeconds, null, false));   // the set's end
+            return (result, fileLog, screen);
+        }
+        DataTransport.FileSpec Spec(string name, byte[] b, string into)
+        {
+            File.WriteAllBytes(Path.Combine(slowWeb, name), b);
+            return new(name, Path.Combine(into, name), b.Length, Convert.ToHexString(SHA256.HashData(b)).ToLowerInvariant());
+        }
+        static double LongestQuiet(List<(double At, string Line, bool Progress)> s) => s.Zip(s.Skip(1), (a, b) => b.At - a.At).DefaultIfEmpty(0).Max();
+        // what the screen adds to each line (LoadingScreenLines.Stamp) and the caller's "Earth data: "
+        static int ScreenCost(IEnumerable<(double At, string Line, bool Progress)> s) => s.Where(l => l.Line != null).Sum(l => LoadingScreenLines.Cost("Earth data: " + l.Line));
+
+        // one large file, slow but moving: it is fetched (the read timeout is per read), and the screen hears of it at least
+        // every SetQuiet (before: nothing from "fetching" until the file was in, or every 15 s)
+        string one = Path.Combine(root, "ea0249-one");
+        var oneRun = await Slow(one, new[] { Spec("slow.bin", big, one) });
+        Check(oneRun.Result == DataTransport.SetResult.Here && File.ReadAllBytes(Path.Combine(one, "slow.bin")).AsSpan().SequenceEqual(big)
+            && LongestQuiet(oneRun.Screen) <= 0.8 + 0.7 && !oneRun.Screen.Any(l => l.Line?.Contains("files done") == true)
+            && oneRun.Screen[0].Line == "fetching slow.bin, 2.5 MB." && oneRun.Log.Any(l => l.Contains(server.Url)),
+            $"EA-0249: a slow file is fetched; the loading screen hears of it (no source or folder, no file count) at least every {DataTransport.SetQuiet.TotalSeconds:0.#} s " +
+            $"(longest quiet {LongestQuiet(oneRun.Screen):F1} s of {oneRun.Screen[^1].At:F1} s: {string.Join(" | ", oneRun.Screen.Select(l => l.Line))})");
+
+        // the data store's 41 files at 1/200 of their size: a handful of lines on the screen, not one per file; the log keeps them
+        string storeInto = Path.Combine(root, "ea0249-store");
+        var storeSpecs = EarthDataStore.Files.Select(f => { var b = new byte[Math.Max(1, (int)(f.Bytes / 200))]; rng.NextBytes(b); return Spec(f.Name, b, storeInto); }).ToList();
+        var storeRun = await Slow(storeInto, storeSpecs);
+        int shown = storeRun.Screen.Count(l => l.Line != null), cost = ScreenCost(storeRun.Screen);
+        int most = 2 + 100 / DataTransport.SetStep + (int)Math.Ceiling(storeRun.Screen[^1].At / DataTransport.SetQuiet.TotalSeconds);
+        Check(storeRun.Result == DataTransport.SetResult.Here && storeRun.Log.Count(l => l.EndsWith("checked.")) == storeSpecs.Count,
+            "EA-0249: the data store's files over a slow connection, each checked in the log");
+        Check(shown <= most && cost <= 2_500 && !storeRun.Screen.Any(l => l.Line?.EndsWith("checked.") == true),
+            $"EA-0249: the data store's set takes {shown} loading-screen lines (at most {most}), {cost:N0} of the screen's 10,000 characters " +
+            $"(at most 2,500), none per file");
+        Check(storeRun.Screen.Any(l => l.Progress && l.Line.Contains("% (") && l.Line.Contains("files done"))
+            && storeRun.Screen.Any(l => !l.Progress && l.Line?.Contains("fetched and checked") == true)
+            && storeRun.Screen[0].Line == $"fetching {storeSpecs.Count} data file(s), {(storeSpecs.Sum(s => s.Bytes) / 1e6).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} MB.",
+            "EA-0249: the screen says the set's progress and its end (" + string.Join(" | ", storeRun.Screen.Where(l => l.Line != null).Skip(1).Take(3).Select(l => l.Line)) + " ...)");
+
+        DataTransport.SetGap = gap;
+        DataTransport.SetQuiet = quiet;
+        server.Plan = (_, _) => TestServer.Mode.Normal;
+    }
 }
 
+// EA-0249: Earth's lines on the loading screen stay within their share of the screen's 10,000 characters, and the first
+// that doesn't fit says where the rest is
+{
+    var shownLines = new List<string>();
+    var screen = new LoadingScreenLines(l => { shownLines.Add(l); if (l.Contains("closing")) throw new NullReferenceException("the screen closed"); });
+    string line = "Earth data: " + new string('x', 100);
+    int said = 0;
+    for (int i = 0; i < 500; i++) if (screen.Say(line, progress: true)) said++;
+    int full = shownLines.Count;
+    Check(said > 0 && full == said + 1 && shownLines[^1] == LoadingScreenLines.FullLine && screen.Full && !screen.Say("Earth data: more", progress: true)
+        && shownLines.Sum(LoadingScreenLines.Cost) == screen.Used && screen.Used <= LoadingScreenLines.Budget - LoadingScreenLines.Reserve + LoadingScreenLines.Cost(LoadingScreenLines.FullLine),
+        $"EA-0249: {said} progress lines of {line.Length} characters fit, then one saying the screen is full, then none ({screen.Used:N0} of {LoadingScreenLines.Budget - LoadingScreenLines.Reserve:N0})");
+    // P2-2: lines that must be seen (a retry, a failure, an end) still reach the screen from the reserve
+    bool failure = screen.Say("Earth data: rivers.bin could not be fetched: no data for 60 s; the remaining 3 file(s) are not tried.");
+    bool end = screen.Say("Earth data: 40 data file(s) fetched and checked (290 MB in 10 min).");
+    Check(failure && end && shownLines.Count == full + 2 && screen.Used <= LoadingScreenLines.Budget,
+        $"EA-0249: a failure and an end line still show after the progress lines stopped ({screen.Used:N0} of {LoadingScreenLines.Budget:N0})");
+    // P3-3: a screen closing as a line arrives never throws into the download
+    bool threw = false;
+    try { screen.Say("Earth data: closing"); } catch (Exception) { threw = true; }
+    Check(!threw, "EA-0249: a screen that throws as it closes doesn't reach the download thread");
+}
+
+// EA-0249 (review P2-3): a whole first world on a slow link (0.5 MB/s) fits in Earth's share without the "no more room"
+// line: every set a new world can fetch at its start, with the real file names and sizes, each set's start and end line
+// and the progress lines SetProgress makes at this speed (the caller's prefix and the screen's stamp counted)
+{
+    var shownLines = new List<string>();
+    var screen = new LoadingScreenLines(shownLines.Add);
+    var perSet = new List<string>();
+    void Set(string prefix, string what, params PinnedFile[] files)
+    {
+        int before = screen.Used;
+        var p = new DataTransport.SetProgress(files.Sum(f => f.Bytes), files.Select(f => f.Name).ToArray(), what, DataTransport.SetGap, DataTransport.SetQuiet, DataTransport.SetStep);
+        screen.Say(prefix + p.StartLine());
+        var now = TimeSpan.Zero;
+        for (int i = 0; i < files.Length; i++)
+            for (long left = files[i].Bytes; left > 0; left -= 1_000_000)
+            {
+                int n = (int)Math.Min(1_000_000, left);
+                now += TimeSpan.FromSeconds(n / 500_000.0);
+                if (p.Received(n, i, now) is string l) screen.Say(prefix + l, progress: true);
+            }
+        screen.Say(prefix + p.EndLine(now));
+        perSet.Add($"{prefix.Trim()} {screen.Used - before:N0}");
+    }
+    PinnedFile Pin(string name, long bytes) => new(name, bytes, new string('0', 64));
+    Set("Earth data: ", "data file(s)", EarthDataStore.Files);
+    Set("Earth seasons: ", "monthly temperature file", SeasonData.Pinned);
+    Set("Earth soil map: ", "30″ ground set(s)", GroundDownloader.Sets[0]);
+    Set("Earth ground sets: ", "30″ ground set(s)", GroundDownloader.Sets.Skip(1).ToArray());
+    Set("Earth rock map: ", "30″ ground set(s)", GroundDownloader.RockSets);
+    int lakes = LakeOutlineData.FileVersion, rivers = RiverOutlineData.FileVersion;
+    Set("Earth elevation: ", "release file(s)", Pin(LakeOutlineData.FileNameFor(lakes), LakeOutlineData.FileBytesFor(lakes)));
+    Set("Earth elevation: ", "release file(s)", Pin(RiverOutlineData.FileName(rivers), RiverOutlineData.FileBytes(rivers)));
+    Set("Earth elevation: ", "release file(s)", Pin(StreamData.FileName, StreamData.FileBytes));
+    Set("Earth elevation: ", "release file(s)", Pin(DamRemovalData.FileNameFor(DamRemovalData.Rules4), DamRemovalData.FileBytesFor(DamRemovalData.Rules4)));
+    Set("Earth elevation: ", "release file(s)", Pin(RiverFlowData.FileNameFor(RiverFlowData.FileVersion), RiverFlowData.FileBytesFor(RiverFlowData.FileVersion)));
+    Check(!screen.Full && !shownLines.Contains(LoadingScreenLines.FullLine) && screen.Used <= LoadingScreenLines.Budget - LoadingScreenLines.Reserve,
+        $"EA-0249: a first world at 0.5 MB/s takes {shownLines.Count} lines, {screen.Used:N0} of Earth's {LoadingScreenLines.Budget - LoadingScreenLines.Reserve:N0} " +
+        $"for progress, no \"no more room\" line ({string.Join(", ", perSet)})");
+    foreach (var l in shownLines) Console.WriteLine("     | " + l);
+}
+
+bool partSkipped = false;
 if (Environment.GetEnvironmentVariable("GROUND_DOWNLOAD_ONLINE") == "1")
 {
     // the real release: soil groups resumed over HTTP from a 1 MB .part (GROUND_LOCAL_30S: a folder with the baked files,
@@ -341,9 +467,15 @@ if (Environment.GetEnvironmentVariable("GROUND_DOWNLOAD_ONLINE") == "1")
     Check(ok, $"release egts-v1 fetched from GitHub in {(DateTime.UtcNow - t).TotalSeconds:F0} s");
     Check(GroundDownloader.Missing(online, true).Count == 0, "release egts-v1: every set checked");
     if (local != null) Check(!lines.Any(l => l.Contains("try ")), "release egts-v1: the soil groups resumed from 1 MB without errors");
+    else { Console.WriteLine("SKIPPED 1: online resume check needs a local 30-second ground set (GROUND_LOCAL_30S)"); partSkipped = true; }
 }
-else Console.WriteLine("skip the online check (GROUND_DOWNLOAD_ONLINE=1 runs it, 172 MB)");
+else
+{
+    int count = Environment.GetEnvironmentVariable("GROUND_LOCAL_30S") != null ? 3 : 2;
+    Console.WriteLine($"SKIPPED {count}: online release checks disabled (GROUND_DOWNLOAD_ONLINE=1 runs them, 172 MB)");
+    partSkipped = true;
+}
 
 try { Directory.Delete(root, true); } catch (IOException) { }
 Console.WriteLine(failures == 0 ? "ALL PASS" : failures + " FAILED");
-return failures == 0 ? 0 : 1;
+return failures > 0 ? 1 : partSkipped ? 3 : 0;

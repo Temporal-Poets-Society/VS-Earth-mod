@@ -32,14 +32,14 @@ field Still              E6D144EF9ADAD185
 field Top                B99D9296418B46B3
 field Water              A74AA3F83DAFEE64
 field WaterTop           39927AE6CFE4A19B
-climatepixel 9AE1305C78108BD6
+climatepixel A39ED7E8539B775C
 climate DrySummer        35D42192B9E4A5AC
 climate PenmanFactor     6A9C506A40E88E87
 climate Precip           51A4FBFCFA96A20B
 climate Rain             F7A22F4FF2AD6900
-climate TCold            4B78D2140A271905
-climate TMean            3D37F7CC894973E6
-climate TWarm            EAC7AF8155813416
+climate TCold            571D532AF1B8184E
+climate TMean            FFB853490255ED19
+climate TWarm            EF91B995F26B9B39
 place Daugava mouth      70BF2495FB72C1B2
 place Rotterdam          ADF7934B8EECA1B0
 place Damietta           F6CCC3554283A0F5

@@ -1,7 +1,7 @@
 using EarthMap.Core;
 
 /// <summary>
-/// The river flow query's answers beyond the model's own column (src/Core/RiverQuery.cs, EarthMapSystem.RiverAt): pool
+/// The river flow query's answers beyond the model's own column (src/Rivers/Core/RiverQuery.cs, EarthMapSystem.RiverAt): pool
 /// layout 11's "drawn as rapid water" per chunk, on synthetic columns and a stand-in for the generator's drawn sources.
 /// </summary>
 static class RiverQueryChecks
@@ -16,7 +16,7 @@ static class RiverQueryChecks
     /// <summary>A river column of the model: fresh water from its bed to its surface.</summary>
     static TerrainModel.Column River(int top, int waterTop, bool rapidsReach = false, byte ramp = 0) => new()
     {
-        Top = top, WaterTop = waterTop, Water = TerrainModel.WaterLake, River = true, RapidsReach = rapidsReach, Ramp = ramp,
+        Top = top, WaterTop = waterTop, Water = TerrainColumns.WaterLake, River = true, RapidsReach = rapidsReach, Ramp = ramp,
     };
 
     /// <summary>Whether the call threw the query's "not ready" (no answer to keep), and what it answered otherwise.</summary>
@@ -47,7 +47,7 @@ static class RiverQueryChecks
         Require(RiverQuery.Span(River(60, 64), out int bed, out int top) && bed == 60 && top == 64, "a river column's span is its bed and surface");
         Require(!RiverQuery.Span(River(65, 64, rapidsReach: true), out bed, out top) && bed == -1 && top == -1, "a rock breaking a chute's surface has no span");
         Require(!RiverQuery.Span(River(64, 64), out _, out _), "nor a column whose bed is at its surface (no water drawn)");
-        Require(!RiverQuery.Span(new TerrainModel.Column { Top = 60, WaterTop = 64, Water = TerrainModel.WaterLake }, out _, out _), "nor a lake's column");
+        Require(!RiverQuery.Span(new TerrainModel.Column { Top = 60, WaterTop = 64, Water = TerrainColumns.WaterLake }, out _, out _), "nor a lake's column");
     }
 
     /// <summary>
@@ -101,7 +101,7 @@ static class RiverQueryChecks
         Require(query.DrawnRapid(12, 10, calm, step) && asked == 1, "an upper edge is settled and answers as drawn");
         Require(RiverQuery.MayBeDrawnRapid(12, 10, calm, (x, z) => x == 13 ? River(50, 60) : calm), "a curtain's lip can be drawn rapid");
         Require(!RiverQuery.MayBeDrawnRapid(12, 10, calm, (x, z) => x == 13 ? River(60, 65) : calm), "the foot of a drop is no upper edge");
-        Require(!RiverQuery.MayBeDrawnRapid(12, 10, calm, (x, z) => x == 13 ? new TerrainModel.Column { Top = 50, WaterTop = 55, Water = TerrainModel.WaterSaltLake } : calm),
+        Require(!RiverQuery.MayBeDrawnRapid(12, 10, calm, (x, z) => x == 13 ? new TerrainModel.Column { Top = 50, WaterTop = 55, Water = TerrainColumns.WaterSaltLake } : calm),
             "other water standing lower is no drop of this river's water");
         query.DrawnRapid(40, 10, River(60, 64, rapidsReach: true), pool);
         Require(asked == 2, "a rapids reach's column is settled (" + asked + " settlings)");
@@ -143,7 +143,7 @@ static class RiverQueryChecks
                 }
             }
             var before = (TerrainModel.Column[])cols.Clone();
-            RiverSettling.Settle(cols, w, h, SettleRules.ForPoolLayout(11));
+            RiverSettling.Settle(cols, w, h, new SettleRules(true));
             var dry = new TerrainModel.Column { Top = 200, WaterTop = -1 };
             Func<int, int, TerrainModel.Column> model = (x, z) => x < 0 || x >= w || z < 0 || z >= h ? dry : before[z * w + x];
             for (int z = 0; z < h; z++)
@@ -168,10 +168,10 @@ static class RiverQueryChecks
     /// DrawnRapidSources with RampWord.TryOf and RapidSource; the frozen-lakes rule only takes rapids away).</summary>
     static bool DrawnRapid(in TerrainModel.Column c)
     {
-        bool freshTop = c.WaterTop > c.Top && c.Water == TerrainModel.WaterLake;
+        bool freshTop = c.WaterTop > c.Top && c.Water == TerrainColumns.WaterLake;
         bool rapidTop = c.RapidsReach && c.Ramp > 0, calmRiver = c.River && !rapidTop;
         bool word = c.Ramp > 0 || c.Fall > 0 || c.Edge > 0 || rapidTop || calmRiver;
-        return freshTop && word && (c.Edge != 0 ? c.Edge != TerrainModel.EdgeStep : rapidTop);
+        return freshTop && word && (c.Edge != 0 ? c.Edge != TerrainColumns.EdgeStep : rapidTop);
     }
 
     /// <summary>

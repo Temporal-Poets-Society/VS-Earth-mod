@@ -67,7 +67,7 @@ for _c in ['topazamber', 'topazblue', 'topazpink']: CODE_LAYER[_c] = 'topaz'
 for _c in ['tourmalinerubellite', 'tourmalineschorl', 'tourmalineverdelite', 'tourmalinewatermelon']: CODE_LAYER[_c] = 'tourmaline'
 for _c in ['berylaquamarine', 'berylbixbite']: CODE_LAYER[_c] = 'beryl'
 
-# Decision 0060 layer classes of each ore code (assets/earth/config/ore-layers-v1.json).
+# Decision 0060 layer classes of each ore code (assets/earth/config/ore-layers-v4.json).
 BED_ONLY = {'fluorite'}
 # Small islands missing from Natural Earth 1:10m admin polygons (Earth's own heights have them): checked by hand.
 ISLANDS = {'pg:ol-zabargad': "Zabargad (St John's Island), 23.60 N 36.20 E, Egyptian Red Sea, about 4.5 km2"}

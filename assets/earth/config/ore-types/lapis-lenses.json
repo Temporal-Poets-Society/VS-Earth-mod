@@ -1,0 +1,11 @@
+{
+  "says": "Blue lenses in marble beside granite.",
+  "map": "lapis",
+  "resource": "lapis",
+  "ore": "game:ore-lapislazuli-{rock}",
+  "grades": [],
+  "hosts": ["whitemarble", "limestone", "dolostone", "gneiss", "schist"],
+  "scattered": {"long": [10, 18], "broad": [4, 8], "tall": [2, 3], "lean": 0.3, "filled": 0.6, "top": [4, 40]},
+  "known": {"long": [40, 60], "broad": [14, 22], "tall": [4, 7], "lean": 0.3, "filled": 0.6, "top": [4, 45], "apart": 35},
+  "sources": ["shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

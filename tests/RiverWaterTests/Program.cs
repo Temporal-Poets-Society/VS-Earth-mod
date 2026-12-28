@@ -24,11 +24,13 @@ static class Program
         FlowFile();
         FlowReroute();
         WorksCanals();
+        Land1318Cells.Run(root, Check);
         ShoreFile();
         ShoreRealFile(Path.Combine(root, "earthdata", ShoreMaterialData.FileName));
         OneWidth();
         WidthMultiplier();
         OneBlockStreams();
+        RiverBendsChecks.Run(Check);
         Console.WriteLine(failures == 0 ? $"RiverWaterTests: {checks} checks passed" : $"RiverWaterTests: {failures} of {checks} checks failed");
         return failures == 0 ? 0 : 1;
     }
@@ -38,8 +40,8 @@ static class Program
     {
         const int cpd = 4;
         var cells = new byte[cpd * cpd];
-        cells[0 * cpd + 1] = ShoreMaterial.Sand;   // the north-west part, second column
-        cells[3 * cpd + 3] = ShoreMaterial.Rock;   // the south-east corner
+        cells[0 * cpd + 1] = ShoreMaterialData.Sand;   // the north-west part, second column
+        cells[3 * cpd + 3] = ShoreMaterialData.Rock;   // the south-east corner
         byte[] body;
         using (var bs = new MemoryStream())
         {
@@ -53,10 +55,10 @@ static class Program
         w.Write(body);
         var d = ShoreMaterialData.Read(ms.ToArray());
         Check(d.Squares == 1, "shore file: one square");
-        Check(d.At(56.9, 23.3) == ShoreMaterial.Sand, "shore file: the sand cell (north row, second column)");
-        Check(d.At(56.1, 23.9) == ShoreMaterial.Rock, "shore file: the rock cell (south-east)");
-        Check(d.At(56.5, 23.5) == ShoreMaterial.None, "shore file: an empty cell");
-        Check(d.At(57.5, 23.5) == ShoreMaterial.None, "shore file: a square it hasn't");
+        Check(d.At(56.9, 23.3) == ShoreMaterialData.Sand, "shore file: the sand cell (north row, second column)");
+        Check(d.At(56.1, 23.9) == ShoreMaterialData.Rock, "shore file: the rock cell (south-east)");
+        Check(d.At(56.5, 23.5) == ShoreMaterialData.None, "shore file: an empty cell");
+        Check(d.At(57.5, 23.5) == ShoreMaterialData.None, "shore file: a square it hasn't");
         bool threw = false;
         var bad = ms.ToArray(); bad[0] = (byte)'X';
         try { ShoreMaterialData.Read(bad); } catch (Exception) { threw = true; }
@@ -67,7 +69,7 @@ static class Program
     /// Chesil Beach's shingle.</summary>
     static void ShoreRealFile(string path)
     {
-        if (!File.Exists(path)) { Console.WriteLine("(no " + path + ": real shore file checks skipped)"); return; }
+        if (!File.Exists(path)) { Check(false, "required shore file is missing: " + path); return; }
         var d = ShoreMaterialData.Read(File.ReadAllBytes(path));
         Check(d.Squares > 5000, $"real shore file: {d.Squares} squares");
         byte Near(double lat, double lon, double span)
@@ -76,14 +78,14 @@ static class Program
                 for (double o = -span; o <= span; o += 0.002)
                 {
                     byte c = d.At(lat + a, lon + o);
-                    if (c != ShoreMaterial.None) return c;
+                    if (c != ShoreMaterialData.None) return c;
                 }
-            return ShoreMaterial.None;
+            return ShoreMaterialData.None;
         }
         byte j = Near(56.975, 23.80, 0.01);
-        Check(j == ShoreMaterial.Sand || j == ShoreMaterial.Beach, $"real shore file: Jūrmala's shore is a beach ({j})");
+        Check(j == ShoreMaterialData.Sand || j == ShoreMaterialData.Beach, $"real shore file: Jūrmala's shore is a beach ({j})");
         byte c = Near(50.62, -2.57, 0.01);
-        Check(c == ShoreMaterial.Gravel || c == ShoreMaterial.Mixed, $"real shore file: Chesil Beach is gravel ({c})");
+        Check(c == ShoreMaterialData.Gravel || c == ShoreMaterialData.Mixed, $"real shore file: Chesil Beach is gravel ({c})");
     }
 
     static string FindRoot()
@@ -267,7 +269,7 @@ static class Program
     static void WidthMultiplier()
     {
         // the rings SpawnSearch lays out for each scale: length = Equator / (2 × scale) in whole 512-block regions
-        double RingOf(int scale) => 2 * 512 * Math.Round(SpawnSearch.EquatorMetres / (2.0 * scale) / 512);
+        double RingOf(int scale) => 2 * 512 * Math.Round(Geo.EquatorMetres / (2.0 * scale) / 512);
         EarthGeometry Ring(double ring) => new EarthGeometry { RingLength = ring, Gutter = 0, BlocksPerDegreeZ = ring / 2 / 180, EquatorZ = ring / 4 };
         RiverNetwork Net(EarthGeometry geo, double multiplier, int widthRules = 1, List<RiverReach> reaches = null) =>
             new RiverNetwork(reaches ?? new List<RiverReach>(), geo, _ => 100, new RiverBuildOptions(100, 1.5)
@@ -358,7 +360,7 @@ static class Program
                 StreamMode = "all", StreamMinQ = streamMinQ, SizeScale = ring / 204800.0, WidthRules = 1, ChannelRules = 5, WidthMultiplier = 3,
                 OneBlockStreams = oneBlock,
             });
-        double ring50 = 2 * 512 * Math.Round(SpawnSearch.EquatorMetres / 100.0 / 512), ring100 = 2 * 512 * Math.Round(SpawnSearch.EquatorMetres / 200.0 / 512);
+        double ring50 = 2 * 512 * Math.Round(Geo.EquatorMetres / 100.0 / 512), ring100 = 2 * 512 * Math.Round(Geo.EquatorMetres / 200.0 / 512);
         var one = Net(ring50, 40, true);
         var narrowing = Net(ring50, 40, false);
         Check(one.OneBlockStreams && one.StreamT(40) == 0 && one.StreamT(99.9) == 0 && one.StreamT(100) == 1, "one-block streams: StreamT 0 under the rivers, 1 from them");
@@ -476,7 +478,7 @@ static class Program
     /// (396846, 399401) is often dry.</summary>
     static void NonPerennialRealFile(string path)
     {
-        if (!File.Exists(path)) { Console.WriteLine($"(no {path}: the real file's checks skipped)"); return; }
+        if (!File.Exists(path)) { Check(false, "required non-perennial file is missing: " + path); return; }
         var d = NonPerennialData.Read(File.ReadAllBytes(path));
         Check(d.Count == 624_024 && d.CourseKey == 0x9693b65a3a265a62, $"the real file covers courses rules 4's 624,024 reaches ({d.Count})");
         Check(new[] { 440162, 441940, 443694, 445420, 447117 }.All(r => d.ClassOf(r) == NonPerennialData.Perennial), "the Seymareh at the dam flows all year");

@@ -19,6 +19,13 @@ static class Program
         }
         columns++;
     }
+    static string FindRoot(string dataPath)
+    {
+        foreach(var start in new[]{dataPath,Environment.CurrentDirectory,AppContext.BaseDirectory})
+            for(var dir=new DirectoryInfo(start);dir!=null;dir=dir.Parent)
+                if(File.Exists(Path.Combine(dir.FullName,"worldconfig.json")))return dir.FullName;
+        throw new FileNotFoundException("No worldconfig.json above "+dataPath+" (the play styles the real world's params are made from)");
+    }
     static void Throws(Action action,string name)
     {try{action();}catch(ArgumentException){checks++;return;}catch(InvalidOperationException){checks++;return;}throw new Exception("Expected rejection:"+name);}
     static void Mapping()
@@ -80,30 +87,42 @@ static class Program
         var data=zip?EarthData.LoadFromZip(dataPath,true):EarthData.LoadFromFolder(dataPath,true);
         if(data.Rivers==null)throw new FileNotFoundException("rivers.bin missing from "+dataPath);
         Console.WriteLine("Earth data: "+dataPath);
-        var geo=EarthLayout.Build(new LayoutInput{WorldWidth=256000,CwRingStart=25600,CwRingLength=204800,CwEquatorZ=51200,CwPoleDistance=51152,CwBandInner=608,GutterMargin=512},data,out var layout);
-        var vertical=VerticalScale.ForWorld(384,165);
-        var model=new TerrainModel(data,geo,vertical,290142474){GutterSeabedY=125};
-        var legacy=new LegacyTerrainModel(data,geo,vertical,290142474){GutterSeabedY=125};
-        model.Rivers=new RiverNetwork(data.Rivers,geo,100,1.5,model.RiverWaterTop,"ends",20,1,.5,2);legacy.Rivers=model.Rivers;
-        Console.WriteLine($"Built {model.Rivers.SegmentCount} canonical river segments; {layout}");
+        // (EA-0119, Codex's reviews of a87bf928 and c14ca61b) a real 2.x world: RealWorlds' fixture "expansion-earth200", a new
+        // world of the "earth-200" play style as the menu makes it (size, height and sea level from the creation choices) with
+        // the built-in heights, its params from WorldParamsBuilder and its model from EarthParams.BuildModel. Before, a bare
+        // TerrainModel with every rules number at 0 against the frozen copy of the 0.12 model (LegacyTerrainModel), both of rules
+        // this build no longer has. The comparisons below are of the model with a second copy of itself; the check against an
+        // independent source is FixtureValues' hashes of its unmodified and expanded columns, as 5125026b gave them for the same
+        // params (base-values.json, tools/Compare-BaseBranch.ps1).
+        string root=FindRoot(dataPath);
+        var real=RealWorlds.NewParams(root,data,RealWorlds.Fixture("expansion-earth200"));
+        int W=real.Width,L=real.Length;
+        Console.WriteLine($"real 2.x world: {W} x {L}, height {real.Height}, sea level {real.SeaLevel}; params {real.Sha256[..16]}: {RealWorlds.Rules(real.Params)}");
+        var model=RealWorlds.Model(real,data);
+        var geo=model.Geometry;
+        // the source the expansions are checked against: a second model of the same params, without them
+        var legacy=RealWorlds.Model(real,data);
+        Console.WriteLine($"Built {model.Rivers.SegmentCount} canonical river segments");
+        var values=FixtureValues.Of(real,model,data,root);
+        Console.WriteLine("values: "+string.Join(", ",values.Select(kv=>kv.Key+" "+kv.Value)));
+        int compared=RealWorlds.CompareWithBase(root,real,values,Check,s=>Console.WriteLine(s));
         var rng=new Random(59171);
         for(int i=0;i<12000;i++)
         {
-            double x=rng.NextDouble()*256000,z=rng.NextDouble()*102400;
+            double x=rng.NextDouble()*W,z=rng.NextDouble()*L;
             Same(legacy.GetColumnWithoutReservations(x,z),model.GetColumnWithoutReservations(x,z));
             Check(legacy.ClimatePixel(x,z,42,1,1)==model.ClimatePixel(x,z,42,1,1),"Unmodified climate differs");
             Check(Bits(legacy.ForestPotential(x,z),model.ForestPotential(x,z)),"Unmodified forest differs");
             Check(Bits(legacy.ShrubPotential(x,z),model.ShrubPotential(x,z)),"Unmodified shrubs differ");
         }
         // the pyramids of Giza and the Colosseum at their real coordinates (the world positions move with the layout)
-        geo.FromGeo(29.9792,31.1342,out var gizaX,out var gizaZ);geo.FromGeo(41.8902,12.4922,out var romeX,out var romeZ);
-        int gx=(int)Math.Round(gizaX),gz=(int)Math.Round(gizaZ);
-        var sites=new[]{new TerrainExpansion("giza",gx,gz,439,1317,8),new TerrainExpansion("colosseum",(int)Math.Round(romeX),(int)Math.Round(romeZ),237,711,32)};
+        var sites=FixtureValues.ExpansionSites(model);
+        int gx=(int)sites[0].CenterX,gz=(int)sites[0].CenterZ;
         var wetPoints=new List<(int X,int Z)>();
         foreach(var e in sites)
         {
             int siteWetWindows=0;
-            Check(model.IsTerrainExpansionAllowed(e,out _,256000,102400),"Valid site rejected");
+            Check(model.IsTerrainExpansionAllowed(e,out _,W,L),"Valid site rejected");
             for(int iz=-(int)e.OuterRadius-16;iz<=e.OuterRadius+16;iz+=13)
             for(int ix=-(int)e.OuterRadius-16;ix<=e.OuterRadius+16;ix+=13)
             {
@@ -124,12 +143,13 @@ static class Program
             }
         }
         Check(water>1000,"Insufficient real shore/channel coverage");
-        var storyModel=new TerrainModel(data,geo,vertical,290142474);storyModel.FlatZones.Add(new FlatZone{X=gx,Z=gz,Radius=10,Blend=20,TargetTop=200});
+        var storyModel=RealWorlds.Model(real,data);storyModel.FlatZones.Add(new FlatZone{X=gx,Z=gz,Radius=10,Blend=20,TargetTop=200});
         Check(!storyModel.IsTerrainExpansionAllowed(sites[0],out _),"Story conflict accepted");
         Throws(()=>model.RegisterTerrainExpansions("bad",new[]{sites[0],new TerrainExpansion("overlap",gx+47,gz,100,300,2)}),"overlapping transaction");
         Check(!model.HasTerrainExpansions,"Rejected registration partially published");
-        Check(!model.IsTerrainExpansionAllowed(new TerrainExpansion("edge",26000,gz,100,300,2),out _),"Seam conflict accepted");
-        model.RegisterTerrainExpansions("test",sites,256000,102400);
+        // (400 blocks inside the ring's west end, as before on its 256000-wide ring)
+        Check(!model.IsTerrainExpansionAllowed(new TerrainExpansion("edge",(int)geo.RingStart+400,gz,100,300,2),out _),"Seam conflict accepted");
+        model.RegisterTerrainExpansions("test",sites,W,L);
         Throws(()=>model.RegisterTerrainExpansions("test",Array.Empty<TerrainExpansion>()),"duplicate owner");
         foreach(var e in sites)
         for(int i=0;i<8000;i++)
@@ -146,8 +166,8 @@ static class Program
         foreach(var point in wetPoints)
         {
             int x=(point.X>>5)*32,z=(point.Z>>5)*32;
-            var broad=Area(model,x-16,z-16,64,64);TerrainModel.SettleSteps(broad,64,64);
-            var native=Area(model,x-8,z-8,48,48);TerrainModel.SettleSteps(native,48,48);
+            var broad=Area(model,x-16,z-16,64,64);RiverSettling.Settle(broad, 64, 64, new SettleRules(false));
+            var native=Area(model,x-8,z-8,48,48);RiverSettling.Settle(native, 48, 48, new SettleRules(false));
             for(int j=0;j<32;j++)for(int i=0;i<32;i++)
             {Same(broad[(j+16)*64+i+16],native[(j+8)*48+i+8]);settlement++;}
         }
@@ -155,20 +175,21 @@ static class Program
         model.SealTerrainReservations();Throws(()=>model.RegisterTerrainExpansions("late",Array.Empty<TerrainExpansion>()),"late mutation");
         // a world's companion plan is published once per model (CompanionPlan.PublishOnce): /wgen regen sets the generators up
         // again, and a companion registering its sites a second time would find planning closed (and stop the server)
-        var planModel=new TerrainModel(data,geo,vertical,290142474);int planned=0;
+        var planModel=RealWorlds.Model(real,data);int planned=0;
         Check(!planModel.PlanSealed&&CompanionPlan.PublishOnce(planModel,m=>{planned++;m.RegisterTerrainExpansions("first",Array.Empty<TerrainExpansion>());})&&planModel.PlanSealed&&planned==1,"First set-up publishes and seals the plan");
         Check(!CompanionPlan.PublishOnce(planModel,m=>{planned++;m.RegisterTerrainExpansions("again",Array.Empty<TerrainExpansion>());})&&planned==1,"A later set-up of the same model runs no planning");
         Throws(()=>planModel.RegisterTerrainExpansions("late",Array.Empty<TerrainExpansion>()),"late mutation after publication");
         // A registered domain still has exactly zero effect elsewhere, including seams.
         for(int i=0;i<6000;i++)
         {
-            double x=rng.NextDouble()*256000,z=rng.NextDouble()*102400;
+            double x=rng.NextDouble()*W,z=rng.NextDouble()*L;
             if(sites.Any(s=>s.Contains(x,z)))continue;
             Same(legacy.GetColumnWithoutReservations(x,z),model.GetColumnWithoutReservations(x,z));
         }
         // the real seam (audit B12): both laps of the ring are one column, so a pad within RealSeamKeepOut of the ring's ends
         // is refused as an expansion is, and a story zone near one end holds on the other lap too (ApplyFlatZones wraps)
-        var seamModel=new TerrainModel(data,geo,vertical,290142474){GutterSeabed=TerrainModel.RealSeamVersion};
+        // (a new world's layout has the real seam)
+        var seamModel=RealWorlds.Model(real,data);
         Check(seamModel.RealSeam,"real seam layout expected");
         int ringStart=(int)geo.RingStart,ringEnd=(int)(geo.RingStart+geo.RingLength);
         Throws(()=>seamModel.RegisterTerrainReservations("seam-west",new[]{new TerrainReservation("west",ringStart+100,gz,ringStart+110,gz+10,200,8,8)}),"pad at the seam's west side");
@@ -177,12 +198,13 @@ static class Program
         seamModel.FlatZones.Add(new FlatZone{X=ringEnd-50,Z=gz,Radius=10,Blend=20,TargetTop=200});
         Check(seamModel.IntersectsStoryTerrain(ringStart-60,gz-5,ringStart-40,gz+5),"story zone on the other lap missed");
         Check(!seamModel.IntersectsStoryTerrain(ringStart+200,gz-5,ringStart+220,gz+5),"story zone found where it isn't");
-        var result=new{status="PASS",data=dataPath,checks,columnComparisons=columns,wetColumnComparisons=water,flowDerivativeComparisons=flows,
+        var result=new{status="PASS",data=dataPath,fixture=real.Fixture.Name,paramsSha256=real.Sha256,unmodified=values["unmodified"],expanded=values["expanded"],baseValuesCompared=compared,checks,columnComparisons=columns,wetColumnComparisons=water,flowDerivativeComparisons=flows,
             nativeSettlementComparisons=settlement,canonicalSegments=model.Rivers.SegmentCount,elapsedMilliseconds=clock.ElapsedMilliseconds,
             sites=sites.Select(e=>new{e.Id,e.CenterX,e.CenterZ,e.InnerRadius,e.OuterRadius,e.Magnification}),
             limits="Offline model/settlement checks; native game generation and geometry placement are separately tested by the companion harness."};
         // e.g. --out tests/TerrainExpansionTests/results.json when deliberately refreshing the committed evidence
         if(output!=null){File.WriteAllText(output,JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));Console.WriteLine("Report: "+output);}
         Console.WriteLine(JsonSerializer.Serialize(result));
+        if (RealWorlds.SkippedChecks > 0) Environment.ExitCode = 3;
     }
 }

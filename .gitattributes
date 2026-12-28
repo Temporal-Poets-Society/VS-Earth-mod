@@ -1,0 +1,29 @@
+# Line endings (SU-0013 plan, phase 0 step 2). Code, scripts and docs are stored and checked out with LF on every
+# machine. Everything else keeps its bytes exactly as committed: shipped assets, baked data, art sources, reference
+# outputs and data files (json, csv, txt and the like) are never converted.
+* -text
+
+*.cs            text eol=lf
+*.csproj        text eol=lf
+*.props         text eol=lf
+*.targets       text eol=lf
+*.sln           text eol=lf
+*.ps1           text eol=lf
+*.psm1          text eol=lf
+*.py            text eol=lf
+*.sh            text eol=lf
+*.md            text eol=lf
+*.cmd           text eol=crlf
+*.bat           text eol=crlf
+.gitattributes  text eol=lf
+.gitignore      text eol=lf
+.editorconfig   text eol=lf
+
+# untouched bytes whatever the extension: what ships, what was baked, what tests compare against
+assets/**       -text
+earthdata/**    -text
+data/**         -text
+art/**          -text
+tests/**/reference/**  -text
+tests/**/worlds/**     -text
+tests/**/golden*       -text

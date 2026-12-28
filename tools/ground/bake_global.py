@@ -6,6 +6,11 @@ docs/research/geology-columns-2026-11-06/global-sources.md):
   soilgrids-2min/{wrb,clay,ph}/<w>_<s>.tif   tools/ground/fetch_soilgrids_2min.py (SoilGrids 2.0, CC BY 4.0)
   BDTICM_M_1km_ll.tif                        Shangguan et al. 2017 depth to bedrock, 30" (CC BY 4.0)
   batchelor2019/{LGM,MIS6,MIS12,MIS16}_best_estimate.*   Batchelor et al. 2019 ice-sheet extents (OSF 7jen3)
+  glacimontis-v1/Shapefiles/FilteredReconstructedPaleoglaciers.*   Lima et al. 2026 mountain glaciers (CC BY 4.0)
+  gowan2021-v1/ice_reconstruction/margins/Patagonia/20000.gmt   Gowan et al. 2021 PaleoMIST 1.0 (CC BY 4.0), from
+                                             the PANGAEA archive Gowan_ice_reconstruction.zip
+  mrt-tasmania-glacial-v1/mrt-250k-glacial-units.geojson   Mineral Resources Tasmania 1:250 000 geology units Qpg and Qp
+                                             (CC BY 3.0 AU), fetched from the State of Tasmania's map service (its README)
   permafrost/UiO_PEX_PERPROB_*.tif.ovr       Obu et al. 2019 permafrost probability, overview level 1 (CC BY 3.0)
   hasterok/global_gprv.*                     Hasterok et al. 2022 geological provinces (CC BY 4.0)
   chorlton/gen.*                             Chorlton 2007, GSC OF 5529, era and bedrock class (OGL-Canada)
@@ -138,6 +143,54 @@ def raster_lonlat(reader, value_of, scale=1):
     return a[scale // 2::scale, scale // 2::scale]
 
 
+def gmt_rings(path):
+    """The rings of an OGR GMT polygon file, in degrees, each (ring, outer): "# @P" opens a polygon's outer ring, "# @H"
+    a hole, ">" a new feature."""
+    ring, outer = [], True
+    for line in open(path, encoding="utf-8"):
+        s = line.strip()
+        if s.startswith(">") or s in ("# @P", "# @H"):
+            if ring:
+                yield ring, outer
+            ring = []
+            outer = s != "# @H" if s.startswith("#") else outer
+        elif s and not s.startswith("#"):
+            lon, lat = s.split()[:2]
+            ring.append((float(lon), float(lat)))
+    if ring:
+        yield ring, outer
+
+
+def ice_mask(outlines, scale=4, any_part=False):
+    """Ice outlines in degrees, each (ring, outer), onto the 2' world grid: drawn at 2'/scale (30" by default) and taken
+    at each 2' cell's centre; True inside an outer ring and outside its holes. any_part: True where any of the cell's finer
+    pixels is inside (for small, patchy polygons such as mapped glacial deposits, which a centre sample would mostly miss)."""
+    img = Image.new("L", (NX * scale, NY * scale), 0)                 # one byte a cell: the 30" world is 0.9 GB
+    dr = ImageDraw.Draw(img)
+    k = 30 * scale
+    for ring, outer in outlines:
+        if len(ring) >= 3:
+            dr.polygon([((lon + 180) * k, (90 - lat) * k) for lon, lat in ring], fill=1 if outer else 0)
+    a = np.asarray(img)
+    if any_part:
+        return a.reshape(NY, scale, NX, scale).any(axis=(1, 3))
+    return a[scale // 2::scale, scale // 2::scale] > 0
+
+
+def geojson_rings(path, keep):
+    """The rings of a GeoJSON file's Polygon and MultiPolygon features whose properties pass keep, each (ring, outer): a
+    polygon's first ring is its outer ring, the rest its holes (RFC 7946)."""
+    import json
+    for f in json.load(open(path, encoding="utf-8"))["features"]:
+        if not keep(f["properties"]):
+            continue
+        g = f["geometry"]
+        polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"] if g["type"] == "MultiPolygon" else []
+        for poly in polys:
+            for i, ring in enumerate(poly):
+                yield [(x, y) for x, y, *_ in ring], i == 0
+
+
 def laea_north(lat, lon):
     """North polar Lambert azimuthal equal-area on WGS84 (Snyder 1987), metres."""
     a, f = 6378137.0, 1 / 298.257223563; e = math.sqrt(2 * f - f * f)
@@ -192,6 +245,41 @@ def glaciation(data):
                  "no licence stated on OSF 7jen3 (the article is CC BY 4.0); confirm before release", [tiles.field("glaciation", out, legend=["older", "lgm"])])
 
 
+def glaciation_mountains(data):
+    """The mountain glaciers at the last glacial maximum the world over (GLACIMONTIS, Lima et al. 2026, Scientific Data,
+    doi 10.5281/zenodo.15600659: the filtered layer, each range's representative maximum extent, 57-14 ka), as "lgm" in
+    the field mountain_glaciation on the 2' grid; nodata elsewhere. A field of its own: ground rules 1 and 2 read only the
+    ice sheets' "glaciation", ground rules 3 this one where no ice sheet lay. It holds the Southern Alps, Tasmania's mountains, the Andes north of Patagonia and the
+    world's other ranges; not the ice sheets (Batchelor's in the north; Patagonia's in glaciation_patagonia). Web Mercator
+    in the source, sampled at 30" and taken at each 2' cell's centre."""
+    import shapefile
+    r = shapefile.Reader(os.path.join(data, "glacimontis-v1", "Shapefiles", "FilteredReconstructedPaleoglaciers"))
+    R = 6378137.0
+    def outlines():
+        for shp in r.iterShapes():
+            for ring, outer in rings(shp):
+                yield [(x / R * 180 / math.pi, math.degrees(math.atan(math.sinh(y / R)))) for x, y in ring], outer
+    out = np.where(ice_mask(outlines()), 1, 255).astype(np.uint8)   # legend index 1 = "lgm"; only glaciated ground stored
+    return split("global-glaciation-mountains", "Lima et al. 2026, GLACIMONTIS mountain glacier extents at the last glacial maximum (filtered: representative maximum extents)",
+                 "CC BY 4.0 (Zenodo 10.5281/zenodo.15600659)", [tiles.field("mountain_glaciation", out, legend=["older", "lgm"])])
+
+
+def glaciation_patagonia(data):
+    """The Patagonian ice sheet at the last glacial maximum (PaleoMIST 1.0, Gowan et al. 2021, Nature Communications 12,
+    1199, doi 10.1038/s41467-021-21469-w; data PANGAEA doi 10.1594/PANGAEA.905800), as "lgm" in the field
+    patagonian_glaciation on the 2' grid; nodata elsewhere. The margin of the 20 ka time slice: the reconstruction holds it
+    from 30 to 18 ka (and at 45 and 37.5 ka) and takes it from Ehlers, Gibbard and Hughes 2011 (Quaternary Glaciations,
+    Developments in Quaternary Sciences 15); every other slice lies inside it. It reaches from Tierra del Fuego up the Andes
+    to 28 S and over the Pacific shelf. Not PATICE (Davies et al. 2020, CC BY-NC): its readme says the margins are
+    Ehlers' and GLIMS' until Davies' are added. A field of its own beside the mountain glaciers' (ground rules 3 reads both
+    where no ice sheet lay); no older ice, as the reconstruction starts at 80 ka. Degrees in the source, sampled at 30" and
+    taken at each 2' cell's centre."""
+    path = os.path.join(data, "gowan2021-v1", "ice_reconstruction", "margins", "Patagonia", "20000.gmt")
+    out = np.where(ice_mask(gmt_rings(path)), 1, 255).astype(np.uint8)   # legend index 1 = "lgm"; only glaciated ground stored
+    return split("global-glaciation-patagonia", "Gowan et al. 2021, PaleoMIST 1.0 Patagonian ice sheet margin at 20 ka (after Ehlers et al. 2011)",
+                 "CC BY 4.0 (PANGAEA 10.1594/PANGAEA.905800)", [tiles.field("patagonian_glaciation", out, legend=["older", "lgm"])])
+
+
 def permafrost(data):
     """Permafrost probability (0-100 %) from Obu et al. 2019, overview level 1 (about 3.7 km), sampled at cell centres."""
     d = os.path.join(data, "permafrost")
@@ -243,7 +331,23 @@ def ages(data):
                  "Open Government Licence - Canada", [tiles.field("bedrock_era", era, legend=el), tiles.field("bedrock_class", rx, legend=rl)])
 
 
-SETS = {"soilgrids": soil, "shangguan": shangguan, "glaciation": glaciation, "permafrost": permafrost,
+def glaciation_tasmania(data):
+    """Tasmania's Pleistocene ice (the Central Plateau ice cap and its outlet valleys, which GLACIMONTIS's mountain glaciers
+    leave out): Mineral Resources Tasmania's 1:250 000 geology unit Qpg, "Pleistocene glacial and glacigene deposits" (305
+    polygons, 1,074 km2; the late Pleistocene ice covered about 1,085 km2, Colhoun and Barrows), as "older" in the field
+    tasmanian_glaciation on the 2' grid; nodata elsewhere. "older": the map does not part the last glaciation's deposits
+    from the earlier, larger ones'; ground rules 3 reads both as glaciated. Qp (glacial, periglacial and fluvioglacial
+    sediments with interglacial deposits) is left out: it also maps ground never under ice. The deposits are moraines and
+    till sheets, not the ice's outline, so a 2' cell counts where any of its 30" pixels holds one. A field of its own
+    beside the mountain glaciers' and Patagonia's (ground rules 3 reads it where none of them answers)."""
+    path = os.path.join(data, "mrt-tasmania-glacial-v1", "mrt-250k-glacial-units.geojson")
+    out = np.where(ice_mask(geojson_rings(path, lambda p: p["map_symb"] == "Qpg"), any_part=True), 0, 255).astype(np.uint8)   # legend index 0 = "older"
+    return split("global-glaciation-tasmania", "Mineral Resources Tasmania 1:250 000 digital geology, unit Qpg (Pleistocene glacial and glacigene deposits)",
+                 "CC BY 3.0 AU (Mineral Resources Tasmania, (c) State of Tasmania)", [tiles.field("tasmanian_glaciation", out, legend=["older", "lgm"])])
+
+
+SETS = {"soilgrids": soil, "shangguan": shangguan, "glaciation": glaciation, "glaciation-mountains": glaciation_mountains, "glaciation-patagonia": glaciation_patagonia,
+        "glaciation-tasmania": glaciation_tasmania, "permafrost": permafrost,
         "provinces": provinces, "chorlton": ages}
 
 

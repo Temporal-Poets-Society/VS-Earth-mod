@@ -1,0 +1,11 @@
+{
+  "says": "Red crystals through baked limestone.",
+  "map": "spinel",
+  "resource": "spinel",
+  "ore": "earth:ore-*-spinel-{rock}",
+  "grades": ["low", "medium", "high"],
+  "hosts": ["limestone", "dolostone", "peridotite", "whitemarble", "gneiss"],
+  "scattered": {"long": [12, 22], "broad": [8, 16], "tall": [3, 6], "lean": 0.2, "filled": 0.03, "top": [4, 50]},
+  "known": {"long": [60, 90], "broad": [40, 60], "tall": [16, 26], "lean": 0.2, "filled": 0.03, "top": [4, 50], "apart": 50},
+  "sources": ["shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

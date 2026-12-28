@@ -1,10 +1,10 @@
 """Turn the plain client climate files into predicted planes (EA-0077, code review 14 November 2026 ER-02).
 
-rain.bin, aridity.bin, temperature.bin, climate.bin, climatefix.bin, climatefix2.bin and weather.bin travel in the mod zip
-with the DLL that reads them. Their plain form is brotli of the raw planes; tools/planecoding.py codes the same values
-with a spatial predictor in front of brotli. This reads each plain file, writes it predicted, reads the new file back
-and checks that every value is the plain file's, then replaces the file (or writes to --output). Files already predicted
-are left as they are. weather.bin keeps the plain file's signature (worlds froze it, EarthParams.WeatherDataMade).
+rain.bin, aridity.bin, climate.bin, climatefix.bin, climatefix2.bin and weather.bin travel in the mod zip with the DLL
+that reads them (temperature.bin did until Earth 2.3.0). Their plain form is brotli of the raw planes;
+tools/planecoding.py codes the same values with a spatial predictor in front of brotli. This reads each plain file,
+writes it predicted, reads the new file back and checks that every value is the plain file's, then replaces the file (or
+writes to --output). Files already predicted are left as they are. weather.bin keeps the plain file's signature (worlds froze it, EarthParams.WeatherDataMade).
 climatefix3.bin and climatefix4.bin (layered, small) stay plain.
 
     .venv/Scripts/python.exe -I tools/repack-client-data.py [--data earthdata] [--output folder] [--only rain,weather]

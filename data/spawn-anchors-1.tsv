@@ -1,0 +1,9 @@
+# The place for each starting climate when no random place matching it is found (EarthSpawn; decision 0023), in fallback order.
+# Latitude and longitude in degrees; the name is what the log says.
+# Written by tests/SpawnDistributionTests write-tables from the compiled-in array of Earth 34d50ffa (SU-0013 P-D, docs/architecture/target.md 18.4).
+climate	lat	lon	name
+temperate	48.6	7.8	the Upper Rhine valley
+warm	37.4	-5.9	Andalusia
+hot	13.5	2.1	the Sahel on the Niger
+cool	64.5	40.6	the White Sea coast
+icy	69.3	88.2	the Taymyr lowland

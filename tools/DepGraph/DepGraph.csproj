@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SU-0013 phase 0 (plan 5.2): Earth's type graph as the compiler sees it. Compiles src\**\*.cs with Roslyn against the
+       game's DLLs (as EarthMap.csproj does) and reads the semantic model; nothing is emitted and the mod is not touched.
+       Roslyn is the SDK's own copy (Roslyn\bincore), so no package is downloaded and the tool's compiler is the build's. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RollForward>LatestMajor</RollForward>
+    <UseAppHost>false</UseAppHost>
+    <RootNamespace>DepGraph</RootNamespace>
+    <RoslynDir>$(MSBuildToolsPath)\Roslyn\bincore</RoslynDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CodeAnalysis"><HintPath>$(RoslynDir)\Microsoft.CodeAnalysis.dll</HintPath></Reference>
+    <Reference Include="Microsoft.CodeAnalysis.CSharp"><HintPath>$(RoslynDir)\Microsoft.CodeAnalysis.CSharp.dll</HintPath></Reference>
+    <None Include="depgraph.config.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

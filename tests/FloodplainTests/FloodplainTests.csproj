@@ -1,4 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>12</LangVersion><ImplicitUsings>enable</ImplicitUsings><Nullable>disable</Nullable></PropertyGroup>
   <ItemGroup><ProjectReference Include="..\Earth.Core.Tests.Common\Earth.Core.Tests.Common.csproj" /></ItemGroup>
+  <Import Project="..\RealWorlds\RealWorlds.props" />
+  <ItemGroup><Compile Include="..\..\src\Root\EarthModelBuilder.cs" /></ItemGroup>
 </Project>

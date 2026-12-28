@@ -57,7 +57,7 @@ if($Case -eq 'saved-incompatible-hydrology'){
     Copy-Item -LiteralPath $SavedWorld -Destination $save
 }
 $standard=$Case -eq 'standard-incompatible-hydrology'
-$wc=@{worldWidth='256000';worldLength='102400';startingClimate='temperate';gameMode='creative';earthWorldSize='256000';
+$wc=@{worldWidth='256000';worldLength='102400';worldHeight='512';startingClimate='temperate';gameMode='creative';earthWorldSize='256000';
     earthSpawn='riga';earthVerticalBudget='110';earthHeightCurve='log1000';earthWeather='earth'}
 $config=@{ServerName="Earth required mods $Case";Ip='127.0.0.1';Port=$Port;Upnp=$false;AdvertiseServer=$false;MaxClients=1;
     DefaultRoleCode='crplayer';Roles=@(@{Code='crplayer';Name='Test player';PrivilegeLevel=100;DefaultGameMode=2;Color='Green';Privileges=@('chat','build','useblock','controlserver')});

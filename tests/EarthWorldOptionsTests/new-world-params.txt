@@ -1,336 +1,346 @@
 # data: referee=2 courses=5 climatefix=4 weather=bc9ea5a04cb1bc1d coarse=True outlets=True works=True perennial=True penman=True rain=True summits=True glaciers=True
-earth-200 | as the style has it | A9CD86B5D418AC68
-earth-200 | tab rocks groundcolumns, ores maps | 7103A27C37BDE484
-earth-200 | tab rocks regional, ores vanilla | 7103A27C37BDE484
-earth-200 | tab rocks regional, ores maps | 7103A27C37BDE484
-earth-200 | tab rocks vanilla, ores vanilla | A9CD86B5D418AC68
-earth-200 | tab rocks vanilla, ores maps | A9CD86B5D418AC68
-earth-200 | tab only the old rocks-and-ores key regional | 7103A27C37BDE484
-earth-200 | tab only the old rocks-and-ores key groundcolumns | 7103A27C37BDE484
-earth-200 | tab only the old rocks-and-ores key vanilla | A9CD86B5D418AC68
-earth-200 | tab no rocks or ores key | 7103A27C37BDE484
-earth-200 | tab nature vanilla | C5A0CDA4FFE4A1B1
-earth-200 | tab no nature key, old animals vanilla | 11BED417711D581A
-earth-200 | tab no nature key | A9CD86B5D418AC68
-earth-200 | tab biomes vanilla | 7CD3D1F487CB877A
-earth-200 | tab nature and biomes vanilla | 80F5E40FD5D1F16B
-earth-200 | tab weather vanilla | AF32FB446BDB3FBC
-earth-200 | tab rain 0.5, storms 5 | 2EEA9C7AD0A59992
-earth-200 | tab rain not a number | A9CD86B5D418AC68
-earth-200 | tab elevation glo90 | A9CD86B5D418AC68
-earth-200 | tab elevation glo90coarse | BDEFE67608743D74
-earth-200 | tab elevation builtin | 9F9CBDD6AABA4BFE
-earth-200 | tab springs streams, ponds wetlands | 2C590BD29B8107DA
-earth-200 | tab springs and ponds vanilla, rapids off | 3325A7B9161998D3
-earth-200 | tab soil vanilla tiers | B2F4BED2F6FEAD0F
-earth-200 | tab soil realistic tiers | A9CD86B5D418AC68
-earth-200 | tab soil climate only | F3A1FA0B21A75199
-earth-200 | tab river width 50 % | 5E2FC8D33541E02E
-earth-200 | tab river width 200 % | F732AF120747AB82
-earth-200 | tab river width 1000 % | 636125066D3DC20E
-earth-200 | tab smallest stream 20 | 7926922313BCD062
-earth-200 | tab smallest stream 60 | 5230913B54A90C0B
-earth-200 | tab extinct animals, chickens by range | CE8795743FD037AB
-earth-200 | tab curve log250 | 2605C61846DE403D
-earth-200 | tab curve linear | F90038452E254DCA
-earth-200 | tab vertical budget 128 | 1A405730BDE973AF
-earth-200 | tab vertical budget 160 | AB544705F7E421E5
-earth-200 | tab height 512 | 17E4427C4E24C633
-earth-200 | tab summits off | 6AFCF2233EB2EFBE
-earth-200 | tab summits from 1000 m | 6D6910D5F4E8D521
-earth-200 | tab rock floor off | A9CD86B5D418AC68
-earth-200 | tab rock floor 128 | 895830E38E841297
-earth-200 | tab ground depth terrain | A9CD86B5D418AC68
-earth-200 | tab ground depth linear2000 | A9CD86B5D418AC68
-earth-200 | tab both canals | B91E1374C6924651
-earth-200 | tab both canals by the keys before 2.0.1 | B91E1374C6924651
-earth-200 | tab Suez only by the key before 2.0.1 | A097176C5C069CB1
-earth-200 | tab Panama only by the key before 2.0.1 | A4E7BEB390B58AA8
-earth-200 | earth.json rivers off | EF3AD5C98FB52E2A
-earth-200 | earth.json islands off | 5DD7B0876EC9F40F
-earth-200 | earth.json coasts off | A9CD86B5D418AC68
-earth-200 | earth.json seam gutter | 500AE47AE923D976
-earth-200 | earth.json regional trees off | E1F1FB5038F9AFB0
-earth-200 | earth.json regional geology off | A9CD86B5D418AC68
-earth-200 | earth.json ground columns off | A9CD86B5D418AC68
-earth-200 | earth.json regional ores on | A9CD86B5D418AC68
-earth-200 | earth.json regional fauna off, extinct animals | A9CD86B5D418AC68
-earth-200 | earth.json fauna ranges current | 31097F0AB6632964
-earth-200 | earth.json streams all | EE985A0E21A6522F
-earth-200 | earth.json streams none | 6A7B9810141CE9AE
-earth-200 | earth.json weather off, pace 2 | F1807F8B2D335834
-earth-200 | earth.json temperature range extended | AEF52F4653E43A3C
-earth-200 | earth.json detail scale not a number | A9CD86B5D418AC68
-earth-200 | earth.json land curve 0, gutter margin -5 | A9CD86B5D418AC68
-earth-200 | earth.json min island 4, coast cells 2000 | A9CD86B5D418AC68
-earth-200 | earth.json ores tuned | 7B1FE0A36BDE4243
-earth-200 | Hydrology query 2 | E677A025E5E36D0C
-earth-200 | Cylinder World without its Earth seam | 500AE47AE923D976
-earth | as the style has it | 59ECD7EE20509BDE
-earth | tab rocks groundcolumns, ores maps | A1B0F9BBF9EE24C5
-earth | tab rocks regional, ores vanilla | A1B0F9BBF9EE24C5
-earth | tab rocks regional, ores maps | A1B0F9BBF9EE24C5
-earth | tab rocks vanilla, ores vanilla | 59ECD7EE20509BDE
-earth | tab rocks vanilla, ores maps | 59ECD7EE20509BDE
-earth | tab only the old rocks-and-ores key regional | A1B0F9BBF9EE24C5
-earth | tab only the old rocks-and-ores key groundcolumns | A1B0F9BBF9EE24C5
-earth | tab only the old rocks-and-ores key vanilla | 59ECD7EE20509BDE
-earth | tab no rocks or ores key | A1B0F9BBF9EE24C5
-earth | tab nature vanilla | F365A093EDC7741D
-earth | tab no nature key, old animals vanilla | 7DC19F071AB814CD
-earth | tab no nature key | 59ECD7EE20509BDE
-earth | tab biomes vanilla | F33E847BE1B9E008
-earth | tab nature and biomes vanilla | 5E4140748393B036
-earth | tab weather vanilla | A2F2198AE6F75F7F
-earth | tab rain 0.5, storms 5 | FFAFE1A068670B99
-earth | tab rain not a number | 59ECD7EE20509BDE
-earth | tab elevation glo90 | 59ECD7EE20509BDE
-earth | tab elevation glo90coarse | 5E2C170690E51DCB
-earth | tab elevation builtin | E7AA7B187C648E3B
-earth | tab springs streams, ponds wetlands | 076ED7B09618C134
-earth | tab springs and ponds vanilla, rapids off | B276835B53FA485B
-earth | tab soil vanilla tiers | 5A358A1E9496C665
-earth | tab soil realistic tiers | 59ECD7EE20509BDE
-earth | tab soil climate only | 8C07140E6A448AC0
-earth | tab river width 50 % | 6CEB6F1F38768248
-earth | tab river width 200 % | 283444A845197963
-earth | tab river width 1000 % | 490D85B353ED6003
-earth | tab smallest stream 20 | 793BB8AA5C55ED77
-earth | tab smallest stream 60 | BACB39BEC46477F4
-earth | tab extinct animals, chickens by range | 1ED9D36CAD00DA49
-earth | tab curve log250 | A36CE2B78945CE57
-earth | tab curve linear | 52520403F5F40E91
-earth | tab vertical budget 128 | A0E7CF717A7BD579
-earth | tab vertical budget 160 | 864B682A06292461
-earth | tab height 512 | 8470BFCE5057F566
-earth | tab summits off | A578D5F6F8A32B3E
-earth | tab summits from 1000 m | 461C136484858FE9
-earth | tab rock floor off | 59ECD7EE20509BDE
-earth | tab rock floor 128 | 068432A10BCD7C77
-earth | tab ground depth terrain | 59ECD7EE20509BDE
-earth | tab ground depth linear2000 | 59ECD7EE20509BDE
-earth | tab both canals | 16A321CDDFDD360F
-earth | tab both canals by the keys before 2.0.1 | 16A321CDDFDD360F
-earth | tab Suez only by the key before 2.0.1 | 10DC1E62C71CF3F8
-earth | tab Panama only by the key before 2.0.1 | E699B03839873976
-earth | earth.json rivers off | 632C21F5E84A1C35
-earth | earth.json islands off | E3DEE2481DAB8E3D
-earth | earth.json coasts off | EDE7771D24FCD2B5
-earth | earth.json seam gutter | 6F9081EE3DA22413
-earth | earth.json regional trees off | 923B3FBDE4F9207F
-earth | earth.json regional geology off | 59ECD7EE20509BDE
-earth | earth.json ground columns off | 59ECD7EE20509BDE
-earth | earth.json regional ores on | 59ECD7EE20509BDE
-earth | earth.json regional fauna off, extinct animals | 59ECD7EE20509BDE
-earth | earth.json fauna ranges current | F0DE94565F1B72A7
-earth | earth.json streams all | F40A8FDEE6AF300C
-earth | earth.json streams none | 96A3C4C3C72A80CF
-earth | earth.json weather off, pace 2 | FEC2F2850057E193
-earth | earth.json temperature range extended | 8CC305492B5DF909
-earth | earth.json detail scale not a number | 59ECD7EE20509BDE
-earth | earth.json land curve 0, gutter margin -5 | 59ECD7EE20509BDE
-earth | earth.json min island 4, coast cells 2000 | EDE7771D24FCD2B5
-earth | earth.json ores tuned | 906AAC3ACDA085F5
-earth | Hydrology query 2 | 8AFD1B80D18A2611
-earth | Cylinder World without its Earth seam | 6F9081EE3DA22413
-earth-50 | as the style has it | E8202A29C43F9E36
-earth-50 | tab rocks groundcolumns, ores maps | 84E6716DA58A15CF
-earth-50 | tab rocks regional, ores vanilla | 84E6716DA58A15CF
-earth-50 | tab rocks regional, ores maps | 84E6716DA58A15CF
-earth-50 | tab rocks vanilla, ores vanilla | E8202A29C43F9E36
-earth-50 | tab rocks vanilla, ores maps | E8202A29C43F9E36
-earth-50 | tab only the old rocks-and-ores key regional | 84E6716DA58A15CF
-earth-50 | tab only the old rocks-and-ores key groundcolumns | 84E6716DA58A15CF
-earth-50 | tab only the old rocks-and-ores key vanilla | E8202A29C43F9E36
-earth-50 | tab no rocks or ores key | 84E6716DA58A15CF
-earth-50 | tab nature vanilla | 772693F7685FE33C
-earth-50 | tab no nature key, old animals vanilla | 266B0103232D001E
-earth-50 | tab no nature key | E8202A29C43F9E36
-earth-50 | tab biomes vanilla | 81BFCFA12F36D900
-earth-50 | tab nature and biomes vanilla | D62A77115B58330D
-earth-50 | tab weather vanilla | 51AD34ED1532B88B
-earth-50 | tab rain 0.5, storms 5 | 7E72E2A862B1D31A
-earth-50 | tab rain not a number | E8202A29C43F9E36
-earth-50 | tab elevation glo90 | E8202A29C43F9E36
-earth-50 | tab elevation glo90coarse | 96EAE098E8851A9E
-earth-50 | tab elevation builtin | BE4412B9F3F24C0D
-earth-50 | tab springs streams, ponds wetlands | 29253BCE67838D3C
-earth-50 | tab springs and ponds vanilla, rapids off | 2286517DC24310F4
-earth-50 | tab soil vanilla tiers | AD388FB8EB9A93E4
-earth-50 | tab soil realistic tiers | E8202A29C43F9E36
-earth-50 | tab soil climate only | 8FDD784ED96E93C8
-earth-50 | tab river width 50 % | B4F3BE66B316DC50
-earth-50 | tab river width 200 % | F99631A5441C0B25
-earth-50 | tab river width 1000 % | AC980DAE7663C289
-earth-50 | tab smallest stream 20 | 2C4C3FC5FFE2C764
-earth-50 | tab smallest stream 60 | F4BDA05B206EE79F
-earth-50 | tab extinct animals, chickens by range | 28756F756CF35211
-earth-50 | tab curve log250 | BB16254809ADE2B0
-earth-50 | tab curve linear | 1AE29150F4CB8A4A
-earth-50 | tab vertical budget 128 | 57398A2927F9AD8F
-earth-50 | tab vertical budget 160 | E1D3A1F47CD0529D
-earth-50 | tab height 512 | 46637819168504F7
-earth-50 | tab summits off | 1338C9627D4286F2
-earth-50 | tab summits from 1000 m | 609172C1E6A722F6
-earth-50 | tab rock floor off | E8202A29C43F9E36
-earth-50 | tab rock floor 128 | 3B290C3FA3869C5A
-earth-50 | tab ground depth terrain | E8202A29C43F9E36
-earth-50 | tab ground depth linear2000 | E8202A29C43F9E36
-earth-50 | tab both canals | B7555E4716D2A512
-earth-50 | tab both canals by the keys before 2.0.1 | B7555E4716D2A512
-earth-50 | tab Suez only by the key before 2.0.1 | 4A969DAB00A2588B
-earth-50 | tab Panama only by the key before 2.0.1 | CE387A812064FDC9
-earth-50 | earth.json rivers off | 1BC0050E7557AE3F
-earth-50 | earth.json islands off | 1AC17ADC7DE0DE6A
-earth-50 | earth.json coasts off | 71F571C3B7AC2F2C
-earth-50 | earth.json seam gutter | 1A2AA42293C41D44
-earth-50 | earth.json regional trees off | A1DCB87653962DE0
-earth-50 | earth.json regional geology off | E8202A29C43F9E36
-earth-50 | earth.json ground columns off | E8202A29C43F9E36
-earth-50 | earth.json regional ores on | E8202A29C43F9E36
-earth-50 | earth.json regional fauna off, extinct animals | E8202A29C43F9E36
-earth-50 | earth.json fauna ranges current | 553AF3ADE5A97750
-earth-50 | earth.json streams all | 34C618B8841F88DD
-earth-50 | earth.json streams none | EFC0CD363B2B7AAA
-earth-50 | earth.json weather off, pace 2 | 429DC232613AF67F
-earth-50 | earth.json temperature range extended | 823F0AE1A4C7622D
-earth-50 | earth.json detail scale not a number | E8202A29C43F9E36
-earth-50 | earth.json land curve 0, gutter margin -5 | E8202A29C43F9E36
-earth-50 | earth.json min island 4, coast cells 2000 | 71F571C3B7AC2F2C
-earth-50 | earth.json ores tuned | C5F490E25CC8BA67
-earth-50 | Hydrology query 2 | 560D77403BE3D5B9
-earth-50 | Cylinder World without its Earth seam | 1A2AA42293C41D44
-earth-25 | as the style has it | B33DE71D6DA768DC
-earth-25 | tab rocks groundcolumns, ores maps | 5DFC2FC0003A09ED
-earth-25 | tab rocks regional, ores vanilla | 5DFC2FC0003A09ED
-earth-25 | tab rocks regional, ores maps | 5DFC2FC0003A09ED
-earth-25 | tab rocks vanilla, ores vanilla | B33DE71D6DA768DC
-earth-25 | tab rocks vanilla, ores maps | B33DE71D6DA768DC
-earth-25 | tab only the old rocks-and-ores key regional | 5DFC2FC0003A09ED
-earth-25 | tab only the old rocks-and-ores key groundcolumns | 5DFC2FC0003A09ED
-earth-25 | tab only the old rocks-and-ores key vanilla | B33DE71D6DA768DC
-earth-25 | tab no rocks or ores key | 5DFC2FC0003A09ED
-earth-25 | tab nature vanilla | 4E1C56DE8998197F
-earth-25 | tab no nature key, old animals vanilla | DDED62ADB122B243
-earth-25 | tab no nature key | B33DE71D6DA768DC
-earth-25 | tab biomes vanilla | 62F36594348B40F9
-earth-25 | tab nature and biomes vanilla | 2EE14041BC169DCC
-earth-25 | tab weather vanilla | 41B73C056E7F8D51
-earth-25 | tab rain 0.5, storms 5 | 201B0EFA7E2C1EC7
-earth-25 | tab rain not a number | B33DE71D6DA768DC
-earth-25 | tab elevation glo90 | B33DE71D6DA768DC
-earth-25 | tab elevation glo90coarse | A450DD16478C77A0
-earth-25 | tab elevation builtin | A06536B177707CF8
-earth-25 | tab springs streams, ponds wetlands | 40D046A684FFD165
-earth-25 | tab springs and ponds vanilla, rapids off | DE4E644D26A847DC
-earth-25 | tab soil vanilla tiers | 330C5D2E91AAE125
-earth-25 | tab soil realistic tiers | B33DE71D6DA768DC
-earth-25 | tab soil climate only | F4A62858BCD5FA1B
-earth-25 | tab river width 50 % | AB4C35B7A34ACB03
-earth-25 | tab river width 200 % | B33DE71D6DA768DC
-earth-25 | tab river width 1000 % | 3EDA4DCFEC7DA650
-earth-25 | tab smallest stream 20 | 3C937C5242DC8F34
-earth-25 | tab smallest stream 60 | 3C937C5242DC8F34
-earth-25 | tab extinct animals, chickens by range | 6AE5695CA9C1144A
-earth-25 | tab curve log250 | 6EB77F109D95B0FA
-earth-25 | tab curve linear | B33DE71D6DA768DC
-earth-25 | tab vertical budget 128 | 2AFEAC9D204B4FFB
-earth-25 | tab vertical budget 160 | E641A93732716DB8
-earth-25 | tab height 512 | B33DE71D6DA768DC
-earth-25 | tab summits off | B55FC61428DB33F6
-earth-25 | tab summits from 1000 m | 4C4E89A2C6F11C46
-earth-25 | tab rock floor off | B33DE71D6DA768DC
-earth-25 | tab rock floor 128 | 1847824C9F5740A8
-earth-25 | tab ground depth terrain | B33DE71D6DA768DC
-earth-25 | tab ground depth linear2000 | B33DE71D6DA768DC
-earth-25 | tab both canals | 45ABE5C5500C8952
-earth-25 | tab both canals by the keys before 2.0.1 | 45ABE5C5500C8952
-earth-25 | tab Suez only by the key before 2.0.1 | EB0157C7D51A5FC1
-earth-25 | tab Panama only by the key before 2.0.1 | 504DE6DACF18DC4D
-earth-25 | earth.json rivers off | 2C4421BBC6786690
-earth-25 | earth.json islands off | 2E2EF5EEBBC6DC35
-earth-25 | earth.json coasts off | 5C7FB6ABF3A460CF
-earth-25 | earth.json seam gutter | 08CBA1DDDF295946
-earth-25 | earth.json regional trees off | E438619E1BEE4E6F
-earth-25 | earth.json regional geology off | B33DE71D6DA768DC
-earth-25 | earth.json ground columns off | B33DE71D6DA768DC
-earth-25 | earth.json regional ores on | B33DE71D6DA768DC
-earth-25 | earth.json regional fauna off, extinct animals | B33DE71D6DA768DC
-earth-25 | earth.json fauna ranges current | 703410A81B166A3A
-earth-25 | earth.json streams all | B33DE71D6DA768DC
-earth-25 | earth.json streams none | C2271555EA649D00
-earth-25 | earth.json weather off, pace 2 | 8B53DFA1A5334A6E
-earth-25 | earth.json temperature range extended | 4182249AD0117DD2
-earth-25 | earth.json detail scale not a number | B33DE71D6DA768DC
-earth-25 | earth.json land curve 0, gutter margin -5 | B33DE71D6DA768DC
-earth-25 | earth.json min island 4, coast cells 2000 | 5C7FB6ABF3A460CF
-earth-25 | earth.json ores tuned | 65089D0C2D8140FE
-earth-25 | Hydrology query 2 | D852B40527A8713C
-earth-25 | Cylinder World without its Earth seam | 08CBA1DDDF295946
-earth-10 | as the style has it | 154A54F88125131C
-earth-10 | tab rocks groundcolumns, ores maps | 2FFA18712A523A8C
-earth-10 | tab rocks regional, ores vanilla | 2FFA18712A523A8C
-earth-10 | tab rocks regional, ores maps | 2FFA18712A523A8C
-earth-10 | tab rocks vanilla, ores vanilla | 154A54F88125131C
-earth-10 | tab rocks vanilla, ores maps | 154A54F88125131C
-earth-10 | tab only the old rocks-and-ores key regional | 2FFA18712A523A8C
-earth-10 | tab only the old rocks-and-ores key groundcolumns | 2FFA18712A523A8C
-earth-10 | tab only the old rocks-and-ores key vanilla | 154A54F88125131C
-earth-10 | tab no rocks or ores key | 2FFA18712A523A8C
-earth-10 | tab nature vanilla | 679BBDD5B577C088
-earth-10 | tab no nature key, old animals vanilla | 6C757F5DD8A84421
-earth-10 | tab no nature key | 154A54F88125131C
-earth-10 | tab biomes vanilla | F83475C3A74A6BB2
-earth-10 | tab nature and biomes vanilla | 9C08E43DAA206565
-earth-10 | tab weather vanilla | E05FE0534E6B7EA0
-earth-10 | tab rain 0.5, storms 5 | 5CEF8B1981D63201
-earth-10 | tab rain not a number | 154A54F88125131C
-earth-10 | tab elevation glo90 | 154A54F88125131C
-earth-10 | tab elevation glo90coarse | 1CC56FD64B6F7D90
-earth-10 | tab elevation builtin | A1A0879A3D798271
-earth-10 | tab springs streams, ponds wetlands | B89498ACCDF50102
-earth-10 | tab springs and ponds vanilla, rapids off | 62E309E296A87566
-earth-10 | tab soil vanilla tiers | 1B3DD4AEE4A812CD
-earth-10 | tab soil realistic tiers | 154A54F88125131C
-earth-10 | tab soil climate only | E08523143DF90086
-earth-10 | tab river width 50 % | AB375E0F46744AB7
-earth-10 | tab river width 200 % | BF8B1DBF0B63441C
-earth-10 | tab river width 1000 % | 678E47654088EF6E
-earth-10 | tab smallest stream 20 | EA96D0D5D24CF60B
-earth-10 | tab smallest stream 60 | EA96D0D5D24CF60B
-earth-10 | tab extinct animals, chickens by range | 93487CD3EF6A73D6
-earth-10 | tab curve log250 | 6C197732561ECF34
-earth-10 | tab curve linear | 154A54F88125131C
-earth-10 | tab vertical budget 128 | BC24BB8DB0C52CDF
-earth-10 | tab vertical budget 160 | EEB8EE1A2BA89C33
-earth-10 | tab height 512 | CBC6FE138730D663
-earth-10 | tab summits off | E90A11A72164F3A3
-earth-10 | tab summits from 1000 m | 49E10DEDB180B23D
-earth-10 | tab rock floor off | F693626B48380DAB
-earth-10 | tab rock floor 128 | 6F7F45FD9431C95B
-earth-10 | tab ground depth terrain | 154A54F88125131C
-earth-10 | tab ground depth linear2000 | 154A54F88125131C
-earth-10 | tab both canals | CFB528DF44424970
-earth-10 | tab both canals by the keys before 2.0.1 | CFB528DF44424970
-earth-10 | tab Suez only by the key before 2.0.1 | 8005FF4CD2C2D6D9
-earth-10 | tab Panama only by the key before 2.0.1 | DC6E7AE81408466D
-earth-10 | earth.json rivers off | 694B0EA02E6EB12E
-earth-10 | earth.json islands off | 8B475F7DEEC09F19
-earth-10 | earth.json coasts off | A6A6B8BF035CF7C0
-earth-10 | earth.json seam gutter | EA374197ED664975
-earth-10 | earth.json regional trees off | FC1E398A4D95FAB4
-earth-10 | earth.json regional geology off | 154A54F88125131C
-earth-10 | earth.json ground columns off | 154A54F88125131C
-earth-10 | earth.json regional ores on | 154A54F88125131C
-earth-10 | earth.json regional fauna off, extinct animals | 154A54F88125131C
-earth-10 | earth.json fauna ranges current | 7B696DF65C90166C
-earth-10 | earth.json streams all | 154A54F88125131C
-earth-10 | earth.json streams none | 6842191711C9B307
-earth-10 | earth.json weather off, pace 2 | 9E3A33218F1F4B6F
-earth-10 | earth.json temperature range extended | 1F12F36707F1D13F
-earth-10 | earth.json detail scale not a number | 154A54F88125131C
-earth-10 | earth.json land curve 0, gutter margin -5 | 154A54F88125131C
-earth-10 | earth.json min island 4, coast cells 2000 | A6A6B8BF035CF7C0
-earth-10 | earth.json ores tuned | B5BEA0001EBCD484
-earth-10 | Hydrology query 2 | 3BFB518A97214F28
-earth-10 | Cylinder World without its Earth seam | EA374197ED664975
+earth-200 | as the style has it | 6C5FE7408BF9BF11
+earth-200 | tab rocks groundcolumns, ores maps | F2F8B786D7B066A3
+earth-200 | tab rocks regional, ores vanilla | 9311701819EF696E
+earth-200 | tab rocks regional, ores maps | A5F69C3D5F46A469
+earth-200 | tab rocks vanilla, ores vanilla | 6C5FE7408BF9BF11
+earth-200 | tab rocks vanilla, ores maps | 6C5FE7408BF9BF11
+earth-200 | tab rocks regional, ores realbauxite | A5F69C3D5F46A469
+earth-200 | tab rocks vanilla, ores realbauxite | 6C5FE7408BF9BF11
+earth-200 | tab only the old rocks-and-ores key regional | A5F69C3D5F46A469
+earth-200 | tab only the old rocks-and-ores key groundcolumns | F2F8B786D7B066A3
+earth-200 | tab only the old rocks-and-ores key vanilla | 6C5FE7408BF9BF11
+earth-200 | tab no rocks or ores key | A5F69C3D5F46A469
+earth-200 | tab nature vanilla | 4DA42039E8463C98
+earth-200 | tab no nature key, old animals vanilla | B15556D50064702D
+earth-200 | tab no nature key | 6C5FE7408BF9BF11
+earth-200 | tab biomes vanilla | D2B31DC42ED0B39D
+earth-200 | tab nature and biomes vanilla | C69FFFB31A692A3A
+earth-200 | tab weather vanilla | 8A70F50F1EC25974
+earth-200 | tab rain 0.5, storms 5 | 53973263DCA7615F
+earth-200 | tab rain not a number | 6C5FE7408BF9BF11
+earth-200 | tab elevation glo90 | 6C5FE7408BF9BF11
+earth-200 | tab elevation glo90coarse | B1C0BDCC5088EC5F
+earth-200 | tab elevation builtin | A602E65F5024170F
+earth-200 | tab springs streams, ponds wetlands | 4F33B483673F5E8E
+earth-200 | tab springs and ponds vanilla, rapids off | 2EADDBCE833DC543
+earth-200 | tab soil vanilla tiers | 6D9590C5932970B9
+earth-200 | tab soil realistic tiers | 6C5FE7408BF9BF11
+earth-200 | tab soil climate only | 4AC13EF6480A2478
+earth-200 | tab river width 50 % | A92A7182705A54E5
+earth-200 | tab river width 200 % | F4F8E07CA607B837
+earth-200 | tab river width 1000 % | 5AE6F1FD930A3C3C
+earth-200 | tab smallest stream 20 | 0D4DD0424B1F22C9
+earth-200 | tab smallest stream 60 | F0DEA942E26A3D80
+earth-200 | tab extinct animals, chickens by range | CFAFC1A5904BFC22
+earth-200 | tab curve log250 | FD167E0379BD3A61
+earth-200 | tab curve linear | 7F9F735DBB6122F3
+earth-200 | tab vertical budget 128 | 856ECBF0FB89BC17
+earth-200 | tab vertical budget 160 | 762A9AD5B99D28EC
+earth-200 | tab height 512 | D71672D5F2318FFB
+earth-200 | tab summits off | 9C8B30331342C780
+earth-200 | tab summits from 1000 m | 744B07D72926D328
+earth-200 | tab rock floor off | 6C5FE7408BF9BF11
+earth-200 | tab rock floor 128 | 6C5EE287DD19E44E
+earth-200 | tab ground depth terrain | 6C5FE7408BF9BF11
+earth-200 | tab ground depth linear2000 | 6C5FE7408BF9BF11
+earth-200 | tab both canals | D1F78665B16C984C
+earth-200 | tab both canals by the keys before 2.0.1 | D1F78665B16C984C
+earth-200 | tab Suez only by the key before 2.0.1 | 2BC12D06BEE2EB82
+earth-200 | tab Panama only by the key before 2.0.1 | 57719C20AA427300
+earth-200 | earth.json rivers off | 2CCE7B00B4C6595C
+earth-200 | earth.json islands off | B9BA8AB13B079764
+earth-200 | earth.json coasts off | 6C5FE7408BF9BF11
+earth-200 | earth.json seam gutter | A741215E5490EDED
+earth-200 | earth.json regional trees off | E6D97A5A850E495C
+earth-200 | earth.json regional geology off | 6C5FE7408BF9BF11
+earth-200 | earth.json ground columns off | 6C5FE7408BF9BF11
+earth-200 | earth.json regional ores on | 6C5FE7408BF9BF11
+earth-200 | earth.json regional fauna off, extinct animals | 6C5FE7408BF9BF11
+earth-200 | earth.json fauna ranges current | C38E25F8CBD37B51
+earth-200 | earth.json streams all | 484E0F48E274F2D8
+earth-200 | earth.json streams none | 90F7329861329DC7
+earth-200 | earth.json weather off, pace 2 | 5C9942B2C689D848
+earth-200 | earth.json temperature range extended | B5BC5D5A99663F02
+earth-200 | earth.json detail scale not a number | 6C5FE7408BF9BF11
+earth-200 | earth.json land curve 0, gutter margin -5 | 6C5FE7408BF9BF11
+earth-200 | earth.json min island 4, coast cells 2000 | 6C5FE7408BF9BF11
+earth-200 | earth.json ores tuned | 09B145E693BB43EE
+earth-200 | Hydrology query 2 | 6836A84E2D870A05
+earth-200 | Cylinder World without its Earth seam | A741215E5490EDED
+earth | as the style has it | 0668ABAB5763E094
+earth | tab rocks groundcolumns, ores maps | C61DF8B8ED30AB6D
+earth | tab rocks regional, ores vanilla | 0918F9AF442030C0
+earth | tab rocks regional, ores maps | DEC56DC60371A5C2
+earth | tab rocks vanilla, ores vanilla | 0668ABAB5763E094
+earth | tab rocks vanilla, ores maps | 0668ABAB5763E094
+earth | tab rocks regional, ores realbauxite | DEC56DC60371A5C2
+earth | tab rocks vanilla, ores realbauxite | 0668ABAB5763E094
+earth | tab only the old rocks-and-ores key regional | DEC56DC60371A5C2
+earth | tab only the old rocks-and-ores key groundcolumns | C61DF8B8ED30AB6D
+earth | tab only the old rocks-and-ores key vanilla | 0668ABAB5763E094
+earth | tab no rocks or ores key | DEC56DC60371A5C2
+earth | tab nature vanilla | A92E0FE4F2032F65
+earth | tab no nature key, old animals vanilla | 9CB90D6323112F68
+earth | tab no nature key | 0668ABAB5763E094
+earth | tab biomes vanilla | 5CFEED5693C9C0EB
+earth | tab nature and biomes vanilla | EF86582279962B49
+earth | tab weather vanilla | C746A68AD44B62D5
+earth | tab rain 0.5, storms 5 | 14EDB1D6B7A872F5
+earth | tab rain not a number | 0668ABAB5763E094
+earth | tab elevation glo90 | 0668ABAB5763E094
+earth | tab elevation glo90coarse | F5BB7336371E9C58
+earth | tab elevation builtin | 789BD5E6056A8004
+earth | tab springs streams, ponds wetlands | E4CF572309943DCB
+earth | tab springs and ponds vanilla, rapids off | 261B54EBCE8D764A
+earth | tab soil vanilla tiers | 5BBB19B750CD210D
+earth | tab soil realistic tiers | 0668ABAB5763E094
+earth | tab soil climate only | E5E6ED8A06F1F1F1
+earth | tab river width 50 % | 6768EF5E24E3BAF2
+earth | tab river width 200 % | A8AAACE2D1462916
+earth | tab river width 1000 % | AA3EBEC1C0CBB9C0
+earth | tab smallest stream 20 | 3F8E4E1C613E5FEC
+earth | tab smallest stream 60 | 9380A64C3001DDF5
+earth | tab extinct animals, chickens by range | E9C65BCB67B083E3
+earth | tab curve log250 | 1849EC8C880F6E94
+earth | tab curve linear | 5F556C345019154D
+earth | tab vertical budget 128 | 17793CEE8CCA37FB
+earth | tab vertical budget 160 | 7673AED772E2F59C
+earth | tab height 512 | 2D6BCAA9EEE4AE19
+earth | tab summits off | 30981DC8DD591D7F
+earth | tab summits from 1000 m | 2996A5A9A72FB8CE
+earth | tab rock floor off | 0668ABAB5763E094
+earth | tab rock floor 128 | DF6CCEE1B0C9AF11
+earth | tab ground depth terrain | 0668ABAB5763E094
+earth | tab ground depth linear2000 | 0668ABAB5763E094
+earth | tab both canals | 9C84AE7E41F24B9C
+earth | tab both canals by the keys before 2.0.1 | 9C84AE7E41F24B9C
+earth | tab Suez only by the key before 2.0.1 | B4BBDCCF08C7586C
+earth | tab Panama only by the key before 2.0.1 | 0071B826ACF8B25D
+earth | earth.json rivers off | 5B9574220AA69E70
+earth | earth.json islands off | A2C8F0AF86C0F271
+earth | earth.json coasts off | 85D79A5B10A5DA47
+earth | earth.json seam gutter | F8CB68ECBF6386FC
+earth | earth.json regional trees off | 8439C14406E577C6
+earth | earth.json regional geology off | 0668ABAB5763E094
+earth | earth.json ground columns off | 0668ABAB5763E094
+earth | earth.json regional ores on | 0668ABAB5763E094
+earth | earth.json regional fauna off, extinct animals | 0668ABAB5763E094
+earth | earth.json fauna ranges current | 8FF8E6C45618461D
+earth | earth.json streams all | 2E053F0D1609DF53
+earth | earth.json streams none | E551D1A7D8932A4F
+earth | earth.json weather off, pace 2 | F1656E118BBE8910
+earth | earth.json temperature range extended | 9060B9CEDAB75073
+earth | earth.json detail scale not a number | 0668ABAB5763E094
+earth | earth.json land curve 0, gutter margin -5 | 0668ABAB5763E094
+earth | earth.json min island 4, coast cells 2000 | 85D79A5B10A5DA47
+earth | earth.json ores tuned | 67270C406DE65E99
+earth | Hydrology query 2 | B90340494DB808F7
+earth | Cylinder World without its Earth seam | F8CB68ECBF6386FC
+earth-50 | as the style has it | 4DD15AD81442DA9F
+earth-50 | tab rocks groundcolumns, ores maps | 95EC8527653A250A
+earth-50 | tab rocks regional, ores vanilla | 56F7FDDE2BA59224
+earth-50 | tab rocks regional, ores maps | 2A929101C366DCF0
+earth-50 | tab rocks vanilla, ores vanilla | 4DD15AD81442DA9F
+earth-50 | tab rocks vanilla, ores maps | 4DD15AD81442DA9F
+earth-50 | tab rocks regional, ores realbauxite | 2A929101C366DCF0
+earth-50 | tab rocks vanilla, ores realbauxite | 4DD15AD81442DA9F
+earth-50 | tab only the old rocks-and-ores key regional | 2A929101C366DCF0
+earth-50 | tab only the old rocks-and-ores key groundcolumns | 95EC8527653A250A
+earth-50 | tab only the old rocks-and-ores key vanilla | 4DD15AD81442DA9F
+earth-50 | tab no rocks or ores key | 2A929101C366DCF0
+earth-50 | tab nature vanilla | 55A98AACD9C4F9AD
+earth-50 | tab no nature key, old animals vanilla | FF881386C4B772F6
+earth-50 | tab no nature key | 4DD15AD81442DA9F
+earth-50 | tab biomes vanilla | 2893E190BE5A608D
+earth-50 | tab nature and biomes vanilla | A150ED6A6C57B809
+earth-50 | tab weather vanilla | BE903688CED6C844
+earth-50 | tab rain 0.5, storms 5 | 144E0F0C1BE65CB6
+earth-50 | tab rain not a number | 4DD15AD81442DA9F
+earth-50 | tab elevation glo90 | 4DD15AD81442DA9F
+earth-50 | tab elevation glo90coarse | 8D09E5618212C1F9
+earth-50 | tab elevation builtin | 67E1EBFAD6B71153
+earth-50 | tab springs streams, ponds wetlands | 9475EAEEA92700A8
+earth-50 | tab springs and ponds vanilla, rapids off | 94F7223B2BC08FDF
+earth-50 | tab soil vanilla tiers | 2E8410124C86B299
+earth-50 | tab soil realistic tiers | 4DD15AD81442DA9F
+earth-50 | tab soil climate only | BF522B093D0AC1E0
+earth-50 | tab river width 50 % | 7E6CB8F4D028D0F1
+earth-50 | tab river width 200 % | 6A0F2F813102EE25
+earth-50 | tab river width 1000 % | D7BFCB0A6129DB30
+earth-50 | tab smallest stream 20 | A96DFDB1083E6E64
+earth-50 | tab smallest stream 60 | E8870E87A770D274
+earth-50 | tab extinct animals, chickens by range | 8DB516214448202E
+earth-50 | tab curve log250 | 0D00A43C65CA7340
+earth-50 | tab curve linear | 3E7B927BA9120FAC
+earth-50 | tab vertical budget 128 | 571B6A09F2C3E4A1
+earth-50 | tab vertical budget 160 | 2F1229AA2C47F052
+earth-50 | tab height 512 | 6E0900942B46EE26
+earth-50 | tab summits off | 6C6668448B4E5DBF
+earth-50 | tab summits from 1000 m | 4A64E72C32A8C647
+earth-50 | tab rock floor off | 4DD15AD81442DA9F
+earth-50 | tab rock floor 128 | D1AE610E3D6B9E3B
+earth-50 | tab ground depth terrain | 4DD15AD81442DA9F
+earth-50 | tab ground depth linear2000 | 4DD15AD81442DA9F
+earth-50 | tab both canals | 445660F3B94BC147
+earth-50 | tab both canals by the keys before 2.0.1 | 445660F3B94BC147
+earth-50 | tab Suez only by the key before 2.0.1 | 209268CFCDF931BE
+earth-50 | tab Panama only by the key before 2.0.1 | 2FF2A7A0C4DD4095
+earth-50 | earth.json rivers off | F7956007CEB4D29C
+earth-50 | earth.json islands off | 09D28ECF1ECA0E21
+earth-50 | earth.json coasts off | 41128F9E926BEC97
+earth-50 | earth.json seam gutter | 80D89B7D39F70A89
+earth-50 | earth.json regional trees off | 93492099239BBCAF
+earth-50 | earth.json regional geology off | 4DD15AD81442DA9F
+earth-50 | earth.json ground columns off | 4DD15AD81442DA9F
+earth-50 | earth.json regional ores on | 4DD15AD81442DA9F
+earth-50 | earth.json regional fauna off, extinct animals | 4DD15AD81442DA9F
+earth-50 | earth.json fauna ranges current | 662754302B11F6B3
+earth-50 | earth.json streams all | DEC59042CF08BDF6
+earth-50 | earth.json streams none | 06B268C21E8A4C65
+earth-50 | earth.json weather off, pace 2 | 2FDB136BBF4F72BE
+earth-50 | earth.json temperature range extended | F9A8F2326F7C1A62
+earth-50 | earth.json detail scale not a number | 4DD15AD81442DA9F
+earth-50 | earth.json land curve 0, gutter margin -5 | 4DD15AD81442DA9F
+earth-50 | earth.json min island 4, coast cells 2000 | 41128F9E926BEC97
+earth-50 | earth.json ores tuned | 72A4621B7FB1D443
+earth-50 | Hydrology query 2 | 5E3616895610649B
+earth-50 | Cylinder World without its Earth seam | 80D89B7D39F70A89
+earth-25 | as the style has it | 0068CBCED4698398
+earth-25 | tab rocks groundcolumns, ores maps | 68CDE1305981A8C7
+earth-25 | tab rocks regional, ores vanilla | 2332DD438A3C0B60
+earth-25 | tab rocks regional, ores maps | A4DF95D4B85F983F
+earth-25 | tab rocks vanilla, ores vanilla | 0068CBCED4698398
+earth-25 | tab rocks vanilla, ores maps | 0068CBCED4698398
+earth-25 | tab rocks regional, ores realbauxite | A4DF95D4B85F983F
+earth-25 | tab rocks vanilla, ores realbauxite | 0068CBCED4698398
+earth-25 | tab only the old rocks-and-ores key regional | A4DF95D4B85F983F
+earth-25 | tab only the old rocks-and-ores key groundcolumns | 68CDE1305981A8C7
+earth-25 | tab only the old rocks-and-ores key vanilla | 0068CBCED4698398
+earth-25 | tab no rocks or ores key | A4DF95D4B85F983F
+earth-25 | tab nature vanilla | 73170AE43569FE5A
+earth-25 | tab no nature key, old animals vanilla | 6711F0F8A94C261F
+earth-25 | tab no nature key | 0068CBCED4698398
+earth-25 | tab biomes vanilla | 622298E52488226C
+earth-25 | tab nature and biomes vanilla | 5E891376A7454714
+earth-25 | tab weather vanilla | 0847AF83A983B2B9
+earth-25 | tab rain 0.5, storms 5 | F5A39F2F20605B1B
+earth-25 | tab rain not a number | 0068CBCED4698398
+earth-25 | tab elevation glo90 | 0068CBCED4698398
+earth-25 | tab elevation glo90coarse | 60E5A2BF8DDA60AB
+earth-25 | tab elevation builtin | 81D5E5903864DE68
+earth-25 | tab springs streams, ponds wetlands | CEACE1ED2814AD64
+earth-25 | tab springs and ponds vanilla, rapids off | F509BF72E6DE3A83
+earth-25 | tab soil vanilla tiers | D3DC55031E9C2C72
+earth-25 | tab soil realistic tiers | 0068CBCED4698398
+earth-25 | tab soil climate only | 26288090B895E884
+earth-25 | tab river width 50 % | 2A7115360710E786
+earth-25 | tab river width 200 % | 0068CBCED4698398
+earth-25 | tab river width 1000 % | 149D785D628E43FF
+earth-25 | tab smallest stream 20 | 71923A9B5CD454B0
+earth-25 | tab smallest stream 60 | 71923A9B5CD454B0
+earth-25 | tab extinct animals, chickens by range | E7C5AEC9B822E313
+earth-25 | tab curve log250 | DCB8DC1FFC546345
+earth-25 | tab curve linear | 0068CBCED4698398
+earth-25 | tab vertical budget 128 | 4AECE2665F4EEDE4
+earth-25 | tab vertical budget 160 | EAEA729C75F22E63
+earth-25 | tab height 512 | 0068CBCED4698398
+earth-25 | tab summits off | F6DE7D257345062C
+earth-25 | tab summits from 1000 m | 9A6B4F9376D71A60
+earth-25 | tab rock floor off | 0068CBCED4698398
+earth-25 | tab rock floor 128 | 2C2BF4F723E39FA0
+earth-25 | tab ground depth terrain | 0068CBCED4698398
+earth-25 | tab ground depth linear2000 | 0068CBCED4698398
+earth-25 | tab both canals | 98D899190AD864E8
+earth-25 | tab both canals by the keys before 2.0.1 | 98D899190AD864E8
+earth-25 | tab Suez only by the key before 2.0.1 | E239E10E2C0B27C8
+earth-25 | tab Panama only by the key before 2.0.1 | 36D169EEF58B503F
+earth-25 | earth.json rivers off | A35E7BD8711BC9ED
+earth-25 | earth.json islands off | 8E59A2E1CBFC90F6
+earth-25 | earth.json coasts off | DB2FDD90A193E915
+earth-25 | earth.json seam gutter | 3E17148220D49033
+earth-25 | earth.json regional trees off | FA5C499B08086692
+earth-25 | earth.json regional geology off | 0068CBCED4698398
+earth-25 | earth.json ground columns off | 0068CBCED4698398
+earth-25 | earth.json regional ores on | 0068CBCED4698398
+earth-25 | earth.json regional fauna off, extinct animals | 0068CBCED4698398
+earth-25 | earth.json fauna ranges current | 4773C909F23E84AF
+earth-25 | earth.json streams all | 0068CBCED4698398
+earth-25 | earth.json streams none | 8AA10E6D67091199
+earth-25 | earth.json weather off, pace 2 | AB4496F9BBF66F89
+earth-25 | earth.json temperature range extended | EE905EEA16AED040
+earth-25 | earth.json detail scale not a number | 0068CBCED4698398
+earth-25 | earth.json land curve 0, gutter margin -5 | 0068CBCED4698398
+earth-25 | earth.json min island 4, coast cells 2000 | DB2FDD90A193E915
+earth-25 | earth.json ores tuned | 829A78FC4DF3D7F1
+earth-25 | Hydrology query 2 | 1C97A4C8952CF5AA
+earth-25 | Cylinder World without its Earth seam | 3E17148220D49033
+earth-10 | as the style has it | 897BAECF6A6802F6
+earth-10 | tab rocks groundcolumns, ores maps | 800DA20AFD21DC76
+earth-10 | tab rocks regional, ores vanilla | 974740149493724D
+earth-10 | tab rocks regional, ores maps | 653A94C6D6DA400D
+earth-10 | tab rocks vanilla, ores vanilla | 897BAECF6A6802F6
+earth-10 | tab rocks vanilla, ores maps | 897BAECF6A6802F6
+earth-10 | tab rocks regional, ores realbauxite | 653A94C6D6DA400D
+earth-10 | tab rocks vanilla, ores realbauxite | 897BAECF6A6802F6
+earth-10 | tab only the old rocks-and-ores key regional | 653A94C6D6DA400D
+earth-10 | tab only the old rocks-and-ores key groundcolumns | 800DA20AFD21DC76
+earth-10 | tab only the old rocks-and-ores key vanilla | 897BAECF6A6802F6
+earth-10 | tab no rocks or ores key | 653A94C6D6DA400D
+earth-10 | tab nature vanilla | 65A1FD8F057118A7
+earth-10 | tab no nature key, old animals vanilla | 33857A82EAEFC0CB
+earth-10 | tab no nature key | 897BAECF6A6802F6
+earth-10 | tab biomes vanilla | 93445D8013321EB2
+earth-10 | tab nature and biomes vanilla | BC570721996DE1C3
+earth-10 | tab weather vanilla | 31F420EBF75906AE
+earth-10 | tab rain 0.5, storms 5 | E0D737EEC97EFFD0
+earth-10 | tab rain not a number | 897BAECF6A6802F6
+earth-10 | tab elevation glo90 | 897BAECF6A6802F6
+earth-10 | tab elevation glo90coarse | 431B5D565A32BB04
+earth-10 | tab elevation builtin | 785A67C7F2F10F61
+earth-10 | tab springs streams, ponds wetlands | 5691A26DE89B9229
+earth-10 | tab springs and ponds vanilla, rapids off | F0EE466985167AEB
+earth-10 | tab soil vanilla tiers | D7031883CA030A6F
+earth-10 | tab soil realistic tiers | 897BAECF6A6802F6
+earth-10 | tab soil climate only | 5F80CC394AAF7EAA
+earth-10 | tab river width 50 % | 4A95402C52F568BE
+earth-10 | tab river width 200 % | 5084B22E79D63AED
+earth-10 | tab river width 1000 % | DA27347DA1A94932
+earth-10 | tab smallest stream 20 | C0227CD82F954672
+earth-10 | tab smallest stream 60 | C0227CD82F954672
+earth-10 | tab extinct animals, chickens by range | 5951DCBD3F6C8371
+earth-10 | tab curve log250 | 98E86C42D07F3147
+earth-10 | tab curve linear | 897BAECF6A6802F6
+earth-10 | tab vertical budget 128 | C22482BF74F5499A
+earth-10 | tab vertical budget 160 | 55715CC4B88C4F8B
+earth-10 | tab height 512 | 713239B509D3F050
+earth-10 | tab summits off | A90D5A147A64E01B
+earth-10 | tab summits from 1000 m | C4C00BC67E689412
+earth-10 | tab rock floor off | 33C2DCBDC1EEF57B
+earth-10 | tab rock floor 128 | FC946D542BF74147
+earth-10 | tab ground depth terrain | 897BAECF6A6802F6
+earth-10 | tab ground depth linear2000 | 897BAECF6A6802F6
+earth-10 | tab both canals | D0E0834FCF159DC8
+earth-10 | tab both canals by the keys before 2.0.1 | D0E0834FCF159DC8
+earth-10 | tab Suez only by the key before 2.0.1 | 90A0957BFD3FEBF7
+earth-10 | tab Panama only by the key before 2.0.1 | 50112A68F33A75B5
+earth-10 | earth.json rivers off | 4AFA5C108D0E4291
+earth-10 | earth.json islands off | 646DEC113728F6C1
+earth-10 | earth.json coasts off | 749963378FCCE10B
+earth-10 | earth.json seam gutter | BA699DC38AB68A5F
+earth-10 | earth.json regional trees off | 50A5DD65A263461F
+earth-10 | earth.json regional geology off | 897BAECF6A6802F6
+earth-10 | earth.json ground columns off | 897BAECF6A6802F6
+earth-10 | earth.json regional ores on | 897BAECF6A6802F6
+earth-10 | earth.json regional fauna off, extinct animals | 897BAECF6A6802F6
+earth-10 | earth.json fauna ranges current | 208D918040C1B663
+earth-10 | earth.json streams all | 897BAECF6A6802F6
+earth-10 | earth.json streams none | B6D743581FB97DD3
+earth-10 | earth.json weather off, pace 2 | EA4B620B906F6E4E
+earth-10 | earth.json temperature range extended | 3AB180103C8D26F3
+earth-10 | earth.json detail scale not a number | 897BAECF6A6802F6
+earth-10 | earth.json land curve 0, gutter margin -5 | 897BAECF6A6802F6
+earth-10 | earth.json min island 4, coast cells 2000 | 749963378FCCE10B
+earth-10 | earth.json ores tuned | 1FA20E82A7687B4B
+earth-10 | Hydrology query 2 | 151F737B14CFB628
+earth-10 | Cylinder World without its Earth seam | BA699DC38AB68A5F

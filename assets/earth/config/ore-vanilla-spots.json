@@ -1,0 +1,354 @@
+{
+ "says": "What a spot of vanilla's ore map holds: ore blocks per chunk where the map is full and the rock is right, and how many maps vanilla draws for the ore. For ores Earth adds: Earth's deposits of today. deposits: what a world with real ores leaves out of them. Measured from the game's files (1.23.0-pre.4) by tools/ore-types/vanilla_amounts.py.",
+ "spots": {
+  "copper": {
+   "maps": 2,
+   "blocks": 2411.5,
+   "deposits": [
+    "nativecopper",
+    "malachite",
+    "chalcopyrite"
+   ]
+  },
+  "tin": {
+   "maps": 1,
+   "blocks": 280.2,
+   "deposits": [
+    "cassiterite"
+   ]
+  },
+  "iron": {
+   "maps": 3,
+   "blocks": 490.8,
+   "deposits": [
+    "limonite",
+    "hematite",
+    "magnetite"
+   ]
+  },
+  "coal": {
+   "maps": 3,
+   "blocks": 2286.1,
+   "deposits": [
+    "lignite",
+    "bituminouscoal",
+    "anthracite"
+   ]
+  },
+  "lead": {
+   "maps": 1,
+   "blocks": 996.8,
+   "deposits": [
+    "galena"
+   ]
+  },
+  "zinc": {
+   "maps": 1,
+   "blocks": 293.0,
+   "deposits": [
+    "sphalerite"
+   ]
+  },
+  "silver": {
+   "maps": 1,
+   "blocks": 223.3,
+   "deposits": [
+    "silver"
+   ]
+  },
+  "gold": {
+   "maps": 1,
+   "blocks": 64.6,
+   "deposits": [
+    "gold"
+   ]
+  },
+  "bismuth": {
+   "maps": 1,
+   "blocks": 382.8,
+   "deposits": [
+    "bismuthinite"
+   ]
+  },
+  "tungsten": {
+   "maps": 1,
+   "blocks": 63.9,
+   "deposits": [
+    "wolframite"
+   ]
+  },
+  "grey copper": {
+   "maps": 1,
+   "blocks": 383.1,
+   "deposits": [
+    "tetrahedrite"
+   ]
+  },
+  "chromium": {
+   "maps": 1,
+   "blocks": 112.4,
+   "deposits": [
+    "chromite"
+   ]
+  },
+  "nickel": {
+   "maps": 1,
+   "blocks": 326.9,
+   "deposits": [
+    "pentlandite"
+   ]
+  },
+  "titanium": {
+   "maps": 1,
+   "blocks": 95.8,
+   "deposits": [
+    "ilmenite"
+   ]
+  },
+  "manganese": {
+   "maps": 1,
+   "blocks": 263.1,
+   "deposits": [
+    "rhodochrosite"
+   ]
+  },
+  "mercury": {
+   "maps": 1,
+   "blocks": 95.9,
+   "deposits": [
+    "cinnabar"
+   ]
+  },
+  "platinum": {
+   "maps": 1,
+   "blocks": 290.7,
+   "deposits": [
+    "sperrylite"
+   ]
+  },
+  "white lead": {
+   "maps": 1,
+   "blocks": 931.5,
+   "deposits": [
+    "cerussite"
+   ]
+  },
+  "weathered zinc": {
+   "maps": 2,
+   "blocks": 283.6,
+   "deposits": [
+    "smithsonite",
+    "hemimorphite"
+   ]
+  },
+  "wulfenite": {
+   "maps": 1,
+   "blocks": 201.0,
+   "deposits": [
+    "wulfenite"
+   ]
+  },
+  "vanadinite": {
+   "maps": 1,
+   "blocks": 203.3,
+   "deposits": [
+    "vanadinite"
+   ]
+  },
+  "azurite": {
+   "maps": 1,
+   "blocks": 387.7,
+   "deposits": [
+    "azurite"
+   ]
+  },
+  "pyrite": {
+   "maps": 1,
+   "blocks": 1415.2,
+   "deposits": [
+    "pyrite"
+   ]
+  },
+  "fluorite": {
+   "maps": 1,
+   "blocks": 188.9,
+   "deposits": [
+    "fluorite"
+   ]
+  },
+  "graphite": {
+   "maps": 1,
+   "blocks": 575.1,
+   "deposits": [
+    "graphite"
+   ]
+  },
+  "sulfur": {
+   "maps": 1,
+   "blocks": 1434.2,
+   "deposits": [
+    "sulfur"
+   ]
+  },
+  "alum": {
+   "maps": 1,
+   "blocks": 126.7,
+   "deposits": [
+    "alum"
+   ]
+  },
+  "borax": {
+   "maps": 1,
+   "blocks": 571.0,
+   "deposits": [
+    "borax"
+   ]
+  },
+  "kernite": {
+   "maps": 1,
+   "blocks": 189.9,
+   "deposits": [
+    "kernite"
+   ]
+  },
+  "phosphorite": {
+   "maps": 1,
+   "blocks": 189.3,
+   "deposits": [
+    "phosphorite"
+   ]
+  },
+  "salt": {
+   "maps": 1,
+   "blocks": 8341.4,
+   "deposits": [
+    "halite"
+   ]
+  },
+  "potash": {
+   "maps": 1,
+   "blocks": 92.1,
+   "deposits": [
+    "sylvite"
+   ]
+  },
+  "gypsum": {
+   "maps": 1,
+   "blocks": 3860.2,
+   "deposits": [
+    "earth-gypsum"
+   ]
+  },
+  "lapis": {
+   "maps": 1,
+   "blocks": 178.1,
+   "deposits": [
+    "lapis"
+   ]
+  },
+  "diamond": {
+   "maps": 1,
+   "blocks": 82.4,
+   "deposits": [
+    "diamond"
+   ]
+  },
+  "emerald": {
+   "maps": 1,
+   "blocks": 32.6,
+   "deposits": [
+    "emerald"
+   ]
+  },
+  "topaz": {
+   "maps": 3,
+   "blocks": 10.6,
+   "deposits": [
+    "topazamber",
+    "topazblue",
+    "topazpink"
+   ]
+  },
+  "tourmaline": {
+   "maps": 4,
+   "blocks": 8.0,
+   "deposits": [
+    "tourmalinerubellite",
+    "tourmalineschorl",
+    "tourmalineverdelite",
+    "tourmalinewatermelon"
+   ]
+  },
+  "beryl": {
+   "maps": 2,
+   "blocks": 15.9,
+   "deposits": [
+    "berylaquamarine",
+    "berylbixbite"
+   ]
+  },
+  "ruby": {
+   "maps": 1,
+   "blocks": 31.9,
+   "deposits": [
+    "corundumruby"
+   ]
+  },
+  "sapphire": {
+   "maps": 1,
+   "blocks": 31.9,
+   "deposits": [
+    "corundumsapphire"
+   ]
+  },
+  "spinel": {
+   "maps": 1,
+   "blocks": 31.9,
+   "deposits": [
+    "spinelred"
+   ]
+  },
+  "garnet": {
+   "maps": 6,
+   "blocks": 5.3,
+   "deposits": [
+    "garnetalmandine",
+    "garnetandradite",
+    "garnetgrossular",
+    "garnetpyrope",
+    "garnetspessartine",
+    "garnetuvarovite"
+   ]
+  },
+  "peridot": {
+   "maps": 1,
+   "blocks": 140.2,
+   "deposits": [
+    "peridot"
+   ]
+  },
+  "marble": {
+   "maps": 3,
+   "blocks": 3317.1,
+   "deposits": [
+    "whitemarble",
+    "redmarble",
+    "greenmarble"
+   ]
+  },
+  "travertine": {
+   "maps": 1,
+   "blocks": 2095.8,
+   "deposits": [
+    "travertine"
+   ]
+  },
+  "obsidian": {
+   "maps": 1,
+   "blocks": 5642.0,
+   "deposits": [
+    "rock-obsidian"
+   ]
+  }
+ }
+}

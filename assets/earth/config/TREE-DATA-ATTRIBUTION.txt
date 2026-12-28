@@ -18,14 +18,14 @@ Biodiversity Information Standards (TDWG), World Geographical Scheme for Recordi
 Plant Distributions, 2nd edition (Brummitt, R.K. 2001); boundaries from
 https://github.com/tdwg/wgsrpd (geojson/level3.geojson; originally ArcView shapefiles
 provided by the Royal Botanic Gardens, Kew; GIS dataset by Justin Moat).
-LICENSING IS AN OPEN QUESTION. Open content on TDWG's website, including the WGSRPD
-standard page, is licensed CC BY 4.0, but the boundary files themselves carry no
-explicit licence: the github.com/tdwg/wgsrpd repository states none, and the file
-metadata (level3/master_meta_data.html) gives use constraints "None" while preserving
-the credit "copyright 1992-1997 ESRI, GMi, All Rights Reserved" for the base geography.
-Earth does not claim a licence for these boundaries. The simplified polygons
-(treeregions.json) are distributed pending clarification with TDWG / Royal Botanic
-Gardens, Kew, and may have to be replaced by boundaries under a known open licence.
+NO LICENCE STATED; USED WITH THIS CREDIT. TDWG publishes the boundary files openly, but
+the github.com/tdwg/wgsrpd repository states no licence for them (asked there in issue 14,
+without an answer). The file metadata (level3/master_meta_data.html) gives use constraints
+"None" and keeps the credit "copyright 1992-1997 ESRI, GMi, All Rights Reserved" for the
+base geography. Open content on TDWG's website, including the WGSRPD standard page, is
+licensed CC BY 4.0. Earth claims no licence for these boundaries and gives none for the
+simplified polygons in treeregions.json. If their owners object, they will be replaced by
+regions built from Natural Earth's countries and provinces (public domain).
 Changes: topology-preserving simplification at 0.015 degrees, coordinate rounding
 to five decimals, conversion to compact polygon rings and a runtime spatial index.
 

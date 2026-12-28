@@ -1,7 +1,8 @@
 param([switch]$VanillaOnly, [string]$GamePath = "$env:APPDATA\Vintagestory", [string]$ModsSource)
 # Starts an isolated self-test server (fresh profile under testruns\) with the Debug build of Earth and, unless
-# -VanillaOnly, the content mods of the pack. The self-test log lists regional tree selections per botanical
-# region, generator and tier (t1 native, t2 regional analogue, t3 climate fallback).
+# -VanillaOnly, the tree content mods (eight Floral Zones packs, Wildcraft Trees, Herbarium). The self-test log
+# lists regional tree selections per botanical region, generator and tier (t1 native, t2 regional analogue, t3
+# climate fallback).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $label = if ($VanillaOnly) { 'vanilla' } else { 'full' }
@@ -10,13 +11,15 @@ if (Test-Path -LiteralPath $run) { throw "Test directory already exists: $run" }
 New-Item -ItemType Directory -Path "$run\Mods", "$run\ModConfig", "$run\Saves" | Out-Null
 Copy-Item -LiteralPath "$root\bin\Debug\mod" -Destination "$run\Mods\earthmap" -Recurse
 if (!$VanillaOnly) {
-    # content mods: the pinned archives (default: the game's installed Mods folder, read-only)
+    # content mods: the newest zip of each (default: the game's installed Mods folder, read-only)
     if (!$ModsSource) { $ModsSource = "$env:APPDATA\VintagestoryData\Mods" }
-    $pack = Get-Content -LiteralPath "$root\modpack\pack-lock.json" -Raw | ConvertFrom-Json
-    foreach ($entry in $pack.mods) {
-        $source = Join-Path $ModsSource $entry.filename
-        if (!(Test-Path -LiteralPath $source)) { throw "Missing $($entry.filename) in $ModsSource" }
-        Copy-Item -LiteralPath $source -Destination "$run\Mods"
+    $contentMods = @('floralzonescaperegion', 'floralzonescaribbeanregion', 'floralzonescentralaustralianregion',
+        'floralzonescircumborealregion', 'floralzonescosmopolitanregion', 'floralzoneseastasiaticregion',
+        'floralzonesmediterraneanregion', 'floralzonesneozeylandicregion', 'wildcrafttree', 'herbarium')
+    foreach ($id in $contentMods) {
+        $source = Get-ChildItem -LiteralPath $ModsSource -Filter "$id*.zip" | Sort-Object Name | Select-Object -Last 1
+        if (!$source) { throw "Missing $id*.zip in $ModsSource" }
+        Copy-Item -LiteralPath $source.FullName -Destination "$run\Mods"
     }
 }
 $server = Get-Content -LiteralPath "$root\testserver\serverconfig.json" -Raw | ConvertFrom-Json

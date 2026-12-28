@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- (EA-0119, Codex's review of c14ca61b, P) The real-world fixtures' values computed by one Earth checkout's code: compiles
+       EarthRoot's src (Core, EarthParams and the builder, as the tests do) with FixtureSource's tests/RealWorlds (the fixtures
+       and FixtureValues, the same files for both sides). tools/Compare-BaseBranch.ps1 builds it once against 5125026b and once
+       against the branch tip, each from its own copy of this folder into its own output, and feeds both the same params
+       bytes. Not part of the mod or of Run-All. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>12</LangVersion><Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings><Optimize>true</Optimize><ServerGarbageCollection>true</ServerGarbageCollection>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>$(NoWarn);CS1591;CA1416</NoWarn>
+    <RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NetCoreRuntimeDir>$([System.IO.Directory]::GetDirectories('$(NetCoreRoot)shared\Microsoft.NETCore.App', '10.*')[0])</NetCoreRuntimeDir>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+    <UserRuntimeConfig>$(FixtureSource)\tests\RealWorlds\runtimeconfig.template.json</UserRuntimeConfig>
+  </PropertyGroup>
+  <Target Name="NeedRoots" BeforeTargets="BeforeBuild">
+    <Error Condition="'$(EarthRoot)' == '' or '$(FixtureSource)' == ''" Text="pass -p:EarthRoot=&lt;checkout to compile&gt; -p:FixtureSource=&lt;checkout whose tests/RealWorlds to use&gt;" />
+  </Target>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="$(FixtureSource)\tests\RealWorlds\RealWorlds.cs;$(FixtureSource)\tests\RealWorlds\FixtureValues.cs" />
+    <Compile Include="$(EarthRoot)\src\**\Core\**\*.cs" />
+    <!-- (SU-0013 B2, target.md 19) by name under src: B2 moves these to src/Root and splits WorldOptions.cs out of
+         EarthWorldOptions.cs; Compare-BaseBranch builds this against bases of either layout -->
+    <Compile Include="$(EarthRoot)\src\**\EarthParams.cs;$(EarthRoot)\src\**\EarthParams.Model.cs;$(EarthRoot)\src\**\EarthMapConfig.cs;$(EarthRoot)\src\**\EarthCrafting.cs;$(EarthRoot)\src\**\EarthWorldOptions.cs;$(EarthRoot)\src\**\EarthConfigStore.cs;$(EarthRoot)\src\**\WorldParamsBuilder.cs;$(EarthRoot)\src\**\WorldOptions.cs" />
+    <EmbeddedResource Include="$(EarthRoot)\data\geothermal-sites.bin" LogicalName="EarthMap.geothermal-sites.bin" />
+    <EmbeddedResource Include="$(EarthRoot)\data\geothermal-osm.bin" LogicalName="EarthMap.geothermal-osm.bin" />
+    <!-- (SU-0013 Vo, target.md 16.4) under Exists(): Compare-BaseBranch builds this project against a base without them -->
+    <EmbeddedResource Include="$(EarthRoot)\data\holocene-cones-1.tsv" LogicalName="EarthMap.holocene-cones-1.tsv" Condition="Exists('$(EarthRoot)\data\holocene-cones-1.tsv')" />
+    <EmbeddedResource Include="$(EarthRoot)\data\lava-lakes-1.tsv" LogicalName="EarthMap.lava-lakes-1.tsv" Condition="Exists('$(EarthRoot)\data\lava-lakes-1.tsv')" />
+    <!-- (SU-0013 P-D, target.md 18.12 item 7) the same for the summit and region tables -->
+    <EmbeddedResource Include="$(EarthRoot)\data\known-summits-1.tsv" LogicalName="EarthMap.known-summits-1.tsv" Condition="Exists('$(EarthRoot)\data\known-summits-1.tsv')" />
+    <EmbeddedResource Include="$(EarthRoot)\data\spawn-regions-1.tsv" LogicalName="EarthMap.spawn-regions-1.tsv" Condition="Exists('$(EarthRoot)\data\spawn-regions-1.tsv')" />
+    <EmbeddedResource Include="$(EarthRoot)\data\water-catalogue-1.tsv" LogicalName="EarthMap.water-catalogue-1.tsv" Condition="Exists('$(EarthRoot)\data\water-catalogue-1.tsv')" />
+    <EmbeddedResource Include="$(EarthRoot)\data\river-deltas-1.tsv" LogicalName="EarthMap.river-deltas-1.tsv" Condition="Exists('$(EarthRoot)\data\river-deltas-1.tsv')" />
+    <EmbeddedResource Include="$(EarthRoot)\data\lake-area-depths-1.tsv" LogicalName="EarthMap.lake-area-depths-1.tsv" Condition="Exists('$(EarthRoot)\data\lake-area-depths-1.tsv')" />
+    <EmbeddedResource Include="$(EarthRoot)\data\canal-cuts-1.tsv" LogicalName="EarthMap.canal-cuts-1.tsv" Condition="Exists('$(EarthRoot)\data\canal-cuts-1.tsv')" />
+    <EmbeddedResource Include="$(EarthRoot)\data\modern-reservoirs-1.bin" LogicalName="EarthMap.modern-reservoirs-1.bin" Condition="Exists('$(EarthRoot)\data\modern-reservoirs-1.bin')" />
+    <EmbeddedResource Include="$(EarthRoot)\data\salt-lands-1.bin" LogicalName="EarthMap.salt-lands-1.bin" Condition="Exists('$(EarthRoot)\data\salt-lands-1.bin')" />
+    <!-- (SU-0013 V-R-Resources, target.md 20.4) the same for V's five vegetation tables -->
+    <EmbeddedResource Include="$(EarthRoot)\data\tree-eive-regions-1.tsv" LogicalName="EarthMap.tree-eive-regions-1.tsv" Condition="Exists('$(EarthRoot)\data\tree-eive-regions-1.tsv')" />
+    <EmbeddedResource Include="$(EarthRoot)\data\tree-legacy-groups-1.tsv" LogicalName="EarthMap.tree-legacy-groups-1.tsv" Condition="Exists('$(EarthRoot)\data\tree-legacy-groups-1.tsv')" />
+    <EmbeddedResource Include="$(EarthRoot)\data\tree-forest-mixes-1.tsv" LogicalName="EarthMap.tree-forest-mixes-1.tsv" Condition="Exists('$(EarthRoot)\data\tree-forest-mixes-1.tsv')" />
+    <EmbeddedResource Include="$(EarthRoot)\data\tree-desert-taxa-1.tsv" LogicalName="EarthMap.tree-desert-taxa-1.tsv" Condition="Exists('$(EarthRoot)\data\tree-desert-taxa-1.tsv')" />
+    <EmbeddedResource Include="$(EarthRoot)\data\site-soil-lists-1.tsv" LogicalName="EarthMap.site-soil-lists-1.tsv" Condition="Exists('$(EarthRoot)\data\site-soil-lists-1.tsv')" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.*.dll" Exclude="$(NetCoreRuntimeDir)\System.Private.*.dll;$(NetCoreRuntimeDir)\System.IO.Compression.Native.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.Private.CoreLib.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.Private.Xml.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.Private.Uri.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\netstandard.dll;$(NetCoreRuntimeDir)\mscorlib.dll" Private="false" />
+    <Reference Include="VintagestoryAPI"><HintPath>$(VintageStoryPath)\VintagestoryAPI.dll</HintPath></Reference>
+    <Reference Include="protobuf-net"><HintPath>$(VintageStoryPath)\Lib\protobuf-net.dll</HintPath></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(VintageStoryPath)\Lib\Newtonsoft.Json.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

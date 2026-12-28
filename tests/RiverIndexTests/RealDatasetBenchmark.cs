@@ -16,7 +16,7 @@ static class RealDatasetBenchmark
         var s = Expression.Parameter(typeof(T), "s");
         var ctor = typeof(ValueTuple<int,int,int,int>).GetConstructor(new[]{typeof(int),typeof(int),typeof(int),typeof(int)});
         var accessor = Expression.Lambda<Func<T,(int,int,int,int)>>(Expression.New(ctor,
-            new[]{"CellX0","CellX1","CellZ0","CellZ1"}.Select(name=>Expression.Field(s,name))),s).Compile();
+            new[]{"CellX0","CellX1","CellZ0","CellZ1"}.Select(name=>Expression.PropertyOrField(s,name))),s).Compile();
         long entries=0; int largest=0;
         foreach(var value in values)
         {
@@ -48,7 +48,7 @@ static class RealDatasetBenchmark
         long peakWorkingSet=Process.GetCurrentProcess().PeakWorkingSet64;
         GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();
         long managedRetained=GC.GetTotalMemory(false)-beforeManaged;
-        var grid=(Dictionary<long,int[]>)typeof(RiverNetwork).GetField("grid",Private).GetValue(network);
+        var grid=Program.Grid(network);
         var segs=(Array)typeof(RiverNetwork).GetField("segs",Private).GetValue(network);
         var inspect=typeof(RealDatasetBenchmark).GetMethod(nameof(LegacyEntryCount),BindingFlags.Static|BindingFlags.NonPublic)
             .MakeGenericMethod(segs.GetType().GetElementType());

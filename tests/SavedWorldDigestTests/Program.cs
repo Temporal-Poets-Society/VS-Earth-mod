@@ -21,7 +21,9 @@ using EarthMap.Core;
 // Usage:
 //   dotnet run -c Release --project tests\SavedWorldDigestTests -- <repo root> [name ...]   check (all worlds, or those named)
 //   ... -- <repo root> --make <name>      write worlds\<name>.params.txt for a new world of this build (at a release)
-//   ... -- <repo root> --write <name>     write worlds\<name>.hash.txt from this build (at a release, after --make)
+//   ... -- <repo root> --write <name>     write worlds\<name>.hash.txt and its pinned keys .keys.txt from this build (at a
+//                                         release, after --make); a check fails a fixture whose rows are not its keys (EA-0306)
+//   ... -- <repo root> --selftest          the fixtures against their keys, and planted damage to one
 static class Digest
 {
     static readonly (string Name, double Lat, double Lon)[] Places =
@@ -44,34 +46,47 @@ static class Digest
         var stores = FindStores();
         string store = stores.FirstOrDefault();
         if (args.Length > 2 && args[1] == "--make") { Make(root, store, Path.Combine(worlds, args[2] + ".params.txt")); return 0; }
+        if (args.Length > 1 && args[1] == "--selftest") return SelfTest(worlds);
         if (args.Length > 2 && args[1] == "--write")
         {
             var wp = LoadParams(Path.Combine(worlds, args[2] + ".params.txt"));
             var lines = Hash(root, StoreFor(stores, wp), wp, out string skip);
-            if (lines == null) { Console.WriteLine("cannot write: " + skip); return 2; }
+            if (lines == null) { Console.WriteLine("SKIPPED 1: cannot write saved-world hashes; " + skip); return 2; }
             File.WriteAllLines(Path.Combine(worlds, args[2] + ".hash.txt"), lines);
-            Console.WriteLine("wrote " + args[2] + ".hash.txt (" + lines.Count + " lines)");
+            File.WriteAllLines(Path.Combine(worlds, args[2] + ".keys.txt"), lines.Select(Key));
+            Console.WriteLine("wrote " + args[2] + ".hash.txt and .keys.txt (" + lines.Count + " lines)");
             return 0;
         }
         var names = args.Length > 1 ? args.Skip(1).ToArray()
             : Directory.GetFiles(worlds, "*.params.txt").Select(f => Path.GetFileName(f)[..^".params.txt".Length]).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-        int failures = 0, checkedWorlds = 0, skipped = 0;
+        int failures = 0, checkedWorlds = 0, skipped = 0, compared = 0;
         string skipWhy = null;
         Console.WriteLine("data stores: " + (stores.Count > 0 ? string.Join(", ", stores) : "none (GLO-90 worlds are skipped)"));
         foreach (string name in names)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
+            foreach (string suffix in new[] { ".params.txt", ".hash.txt", ".keys.txt" })
+            {
+                string required = Path.Combine(worlds, name + suffix);
+                if (!File.Exists(required)) { Console.WriteLine("FAIL required saved-world fixture is missing: " + required); return 1; }
+            }
+            var want = File.ReadAllLines(Path.Combine(worlds, name + ".hash.txt"))
+                .Where(l => !string.IsNullOrWhiteSpace(l) && !l.TrimStart().StartsWith('#')).ToList();
+            if (want.Count == 0) { Console.WriteLine($"FAIL {name}: saved-world hash fixture has no entries"); failures++; continue; }
             var p = LoadParams(Path.Combine(worlds, name + ".params.txt"));
+            // (EA-0306) the fixture's rows are its pinned key set exactly: a row lost, added or doubled fails before any hash
+            var keyProblems = FixtureProblems(want, File.ReadAllLines(Path.Combine(worlds, name + ".keys.txt")), p);
+            if (keyProblems.Count > 0) { foreach (string kp in keyProblems) Console.WriteLine($"FAIL {name}: {kp}"); failures++; continue; }
             string own = StoreFor(stores, p);
             if (own != null && own != store) Console.WriteLine($"  {name}: from {own} (the first store lacks one of its files)");
             var got = Hash(root, own, p, out string skip);
-            if (got == null) { Console.WriteLine($"skip {name}: {skip}"); skipped++; skipWhy = skip; continue; }
-            var want = File.ReadAllLines(Path.Combine(worlds, name + ".hash.txt")).Where(l => l.Length > 0).ToList();
+            if (got == null) { Console.WriteLine($"SKIPPED 1: saved world {name}; {skip}"); skipped++; skipWhy = skip; continue; }
             var gotByKey = got.ToDictionary(Key, l => l);
             int bad = 0;
             foreach (string w in want)
             {
                 if (!gotByKey.TryGetValue(Key(w), out string g)) { Console.WriteLine($"FAIL {name}: {Key(w)} is gone from this build"); bad++; continue; }
+                compared++;
                 if (g != w) { Console.WriteLine($"FAIL {name}: {Key(w)}: {Value(w)} pinned, {Value(g)} now"); bad++; }
             }
             var known = want.Select(Key).ToHashSet();
@@ -81,10 +96,69 @@ static class Digest
             if (bad > 0) failures++;
         }
         // exit 3: what was checked passed, but some worlds were skipped (Run-All shows it as a partial pass)
+        if (checkedWorlds > 0 && compared == 0) { Console.WriteLine("FAIL saved worlds: zero comparisons"); failures++; }
         if (failures > 0) { Console.WriteLine($"{failures} FAILED: an old world's terrain changed ({checkedWorlds} checked, {skipped} skipped)"); return 1; }
         if (skipped > 0) { Console.WriteLine($"PASS for {checkedWorlds} saved worlds, {skipped} skipped: {skipWhy}"); return 3; }
         Console.WriteLine($"ALL PASS ({checkedWorlds} saved worlds' terrain unchanged)");
         return 0;
+    }
+
+    /// <summary>(EA-0306) What is wrong with a world's hash fixture against its pinned keys (worlds\&lt;name&gt;.keys.txt, written
+    /// with it by --write): a key twice, a pinned key without its row, a row no key pins, a line that is not "key value"; and
+    /// the keys every world has whatever the build (each place, the climate pixel, the random segments on built-in heights),
+    /// so a fixture and its keys cut down together still fail. Empty when it is whole.</summary>
+    static List<string> FixtureProblems(IReadOnlyList<string> rows, IReadOnlyList<string> pinnedLines, EarthParams p)
+    {
+        var problems = new List<string>();
+        var keys = new List<string>();
+        foreach (string r in rows)
+        {
+            int i = r.LastIndexOf(' ');
+            if (i <= 0 || i == r.Length - 1) { problems.Add("a row is not \"key value\": " + r); continue; }
+            keys.Add(Key(r));
+        }
+        foreach (var g in keys.GroupBy(k => k, StringComparer.Ordinal).Where(g => g.Count() > 1)) problems.Add($"{g.Key} has {g.Count()} rows");
+        var pinned = pinnedLines.Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l.TrimEnd()).ToList();
+        foreach (var g in pinned.GroupBy(k => k, StringComparer.Ordinal).Where(g => g.Count() > 1)) problems.Add($"the keys file names {g.Key} {g.Count()} times");
+        var have = keys.ToHashSet(StringComparer.Ordinal);
+        var pin = pinned.ToHashSet(StringComparer.Ordinal);
+        foreach (string k in pinned.Where(k => !have.Contains(k))) problems.Add($"{k} is pinned but the fixture has no row for it");
+        foreach (string k in keys.Distinct().Where(k => !pin.Contains(k))) problems.Add($"{k} is a row no pinned key names");
+        var always = Places.Select(pl => "place " + pl.Name.PadRight(18)).Append("climatepixel");
+        if (p.FineElevation < 1) always = always.Append("place " + "random segments".PadRight(18));
+        foreach (string k in always.Select(k => k.TrimEnd()).Where(k => !have.Contains(k) || !pin.Contains(k))) problems.Add($"{k} is a key every world has, missing from the fixture or its keys");
+        if (!keys.Any(k => k.StartsWith("field ", StringComparison.Ordinal))) problems.Add("the fixture has no field row");
+        if (!keys.Any(k => k.StartsWith("climate ", StringComparison.Ordinal))) problems.Add("the fixture has no climate sample row");
+        return problems;
+    }
+
+    /// <summary>(EA-0306) FixtureProblems on the committed fixtures and on planted damage to one: --selftest.</summary>
+    static int SelfTest(string worlds)
+    {
+        int failed = 0;
+        void Check(string name, bool ok) { Console.WriteLine((ok ? "ok   " : "FAIL ") + name); if (!ok) failed++; }
+        var names = Directory.GetFiles(worlds, "*.params.txt").Select(f => Path.GetFileName(f)[..^".params.txt".Length]).OrderBy(n => n, StringComparer.Ordinal).ToList();
+        List<string> Rows(string name) => File.ReadAllLines(Path.Combine(worlds, name + ".hash.txt")).Where(l => !string.IsNullOrWhiteSpace(l) && !l.TrimStart().StartsWith('#')).ToList();
+        foreach (string name in names)
+        {
+            string keys = Path.Combine(worlds, name + ".keys.txt");
+            Check(name + ": its fixture is its pinned keys", File.Exists(keys) && FixtureProblems(Rows(name), File.ReadAllLines(keys), LoadParams(Path.Combine(worlds, name + ".params.txt"))).Count == 0);
+        }
+        string w = names.Last();
+        var rows = Rows(w);
+        var pinned = File.ReadAllLines(Path.Combine(worlds, w + ".keys.txt")).ToList();
+        var p = LoadParams(Path.Combine(worlds, w + ".params.txt"));
+        Check($"PLANT {w} cut to one valid row fails", FixtureProblems(rows.Take(1).ToList(), pinned, p).Count > 0);
+        var doubled = rows.Take(rows.Count - 1).Append(rows[0]).ToList();
+        Check($"PLANT {w} with a duplicate row standing in for a missing one fails", FixtureProblems(doubled, pinned, p) is var d && d.Any(x => x.Contains(" rows")) && d.Any(x => x.Contains("no row")));
+        Check($"PLANT {w} with a row no key pins fails", FixtureProblems(rows.Append("field Invented          0123456789ABCDEF").ToList(), pinned, p).Any(x => x.Contains("no pinned key")));
+        var noPlace = rows.Where(r => !r.StartsWith("place Etna", StringComparison.Ordinal)).ToList();
+        var noPlaceKeys = pinned.Where(k => !k.StartsWith("place Etna", StringComparison.Ordinal)).ToList();
+        Check($"PLANT {w} and its keys both cut by a place fail", FixtureProblems(noPlace, noPlaceKeys, p).Any(x => x.Contains("every world has")));
+        Check($"PLANT {w} with a damaged row fails", FixtureProblems(rows.Append("nonsense").ToList(), pinned, p).Count > 0);
+        // (the check as it was before EA-0306: every remaining row compared; a fixture cut to one row passed)
+        Console.WriteLine(failed == 0 ? $"ALL PASS (saved-world fixtures: {names.Count} whole, 5 plants caught)" : $"{failed} FAILED");
+        return failed == 0 ? 0 : 1;
     }
 
     static string Key(string line) { int i = line.LastIndexOf(' '); return line[..i].TrimEnd(); }
@@ -182,8 +256,8 @@ static class Digest
         if (p.RiverOutlines >= 1)
         {
             int v = RiverOutlineData.Usable(p.RiverOutlines);
-            model.RiverOutlines = RiverOutlineData.Layer(RiverOutlineData.Read(File.ReadAllBytes(Path.Combine(g, RiverOutlineData.FileName(v)))), model.Geometry, p.DropsNarrowRiverPieces, model.CourseDrawsAt,
-                p.ChannelRules >= TerrainModel.FlowChannelRules ? model.FlowCarriesAt : null, p.CoarseRiverRules >= 1);
+            model.RiverOutlines = LakeOutlineLayer.FromRivers(RiverOutlineData.Read(File.ReadAllBytes(Path.Combine(g, RiverOutlineData.FileName(v)))), model.Geometry, p.DropsNarrowRiverPieces, model.CourseDrawsAt,
+                p.ChannelRules >= 1 ? model.FlowCarriesAt : null, p.CoarseRiverRules >= 1);
         }
         if (flow != null) { model.Flow = flow; model.FlowRules = Math.Min(p.FlowRules, RiverFlowData.FileVersion); }
         return model;
@@ -292,7 +366,7 @@ static class Digest
         const int H = 384;
         var w = new NewWorld
         {
-            MapSizeX = W, MapSizeY = H, SeaLevel = EarthWorldOptions.Terrain(wc, H).SeaLevel(H, 165), Seed = 386217, WorldConfig = wc, HydrologyQuery = 3,
+            MapSizeX = W, MapSizeY = H, SeaLevel = WorldOptions.Terrain(wc, H).SeaLevel(H, 165), Seed = 386217, WorldConfig = wc, HydrologyQuery = 3,
             // Cylinder World 1.1.0's ring for a 1:100 world (its log: jump lines at x=16384, seam band half-width 17056,
             // seabed y=70), checked against a real new world's saved params for 2.0.0
             CwJumpInset = (W - 2 * L) / 2, CwCircumference = 2 * L, CwSeamHalfWidth = (W - 2 * L) / 2 + 672,

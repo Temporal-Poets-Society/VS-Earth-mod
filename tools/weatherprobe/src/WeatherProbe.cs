@@ -1,5 +1,6 @@
-// A consumer of the open sea contracts' weather role written as a third-party mod would write it (Sea's
-// docs/open-sea-contracts.md, sections 3-5): no reference to Earth or Sea, only api.ObjectCache and .NET base types.
+// A consumer of the open sea contracts' weather role written as a third-party mod would write it (the Sea mod's
+// docs/open-sea-contracts.md, ../Sea/docs/open-sea-contracts.md in the suite, sections 3-5): no reference to Earth or
+// Sea, only api.ObjectCache and .NET base types.
 // Built as a tiny DLL mod (WeatherProbe.csproj, only VintagestoryAPI referenced). Earth test tool, never released.
 //   /wprobe [x] [z] [hours]   server        .wprobe [x] [z] [hours]   client
 // Defaults: the block you stand in, the last whole game hour. The same arguments on both sides must give the same

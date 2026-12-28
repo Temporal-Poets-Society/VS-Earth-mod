@@ -1,3 +1,0 @@
-[
-  { "op": "add", "file": "game:config/colormaps.json", "path": "/-", "value": { "code": "earthGrassSeasons", "texture": { "base": "earth:environment/seasons/earthgrass-seasons" }, "loadIntoBlockTextureAtlas": true } }
-]

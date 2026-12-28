@@ -1,0 +1,11 @@
+{
+  "says": "Steep narrow sheets filling cracks near granite.",
+  "map": "vein",
+  "resource": "copper",
+  "ore": "earth:ore-*-chalcopyrite-{rock}",
+  "grades": ["poor", "medium", "rich"],
+  "hosts": ["granite", "andesite", "basalt", "schist", "gneiss", "slate", "phyllite"],
+  "scattered": {"long": [16, 36], "broad": [1, 2], "tall": [10, 22], "lean": 0.3, "filled": 0.9, "top": [4, 45]},
+  "known": {"long": [80, 120], "broad": [2, 4], "tall": [50, 75], "lean": 0.3, "filled": 0.9, "top": [4, 25], "apart": 18},
+  "sources": ["Scrivener and others 1997, Cornwall: resources and constraints, BGS report WF/97/11, pp. 17-18: steep lodes at granite edges, mined below 800 m", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

@@ -1,0 +1,11 @@
+{
+  "says": "Thick rich lenses that hot springs laid on old sea floors.",
+  "map": "volcanic",
+  "resource": "copper",
+  "ore": "earth:ore-*-chalcopyrite-{rock}",
+  "grades": ["medium", "rich", "bountiful"],
+  "hosts": ["basalt", "andesite", "schist", "gneiss", "granite", "slate", "phyllite"],
+  "scattered": {"long": [10, 18], "broad": [8, 14], "tall": [3, 6], "lean": 0.3, "filled": 1, "top": [5, 50]},
+  "known": {"long": [50, 70], "broad": [35, 50], "tall": [16, 26], "lean": 0.3, "filled": 1, "top": [5, 60], "apart": 55},
+  "sources": ["Shanks and others 2009, A new occurrence model for volcanogenic massive sulfide deposits, USGS OFR 2009-1235, p. 8: usually 100-500 m across", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

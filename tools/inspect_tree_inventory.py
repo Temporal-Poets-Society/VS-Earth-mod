@@ -1,8 +1,8 @@
 """Inventory natural supplier registrations from vanilla, eight Floral Zones zips and Wildcraft.
 
-Requires json5. Run from the repository root after obtaining the releases recorded
-in modpack/pack-lock.json (by default they are read from the game's installed Mods
-folder, %APPDATA%/VintagestoryData/Mods). The temporary dependency folder is an
+Requires json5. Run from the repository root with the eight Floral Zones zips and Wildcraft
+Trees at hand (by default they are read from the game's installed Mods folder,
+%APPDATA%/VintagestoryData/Mods). The temporary dependency folder is an
 optional convenience.
 
 --output   the generator inventory used by tools/bake_tree_regions.py (unchanged format)

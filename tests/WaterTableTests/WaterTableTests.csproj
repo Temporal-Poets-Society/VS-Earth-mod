@@ -8,7 +8,7 @@
     <ProjectReference Include="..\Earth.Core.Tests.Common\Earth.Core.Tests.Common.csproj" />
 
     <!-- Earth's contract for Hydrate or Diedrate's aquiferData, serialized with the game's own protobuf-net -->
-    <Compile Include="../../src/HodAquiferContract.cs" Link="HodAquiferContract.cs" />
+    <Compile Include="../../src/Ground/HodAquiferContract.cs" Link="HodAquiferContract.cs" />
     <Reference Include="protobuf-net"><HintPath>$(VintageStoryPath)\Lib\protobuf-net.dll</HintPath></Reference>
   </ItemGroup>
 </Project>

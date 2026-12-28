@@ -1,9 +1,16 @@
-# Earth 2.2.0 — Vintage Story 1.22
+# Earth 2.3.0 — Vintage Story 1.23
 
-**2.2.0 (21 November 2026).** Earth 2.0 is one mod and makes new worlds. Worlds from older Earth versions (0.x, 1.x
-and the 2.0.0 release candidates) are not supported: start a new world. From 2.0.0 on, saves are kept working. This
-release gives new worlds lakes and rivers on GLO-90's own grid, rivers that end at the sea, streams at 1:25 and 1:10,
-River width and Smallest stream on the Earth tab, lakes at their real depths and the lakes of 1318 (Texcoco, the Aral
+> **Source for game 1.23, in development - not a release.** This branch holds the code of 2.3.0-rc.5 for the game's 1.23
+> pre-release. It changes, and there is no download for it yet. For game 1.22 use the released version: the `main` branch
+> and the [releases](https://github.com/Temporal-Poets-Society/VS-Earth-mod/releases). Don't open a world you care about with a build of this branch.
+>
+> The road file, the ore map and two small road test files are not published yet. A build of this branch makes new worlds
+> without the roads of 1318 and with the game's own ores, and the tests that read those files fail.
+
+**2.3.0-rc.5 (24 December 2026) is a test version for game 1.23.0-pre.4; the released version is 2.2.0, for game 1.22.** Earth 2.0 is one mod and makes new worlds. Worlds from older Earth versions (0.x, 1.x
+and the 2.0.0 release candidates) are not supported: start a new world. From 2.0.0 on, saves are kept working. 2.2.0
+gave new worlds lakes and rivers on GLO-90's own grid, rivers that end at the sea, streams at 1:25 and 1:10,
+River width and small streams to choose, lakes at their real depths and the lakes of 1318 (Texcoco, the Aral
 at its 14th-century low, the Salton Sea dry), soil from the real soil map (realistic tiers by default), the game's
 rock layers and ores below the real ground and a finer map for regional rock, brings fish to lakes and rivers above
 sea level in every world, takes ground columns and Earth's ore maps off the world screen, and stops a new world that
@@ -12,8 +19,8 @@ can't have a data file it needs instead of making it without. Every version's ch
 
 Earth generates the real Earth in new worlds of its play styles: land and sea floor from real elevation (Copernicus
 GLO-90 on land), real rivers, lakes and coasts as they were around 1318, the Greenland and Antarctic ice sheets, the
-real climate and Earth's own weather, soil from the real soil map, real rocks and ground to choose on the Earth tab (the
-game's rocks by default), and trees, plants and animals where they lived around 1318. The world wraps east–west on
+real climate and Earth's own weather, soil from the real soil map, real rocks and ores to choose (the
+game's own by default), and trees, plants and animals where they lived around 1318. The world wraps east–west on
 Cylinder World's ring (the seam runs through the Bering Strait, the poles are its walls), at a scale from 1:200 to 1:5.
 
 - **Download:** [Mod DB](https://mods.vintagestory.at/earth) or
@@ -22,15 +29,15 @@ Cylinder World's ring (the seam runs through the Bering Strait, the poles are it
 
 ## Requirements
 
-- **Game:** Vintage Story 1.22.
+- **Game:** Vintage Story 1.23.0-pre.5 or newer. Earth 2.2 is for game 1.22.
 - **Required mods**, on the server and every client:
-  - **Cylinder World 1.1.0** or newer (`cylinderworld`; with 1.0.4 a new world whose first start stopped was taken for an
-    existing one on the next);
-  - **Hydrology 0.6.2** or newer (`hydrology`, its river query version 3; older Hydrology could let a water source
-    spilled into the sea make the sea climb and flood the map).
+  - **Cylinder World 1.2.0** or newer (`cylinderworld`; the first for game 1.23; its 1.2.0-rc.1 serves for this test version);
+  - **Hydrology 0.7.0** or newer (`hydrology`, its river query version 3; the first for game 1.23; its 0.7.0-rc.1 serves for
+    this test version).
 - **Recommended:** Sea.
 - **New worlds only:** worlds from Earth versions before 2.0.0 (0.x, 1.x, the release candidates) are not supported:
-  start a new world. Worlds made with 2.0.0 and later are kept working.
+  start a new world. Earth refuses to open such a world and says why; the world is left as it was. Worlds made
+  with 2.0.0 and later are kept working.
 - **Memory:** a 1:10 server peaks at about 5.5 GB while it starts, then holds 4.5 to 4.8 GB; 1:5 peaks at about 7.2 GB.
 - **Data:** the server (or a single-player game) downloads Earth's data from GitHub on its first start, once per
   computer; a game client downloads nothing. See [Data download](#data-download).
@@ -42,9 +49,9 @@ Cylinder World's ring (the seam runs through the Bering Strait, the poles are it
    and ground packs) are no longer needed; if they are still installed, Earth copies its files from them instead of
    downloading them.
 2. **Create a new world** with one of the Earth play styles: **Earth · 1:100** (the default, 433 152 × 200 192 blocks,
-   384 high), 1:200, 1:50, 1:25 or 1:10 (4 040 704 × 2 003 968 blocks, 1024 high); 1:5 is on the Earth tab. Each style
-   sets the world size, height and mountain curve for its scale. The start is on the game's **Player spawn and death**
-   tab, the other choices on the **Earth** tab (see [The Earth tab](#the-earth-tab)). Other play styles keep vanilla
+   384 high), 1:200, 1:50, 1:25 or 1:10 (4 040 704 × 2 003 968 blocks, 1024 high); 1:5 is a size on the Earth tab. The world height, mountains and
+   rivers follow the size. Where you start and all other choices are on the tabs that begin with **Earth** (see
+   [The settings of a new world](#the-settings-of-a-new-world)). Other play styles keep vanilla
    generation.
 3. **The first start downloads Earth's data** (see below). A server that can't get the files a world needs stops and
    says which are missing, rather than generate a world with parts of its data missing.
@@ -95,7 +102,7 @@ The first start of a server (or a single-player game) downloads Earth's data fro
   [earth-ground](https://github.com/Temporal-Poets-Society/earth-ground) into `ModData/earth/ground`, before a new
   world's first chunk: the soil map (`global-soilgroup-30s.egts`, 21 MB) for worlds with Earth soil (the default), the
   rock map (`global-rock-30s-1.egts`, 45 MB) for worlds with regional rock, and about 170 MB of ground sets only for
-  worlds with experimental ground columns.
+  worlds with ground columns.
 - The **GLO-90 land heights** from the release `egl-v1` of
   [earth-glo90](https://github.com/Temporal-Poets-Society/earth-glo90) into `ModData/earth/glo90`: all of it (8.6 GB) by
   default, starting when the world opens, with its progress in a window (`.earthelevation`); or, by the Earth tab's
@@ -164,7 +171,7 @@ line; they are made at the next start, once the square is there.
   is one river where it grows again. Rivers without an outlet end in their terminal lake. Rivers arrive at the exact
   level of the lakes and seas they flow into, and tributaries at the level of the main river. In dry climates a green
   belt follows the river (the Nile valley has soil and grass, scattered acacias, and steppe at its edge, then the
-  desert).
+  desert), and fresh lakes and ponds have one too; salt lakes and pans stay bare.
 - **No modern dams:** reservoirs are left out and the river levels through them follow the natural slope (Three Gorges,
   Lake Nasser, Kariba, the Volga and Dnieper cascades); natural lakes that are only regulated by a dam (Mjøsa, Inari,
   Cayuga Lake) stay.
@@ -193,7 +200,7 @@ line; they are made at the next start, once the square is there.
   climates come straight from the data. Worlds made with 2.1.0 or later read a monthly temperature layer: each month's
   mean (CHELSA 1981–2010), its day-night range on a day shaped by the sun, and warm and cold spells sized by the place's
   day-to-day spread (ERA5). At 47 GHCN stations the monthly means are off by 0.79 °C rms.
-- **The climate as around 1318** (worlds made with 2.1.0 or later): temperatures are moved to 1300–1330 (the Last
+- **The climate as around 1318** (every world): temperatures are moved to 1300–1330 (the Last
   Millennium Reanalysis' level, the CMIP6 past1000 models' split over the months): about −0.5 °C over the globe,
   −1.1 °C at Paris, −1.4 °C at Moscow, −1.8 °C in the Arctic. World generation reads it too (snow, crops, vegetation,
   tree lines, forests).
@@ -201,18 +208,19 @@ line; they are made at the next start, once the square is there.
 ### Rocks, soil and ores
 
 - **Rocks:** the game's rock layers by default, placed below the real ground so a plateau has a lowland's layers and
-  ores within reach; or regional rock from the 30″ rock map (GLiM and Macrostrat). Clay, peat and salt follow the ground
+  ores within reach; or regional rock from the 30″ rock map (GLiM and Macrostrat), also with ground columns. Clay, peat and salt follow the ground
   they form in. The prospecting pick reads Earth's rock blocks.
 - **Soil** (new worlds, the default): the real soil map (SoilGrids' soil groups), from barren on the poorest soils to
   black earth on the steppes' Chernozems. Desert land has topsoil only where a river floods it, ground above the tree
   line is barren, and deserts keep their sand.
 - **Ores:** the game's ore deposits, below the real ground, plus Earth's gems (beryl, corundum, garnet, spinel, topaz,
-  tourmaline) and added ores, by the game's deposit rules.
+  tourmaline) and added ores, by the game's deposit rules; or, on regional rock, the real distribution of ores.
 
 ### Plants and animals
 
 - **As around 1318** (the default): fruit trees, wild crops and berry bushes by their 1318 range and Earth's climate,
-  regional trees and real animal ranges.
+  regional trees and real animal ranges. Plants, animals and the seeds in loot vessels each have a choice of their own on
+  the Earth tab.
 - **Trees and shrubs** follow native botanical regions (WCVP, TDWG regions) as well as climate, with regional stand-ins
   where no installed tree is native, so no forest is left bare. The species mix follows the real forest type: boreal,
   hemiboreal, temperate broadleaf, Mediterranean, montane. Vanilla works alone; Earth supports all eight Floral Zones
@@ -222,16 +230,16 @@ line; they are made at the next start, once the square is there.
 - **Ground plants** from the Floral Zones packs grow only in their native ranges. Vanilla ground plants keep their
   climate rules.
 - **Animals:** supported animals (vanilla's land animals and Fauna of the Stone Age) are checked against their range and
-  local land, freshwater or coastal habitat, during generation and later natural spawning. As around 1318 each animal
-  has its natural range without what it had lost by then (no leopards or lions in Greece, no spotted hyenas outside
-  Africa), never removing today's native range; domestic animals went feral where people kept them. `FaunaRangeProfile`
-  in the config can instead pick natural ranges without human impact (PHYLACINE present-natural: lions in Greece) or
-  present-day ranges. Extinct animals (mammoths, cave lions) are an option.
+  local land, freshwater or coastal habitat, during generation and later natural spawning. As around 1318 each wild animal
+  lives where it would without people (aurochs across Europe, lions in Greece), but not where it never came after the Ice
+  Age or the climate drove it out (no leopards in Greece, no spotted hyenas outside Africa); domestic animals went feral
+  where people kept them. `FaunaRangeProfile` in the config can instead pick PHYLACINE's present-natural ranges as they
+  are, or present-day ranges. Extinct animals (mammoths, cave lions) are an option.
 
 ### Spawn, story locations and ruins
 
-- **Spawn:** a random dry, gentle lowland at the chosen starting climate, one of 36 capitals, or coordinates you give
-  (see Start on the Earth tab). The same seed and settings give the same place.
+- **Spawn:** a random dry, gentle lowland at the chosen starting climate and never a desert, one of 36 capitals, or coordinates
+  you give (see Where you start on the Earth tab). The same seed and settings give the same place.
 - **Story locations:** Earth keeps vanilla's distances from spawn, anchors the chain at the new spawn and moves each
   location to suitable real land nearby, never closer than 75 % of vanilla's distance to spawn or its parent location:
   flat, dry, ice-free lowland for the surface ones (the site is flattened), dry land a few blocks above sea level for
@@ -242,8 +250,9 @@ line; they are made at the next start, once the square is there.
 ## Weather
 
 Earth makes the weather of Earth worlds; vanilla's rain, clouds and winds follow it. It is a pure function of the
-world's seed, layout and game time, so the server and every client compute the same weather without anything being
-saved or sent, and a late joiner sees the same sky. `Weather: false` in the config (or the Earth tab's Weather choice)
+world's layout, the game time and a random number the game makes with each world, so the server and every client compute
+the same weather without any being saved or sent, and a late joiner sees the same sky. Two worlds with the same seed have
+the same land but their own weather. `Weather: false` in the config (or the Earth tab's Weather choice)
 gives vanilla's weather back.
 
 - **Rain** happens as often as it really does at that place in that month: Mumbai rains about 43 % of July and almost
@@ -264,56 +273,19 @@ gives vanilla's weather back.
   (108 days), so a season has fewer fronts than a real one; `WeatherPace` trades that against how fast the weather at
   one place changes.
 
-## The Earth tab
+## The settings of a new world
 
-Choose an **Earth** play style, then Customize → **Earth**. There is one per scale: Earth · 1:200 (`earth-200`),
-Earth · 1:100 (`earth`), Earth · 1:50 (`earth-50`), Earth · 1:25 (`earth-25`) and Earth · 1:10 (`earth-10`). Each is
-Standard survival's preset plus Earth's defaults, with the Earth size, world height and mountain heights for its scale
-(384 blocks and balanced relief at 1:200 to 1:50, 512 and linear at 1:25, 1024 and linear at 1:10).
+Choose an **Earth** play style, then Customize. Four tabs begin with **Earth**: the world itself and where you start; nature; land and water; roads.
+Every option, with its key for servers, is on the settings page.
 
-- Worlds made with any other play style use vanilla generation with Earth installed. Existing Earth saves stay Earth
+- There is a play style per size: Earth · 1:200 (`earth-200`), 1:100 (`earth`), 1:50 (`earth-50`), 1:25 (`earth-25`) and 1:10 (`earth-10`). Each is
+  Standard survival's preset plus its size. World height, mountains, river width and small streams fit the size unless you choose them yourself, so a size chosen
+  by hand (1:5 has no play style) makes the same world as its play style.
+- Worlds made with any other play style use vanilla generation with Earth installed, unless **Make an Earth world** is on. Existing Earth saves stay Earth
   worlds whatever their play style; existing vanilla saves stay vanilla, even if their style is changed to Earth.
-- The game shows Earth's options for every play style; their descriptions say **"Used by the Earth play style."**
-- All Earth choices are fixed when the world is created (saved as `earth-params`); later config edits do not change them.
+- All Earth choices are fixed when the world is created (saved as `earth-params`), except the windmills' wind; later config edits do not change them.
 - **Dedicated servers:** set `WorldConfig.PlayStyle` to one of the codes above and put options that differ from it under
-  `WorldConfig.WorldConfiguration`.
-
-| Option | Key | Default | Meaning |
-|---|---|---|---|
-| Earth size | `earthWorldSize` | 100 (the play style's) | the scale: `200`, `100`, `50`, `25`, `10` or `5` (1:5). The length is the Equator over twice the scale (100 352 to 4 007 424 blocks), the width twice the length (Cylinder World's ring) plus 16 384 blocks of hidden seam ocean beyond each end. `vanilla` keeps the World generation tab's dimensions (at least twice as wide as long, or the Earth is stretched north–south) |
-| World height | `earthWorldHeight` | 384 (the play style's) | 256 to 1024 blocks in steps of 64 (a server config may give any multiple of 32); replaces the game's World Height slider, which stops at 512. `0`, from a config, keeps that slider's height |
-| Start | `earthSpawn` | random | on the game's **Player spawn and death** tab, with Start coordinates. A random dry, gentle lowland at the chosen starting climate (each qualifying major region gets a fair chance; coasts allowed, tiny islands avoided); 36 capitals; or `custom`. Capitals and coordinates find nearby dry land at any height |
-| Start coordinates | `earthSpawnCoordinates` | (empty) | for `custom`: pasted from Google Maps (the decimal pair a clicked place shows, `56.949600, 24.105200`; degrees, minutes and seconds, `56°56'58.6"N 24°06'18.7"E`; or a Maps link), or `latitude, longitude` in degrees, south and west negative. Unreadable: a random place, and the host or the server's admins are told why in chat |
-| Suez and Panama canals | `earthCanals` | off | both navigable sea-level cuts, including their lakes; Panama has no locks. The older separate switches `earthSuezCanal` and `earthPanamaCanal` can still be named in a world configuration |
-| Sea level | `earthVerticalBudget` | 110 | `110`, `128` or `160` blocks below sea (at most half the world height), independent of world height |
-| GLO-90 land heights | `earthGlo90Download` | release | `release`: download all of Earth's data release (8.6 GB) when the new world first opens; `first`: all of it before a new single-player world starts; `needed`: each square as the world reaches it; `copernicus`: Copernicus's originals (about 71 GB, converted here). Squares already on the machine are skipped. A world without the key downloads as needed |
-| Mountain heights | `earthHeightCurve` | log1000 | `log1000`, `log250`, `log500`, `log2000` or `linear`. Smaller log values exaggerate lowlands and compress high mountains; linear keeps proportions |
-| Rock floor | `earthRockFloor` | auto | how far below the lowest ground of each 32 × 32 column the ground turns to plain rock (no caves, ores or lava): `off`, `96`, `128`, `160`, `192` or `256` blocks; `auto` is 160 in worlds taller than 512, none otherwise |
-| Rocks and ground | `earthRocks` | vanilla | `vanilla`: the game's rock layers, and Hydrate or Diedrate keeps its own aquifers; `regional`: Earth's rock regions |
-| Soil | `earthSoil` | realistic | `climate`: the game's own soil from rain and warmth, as before 2.2.0. `vanilla`: the real soil map (SoilGrids' 30″ soil groups, 21 MB, fetched once) in the game's barren, low, medium and high fertility soils. `realistic`: the same map in five tiers, from barren on the poorest soils (thin soil on rock, sands, peat, salt soils, tropical laterites) to black earth on the steppes' Chernozems. With either Earth soil, desert land has topsoil only where a river floods it, ground above the tree line is barren, and the forest floor drops the soil beneath it. The rocks don't change |
-| Ores | `earthOreDeposits` | vanilla | one value in 2.2, `vanilla`: the game's ore deposits, below the real ground, plus Earth's gems and added ores |
-| Plants and animals | `earthNature` | 1318 | `1318`: fruit trees, wild crops and berry bushes by their 1318 range and Earth's climate, regional trees, real animal ranges. `vanilla`: placement by climate alone (no regional trees, plant gates or animal ranges) |
-| Biomes | `earthBiomes` | earth | `earth`: Earth's biome rules (vegetation zones from the real climate, wetlands, fire openings, ground cover, ground moisture, winter grass, alpine surfaces); `vanilla`: the game's own forest and shrub maps (fed by Earth's climate) and tall grass. Terrain, rivers, coasts, rocks and ores stay Earth's; works with either Plants and animals choice |
-| Smallest stream | `earthSmallestStream` | 1 | the smallest stream drawn, 1 to 100 m³/s. At 1:25 and finer: 1 draws every stream down to the smallest brooks; a higher value leaves out the smaller headwaters (every stream left still reaches its river), 20 and more the whole streams layer. At 1:50 and coarser: the smallest river drawn, as a one-block stream up to 100 m³/s (values under 20 act as 20); the play styles set 40 at 1:50 and 100 at 1:100 and 1:200 |
-| River width | `earthRiverWidth` | 500 | how wide rivers are drawn, as a share of their width at 1:10, 50 to 1000 % in steps of 25. 100 % draws rivers as at 1:10: at least as wide as boats need (a river of 100 m³/s 12 blocks) and as wide as the real river where that is wider. The play styles set 100 % at 1:10, 200 % at 1:25, 300 % at 1:50, 500 % at 1:100 and 700 % at 1:200; changing the Earth size on the tab doesn't move the slider |
-| River rapids | `earthRiverRapids` | steep | `steep`: white water at the drops of rivers whose real fall is strong for their size; `off`: no rapids reaches, waterfalls stay |
-| Mountain springs and streams | `earthMountainSprings` | caves | `caves`: vanilla's springs in cave walls only, none in open cliff faces and no mountain-side streams; `streams`: as `caves`, plus a spring at the head of each perennial stream and seeps where the ground water meets a slope in wet climates; `vanilla`: all of them as the game makes them |
-| Surface ponds | `earthSurfacePonds` | off | `off`: none of vanilla's surface ponds; `wetlands`: only in the mapped bogs, marshes and swamps (GLWD v2), by their share of the ground; `vanilla`: wherever the game digs them. Ponds in caves are the game's in every case |
-| Include extinct animals | `earthIncludeExtinctAnimals` | off | used with 1318; also spawns species that died out before 1318 (mammoths, cave lions) from supported animal mods. Animals still alive in 1318 (aurochs, moa) spawn without it |
-| Chickens everywhere | `earthChickensEverywhere` | on | used with 1318: on lets wild chickens spawn wherever the climate suits them (every region but Antarctica); off keeps them where people kept them around 1318 |
-| Weather | `earthWeather` | earth | real-climate rain, storms, clouds and wind, or vanilla weather |
-
-Not on the world screen, but read from a world configuration:
-
-| Key | Default | Meaning |
-|---|---|---|
-| `earthRainFrequency` | (empty) | Earth weather only: 0 to 3 times the real monthly rain chance, as a string (`"earthRainFrequency": "2"`; a bare number is dropped by the game); empty takes earth.json's `RainFrequency` |
-| `earthStormFrequency` | (empty) | Earth weather only: 0 to 5 times the real storm frequency, as a string (`"0.5"`); empty takes earth.json's `StormFrequency` |
-| `earthSummitCorrection` | 3000 | `off` or minimum surveyed elevations `1000` through `8000` in 1 000 m steps: listed peaks at or above it are lifted to their surveyed height (never lowered) |
-| `earthElevation` | auto | `auto` (as `glo90`): dry land's heights from Copernicus GLO-90 (3″, about 90 m), with the included coarser GLO-90 grid where a square can't be had; `glo90coarse`: the included grid; `builtin`: the older 2′ heights |
-
-The same Earth tab also holds entries of other mods, which they own: Sea (storm wave height, wakes), Cylinder World (seam
-mist), Hydrology (water flooding rules) and World Map (shared chart, exploring by sight).
+  `WorldConfig.WorldConfiguration`. Keys of earlier versions still work (the settings page lists them).
 
 ## Server config: `VintagestoryData/ModConfig/earth.json`
 
@@ -324,7 +296,7 @@ Everything that shapes terrain is frozen into the savegame when the world is cre
 |---|---|---|
 | `Enabled` | true | allow new worlds in the Earth play style to generate Earth; existing saved Earth worlds stay active |
 | `DataRepo` | Earth's releases | where Earth downloads its data from: a mirror or a local folder |
-| `ModelCache` | true | keep the slowest results of a world's map model (about 600 KB a world) in `ModData/earth/cache` and read them back at its later starts, only for exactly the same Earth build, data and world settings. The world is the same either way |
+| `ModelCache` | true | keep the slowest results of a world's map model (its river network above all: about 200 MB for a world at 1:10, at most 512 MB for all worlds) in `ModData/earth/cache` and read them back at later starts and after updates, only where this Earth lays rivers out the same way from the same data and world settings. The world is the same either way |
 | `RegionalTrees` | true | native botanical regions for new worlds |
 | `RegionalPlants` | true | native ranges for Floral Zones ground plants in worlds with regional trees; at every start |
 | `RegionalGeology` | true | regional rocks and surface-resource eligibility for new worlds |
@@ -393,7 +365,9 @@ Earth still makes its own wind and weather.
 ### Content mods
 
 Supported optional providers: the eight **Floral Zones** packs, **Wildcraft Trees** and **Herbarium** (regional trees
-and ground plants), **Fauna of the Stone Age** packs and **Moschidae** (animal ranges). With vanilla rocks, **Hydrate or
+and ground plants), **Fauna of the Stone Age** packs and **Moschidae** (animal ranges), and the plants or animals of **Wildcraft: Fruits and
+Nuts**, **De Artibus Rusticis**, **Biodiversity: Crops** and **Orchards**, **Wet Crops**, **More Animals**, **Updated
+Hieronymus's reptiles collection**, **Flocks** (with Animals: As around 1318 its birds only spawn, without migrating flocks) and **Feverstone Wilds**. With vanilla rocks, **Hydrate or
 Diedrate** keeps its own aquifers. Other installed mods still apply their own rules.
 
 ### Terrain Slabs
@@ -429,7 +403,7 @@ worlds of any Earth version get it.
   Antarctic plateau at 85°S maps higher, so it is planed down there, leaving a drop of up to about 110 blocks at the
   sheet's edge in a 384-high world.
 - **Regional data is coarse:** plant ranges are whole botanical countries (a US state, a Chinese province); animal
-  ranges are about 96 km cells. Only the Floral Zones packs' ground plants follow native ranges.
+  ranges are about 96 km cells.
 - **Ores of Earth's ore maps** (experimental, off the world screen) are densest where national surveys are open (USA,
   Europe, Australia); elsewhere an authored best-guess layer of 480 well-known districts, a host-rock background and
   geological priors carry the supply.
@@ -481,21 +455,24 @@ python -m venv .venv
 .venv/Scripts/python tools/bake_rivers.py 20 # rivers.bin
 ```
 
+How to read the data files (`.bin`, `.egt`, `.egts`, `.egl`) with tools of your own: [earthdata/README.md](earthdata/README.md).
+
 ### Code map
 
 | Where | What it does |
 |---|---|
-| `src/EarthMapSystem.cs` | config, per-world params, spawn, network sync, temperature extension, latitude, `/earth` |
-| `src/EarthWorldGen.cs` | world generation's wiring: which Earth handler runs in which pass and order |
-| `src/PatchVanilla.cs` | every Harmony patch, in tables by feature; a missing or changed target turns only its feature off, logged once |
-| `src/TerrainChunkWriter.cs`, `ChunkSettler.cs` | the terrain pass (in place of vanilla's GenTerra); the river water settled between columns |
-| `src/Core/EarthData*.cs`, `TerrainModel.cs`, `EarthGeometry.cs`, `EarthLayout.cs`, `VerticalScale.cs` | the baked data, one column's terrain, world x/z ↔ latitude/longitude, the layout on Cylinder World's ring, elevation ↔ block height |
-| `src/Core/RiverNetwork.cs`, `RiverDeltas.cs` | rivers in world coordinates: pools, steps and ramps, widths, depths, banks; delta branches |
-| `src/EarthTrees.cs`, `EarthPlants.cs`, `EarthPlacement.cs`, `EarthFauna.cs`, `EarthGeology.cs`, `EarthOres.cs` | regional trees, ground plants, the 1318 placement catalogue, animal ranges, rocks, ores |
-| `src/StoryPlacer.cs` | moves the story locations onto suitable real land |
-| `src/Core/Weather*.cs`, `src/EarthWeather.cs` | the weather model, and the weather in the game (vanilla patches, Sea's wind provider, `/earthweather`) |
-| `src/CylinderCompat.cs`, `src/AstraTerraLongitude.cs` | Cylinder World by reflection; the sky longitude handed to AstraTerra |
-| `src/SelfTest.cs` | the automated in-game test |
+| `src/Host/EarthMapSystem.cs` | config, per-world params, spawn, network sync, temperature extension, latitude, `/earth` |
+| `src/Host/EarthWorldGen.cs` | world generation's wiring: which Earth handler runs in which pass and order |
+| `src/Host/PatchVanilla.cs` | every Harmony patch, in tables by feature; a missing or changed target turns only its feature off, logged once |
+| `src/Terrain/TerrainChunkWriter.cs`, `src/Rivers/Core/ChunkSettler.cs` | the terrain pass (in place of vanilla's GenTerra); the river water settled between columns |
+| `src/Data/Core/EarthData*.cs`, `src/Terrain/Core/TerrainModel.cs` | the baked data; one column's terrain |
+| `src/Kernel/Core/EarthGeometry.cs`, `VerticalScale.cs`, `src/Root/Core/EarthLayout.cs` | world x/z ↔ latitude/longitude, elevation ↔ block height, the layout on Cylinder World's ring |
+| `src/Rivers/Core/RiverNetwork.cs`, `RiverDeltas.cs` | rivers in world coordinates: pools, steps and ramps, widths, depths, banks; delta branches |
+| `src/Trees/`, `src/Plants/`, `src/Fauna/`, `src/Geology/`, `src/Ores/` | regional trees, ground plants, animals, rocks, ores |
+| `src/Placement/` | the 1318 placement catalogue (`EarthPlacement.cs`); the story locations moved onto suitable real land (`StoryPlacer.cs`) |
+| `src/Weather/` (`Core/` the model), `src/Climate/ClimateLapse.cs`, `EarthClimateHooks.cs` | the weather model, and the weather in the game (vanilla patches, Sea's wind provider, `/earthweather`) |
+| `src/Companions/CylinderCompat.cs`, `src/Looks/AstraTerraLongitude.cs` | Cylinder World by reflection; the sky longitude handed to AstraTerra |
+| `tests/SelfTestProbe/` | the automated in-game test |
 
 ## Data sources and licences
 
@@ -515,6 +492,7 @@ and in the READMEs of the data releases ([earth-data](https://github.com/Tempora
 | Copernicus DEM GLO-90 (DLR, Airbus; Copernicus, EU and ESA) | land heights, water mask | Licence for Copernicus DEM instance COP-DEM-GLO-90-F (Full, Free & Open); notice below |
 | ETOPO 2022 (NOAA NCEI) | sea floor, ice, coarse heights | public domain |
 | University of Delaware v5.01, NCEP/NCAR Reanalysis 1, GPCP v2.3 (provided by the NOAA PSL, Boulder, Colorado, USA) | climate normals, prevailing winds | NOAA PSL terms |
+| CRU TS 4.08 wet days (Climatic Research Unit, University of East Anglia; Open Government Licence v3) | how many days the rain falls on |
 | CHELSA V2.1 (Karger et al. 2017, 2021) | monthly temperatures, day-night range, rainfall, aridity | CC BY 4.0 |
 | ERA5 (Copernicus Climate Change Service) | warm and cold spells | CC BY 4.0; notice below |
 | Last Millennium Reanalysis v2.1 (Tardif et al. 2019; NOAA NCEI) | the climate as around 1318 | public domain |
@@ -527,19 +505,30 @@ and in the READMEs of the data releases ([earth-data](https://github.com/Tempora
 | HydroLAKES v1.0 (Messager et al. 2016, www.hydrosheds.org) | lake depths (`Depth_avg`, measured for the largest lakes and modelled for the rest), reservoirs | CC BY 4.0 |
 | GIRES v1.0 (Messager et al. 2021) | which rivers and streams run dry | CC BY-SA 4.0; the derived `rivers-nonperennial-2.bin` and `streams-glo90-1.bin` are under the same licence |
 | Global Dam Watch v1.0 (Lehner et al. 2024) | reservoirs left out | CC BY 4.0 |
-| GLWD v2 (Lehner et al. 2025) | wetlands | CC BY 4.0 |
+| GLWD v2 (Lehner et al. 2025) | wetlands, salt lakes and pans | CC BY 4.0 |
+| HYDE 3.2 (Klein Goldewijk et al. 2017) | crops of 1300: which open wetland people had cleared | CC0 1.0 |
 | OpenStreetMap contributors | beaches, canals dug after 1318, Whittlesey Mere, hot springs and geysers | ODbL 1.0; the derived areas in `shores-osm-1.bin`, `works-1318-2.bin`, `works-1318-4.bin` and `geothermal-osm.bin` are derived databases under ODbL |
 | OpenHistoricalMap contributors | lakes of 1318 drained later | CC0 1.0 |
 | Paleogeographic maps of the Netherlands (RCE, after Vos et al.) | Dutch coasts as of 1318 | CC BY 4.0 |
 | Randolph Glacier Inventory 6.0 | glaciers | CC BY 4.0 |
 | Wikidata | which lakes are reservoirs | CC0 |
-| GeoNames | peaks, hot springs and geysers | CC BY 4.0 |
+| GeoNames | peaks, hot springs and geysers, modern reservoirs | CC BY 4.0 |
+| Viabundus 2 (Holterman et al. 2025) | roads and towns of northern Europe, crossings | CC BY-SA 4.0; `roads-1318-world-23.bin` is under the same licence |
+| Itiner-e (de Soto et al. 2025) | Roman roads still in use | CC BY 4.0 |
+| al-Ṯurayyā Gazetteer, the Gough Map database (Oksanen and Brookes 2024), VIA-TARIQ (Pažout 2026), three Silk Road data sets (Science Data Bank 587, 611, 622) | roads and routes of the Islamic world, Britain, the Levant and Central Asia | CC BY 4.0 |
+| Atlas of Islamic History (Çetinkaya and Gökalp 2026) | Ibn Battuta's journeys | CC BY-SA 4.0 |
+| OpenHistoricalMap contributors, Wikidata, Buringh 2020, HYDE 3.2 | a few roads, bridges, towns, land lived on in 1300 | CC0 1.0 |
+| Pleiades | ancient bridges | CC BY 3.0 |
+| US National Historic Trails; Natchez Trace (Wikimedia Commons) | trails of North America | public domain; CC0 1.0 |
+| Qhapaq Ñan (Ministerio de Cultura del Perú) | Inca roads | no licence stated |
+| Trans-Saharan routes and the Hajj of Mansa Musa (Harvard WorldMap, S. P. Blier and tforkan99) | roads across the Sahara | no licence stated; https://www.arcgis.com/home/item.html?id=44816254f33245cf8b27dbc0f99b3256 and https://www.arcgis.com/home/item.html?id=7f5f4a27b4da4bcc9d44cde1930b277b |
+| 276 routes compiled from texts of the time and published studies | roads outside Europe | each named in `ROUTE-SOURCES-1318.csv` beside the road file; all road credits in `earthdata/ATTRIBUTION.txt` |
 | Global Volcanism Program, Smithsonian Institution | volcanoes | see ATTRIBUTION.txt |
 | SoilGrids 2.0 (ISRIC) | soil | CC BY 4.0 |
 | GLiM (Hartmann and Moosdorf 2012), GUM (Börker et al. 2018) | rocks, surface sediments | CC BY 3.0 |
 | Macrostrat | regional rock | CC BY 4.0 |
 | WCVP (Royal Botanic Gardens, Kew) | native ranges of trees and plants | CC BY 3.0 |
-| TDWG World Geographical Scheme for Recording Plant Distributions (Brummitt 2001; GIS data by Justin Moat, Kew) | botanical regions | the boundary files carry no explicit licence (TDWG's site content is CC BY 4.0) |
+| TDWG World Geographical Scheme for Recording Plant Distributions (Brummitt 2001; GIS data by Justin Moat, Kew) | botanical regions | no licence stated; published openly by TDWG, used with credit (see `TREE-DATA-ATTRIBUTION.txt`) |
 | PHYLACINE 1.2.1 (Faurby et al. 2018) | animal ranges | CC0 1.0; its current ranges derive from IUCN maps |
 | Ore evidence: USGS, Geoscience Australia, BGS, Polish Geological Institute PIG-PIB (MIDAS, CC BY 4.0), Saxony LfULG (dl-de/by-2-0) and others | experimental ore maps | per source, in `ore-heatmaps-SOURCES.txt` |
 

@@ -31,7 +31,7 @@ Check(cat.Deposits.First(d => d.Id == "t:dome").Density == OreDepositCatalog.Def
 var all = cat.Deposits.SelectMany(d => d.Ores).Concat(cat.Areas.SelectMany(a => a.Beds.Select(b => b.Ore)));
 foreach (var o in all) o.Slot = 0;
 
-OreScale ScaleFor(double h, GroundColumns.DepthCurve curve)
+OreScale ScaleFor(double h, DepthCurve curve)
 {
     double bpd = OreScale.MetresPerDegree / h;
     return new OreScale(0, 360 * bpd, 0, 90 * bpd, bpd, -169.25, curve);
@@ -40,7 +40,7 @@ var scales = new (string Name, double H)[] { ("1:400", 400), ("1:100", 100), ("1
 
 long PlaceAll(OreDepositPlan plan, OreDepositPlan.Body b, TestColumn col)
 {
-    plan.Ensure(b);
+    plan.TryEnsure(b);
     long n = 0;
     for (int z = b.MinZ; z <= b.MaxZ; z++) for (int x = b.MinX; x <= b.MaxX; x++) n += (long)plan.PlaceBody(b, x, z, col);
     return n;
@@ -66,7 +66,7 @@ foreach (var (name, h) in scales)
 {
     foreach (bool linear in new[] { true, false })
     {
-        var curve = linear ? new GroundColumns.DepthCurve(20, double.PositiveInfinity) : GroundColumns.DepthCurve.Fit(20, 4000, 110);
+        var curve = linear ? new DepthCurve(20, double.PositiveInfinity) : DepthCurve.Fit(20, 4000, 110);
         var scale = ScaleFor(h, curve);
         var plan = new OreDepositPlan(cat, scale, 1234, 1);
         foreach (var b in plan.Bodies)
@@ -89,7 +89,7 @@ foreach (var (name, h) in scales)
 Console.WriteLine();
 foreach (var (name, h) in scales)
 {
-    var curve = new GroundColumns.DepthCurve(20, double.PositiveInfinity);
+    var curve = new DepthCurve(20, double.PositiveInfinity);
     var scale = ScaleFor(h, curve);
     double w = h >= 400 ? 4 : h >= 100 ? 1 : .2, lat0 = 51.3;
     var c2 = new OreDepositCatalog();
@@ -104,7 +104,7 @@ foreach (var (name, h) in scales)
     double expected = plan.AreaExpected(plan.Areas[0]);
     double err = placed / real - 1, planErr = expected / real - 1;
     // a bed is present in patches about 3 km across: the share of them in a small basin is a chance draw
-    double cells = w * (w / 2) * scale.BlocksPerDegreeX * scale.BlocksPerDegreeZ / ((double)plan.Areas[0].PatchCell * plan.Areas[0].PatchCell);
+    double cells = w * (w / 2) * scale.Geometry.BlocksPerDegreeX * scale.Geometry.BlocksPerDegreeZ / ((double)plan.Areas[0].PatchCell * plan.Areas[0].PatchCell);
     double tol = Math.Max(.03, 3 * Math.Sqrt(.8 * .2 / cells) / .8);
     Console.WriteLine($"     {name} basin {F(w, "0.###")}° x {F(w / 2, "0.###")}°: real {F(real, "0")} blocks, expected by the plan {F(expected, "0")} ({F(100 * planErr, "+0.0;-0.0")}%), placed {F(placed, "0")} ({F(100 * err, "+0.0;-0.0")}%; {F(cells, "0")} patch cells)");
     Check(Math.Abs(planErr) < .02, $"{name} basin beds: the plan's expected blocks are within 2% of the real volume ({F(100 * planErr, "+0.0;-0.0")}%)");
@@ -126,7 +126,7 @@ Console.WriteLine();
     foreach (var o in small.Deposits.SelectMany(d => d.Ores)) o.Slot = 0;
     foreach (var (name, h) in scales)
     {
-        var plan = new OreDepositPlan(small, ScaleFor(h, GroundColumns.DepthCurve.Fit(20, 4000, 110)), 77, 1);
+        var plan = new OreDepositPlan(small, ScaleFor(h, DepthCurve.Fit(20, 4000, 110)), 77, 1);
         double target = 0; long placed = 0; int compact = 0;
         foreach (var b in plan.Bodies) { placed += PlaceAll(plan, b, new TestColumn()); target += b.Target; if (b.Compact) compact++; }
         double err = placed / target - 1, tol = Math.Max(.03, 3 / Math.Sqrt(target));
@@ -139,7 +139,7 @@ Console.WriteLine();
 Console.WriteLine();
 {
     // a model column: soil, alluvium, cover, Lower Paleozoic sandstone (not evaporite) down to 1000 m, granite basement
-    var layerCurve = GroundColumns.DepthCurve.Fit(20, 4000, 110);
+    var layerCurve = DepthCurve.Fit(20, 4000, 110);
     int bedBottom = (int)Math.Floor(layerCurve.Blocks(1000));
     string Layer(int d) => d == 0 ? "cover" : d <= 3 ? "alluvial" : d <= 5 ? "cover" : d < bedBottom ? "bed" : "basement";
     bool Allowed(Ore o, int d, OreWhere w)
@@ -154,7 +154,7 @@ Console.WriteLine();
             _ => layer is "bed" or "basement",
         };
     }
-    var scale = ScaleFor(100, GroundColumns.DepthCurve.Fit(20, 4000, 110));
+    var scale = ScaleFor(100, DepthCurve.Fit(20, 4000, 110));
     var plan = new OreDepositPlan(cat, scale, 4321, 1);
     var byCode = new Dictionary<string, long>();
     long violations = 0;
@@ -183,7 +183,7 @@ Console.WriteLine();
 // ---------------------------------------------------------------- grade
 Console.WriteLine();
 {
-    var scale = ScaleFor(100, new GroundColumns.DepthCurve(20, double.PositiveInfinity));
+    var scale = ScaleFor(100, new DepthCurve(20, double.PositiveInfinity));
     var plan = new OreDepositPlan(cat, scale, 1, 1);
     var stock = plan.Bodies.First(b => b.D.Id == "t:stock");
     var col = new TestColumn();
@@ -215,12 +215,12 @@ Console.WriteLine();
 // ---------------------------------------------------------------- seamless and deterministic
 Console.WriteLine();
 {
-    var scale = ScaleFor(100, GroundColumns.DepthCurve.Fit(20, 4000, 110));
+    var scale = ScaleFor(100, DepthCurve.Fit(20, 4000, 110));
     var a = new OreDepositPlan(cat, scale, 42, 1);
     var b = new OreDepositPlan(cat, scale, 42, 1);
     var veinsA = a.Bodies.First(x => x.D.Id == "t:veins");
     var veinsB = b.Bodies.First(x => x.D.Id == "t:veins");
-    a.Ensure(veinsA); b.Ensure(veinsB);
+    a.TryEnsure(veinsA); b.TryEnsure(veinsB);
     var ca = new TestColumn { Keep = true }; var cb = new TestColumn { Keep = true };
     // one plan walks the body column by column, the other chunk by chunk in reverse chunk order
     for (int z = veinsA.MinZ; z <= veinsA.MaxZ; z++) for (int x = veinsA.MinX; x <= veinsA.MaxX; x++) { ca.X = x; ca.Z = z; a.PlaceBody(veinsA, x, z, ca); }
@@ -232,7 +232,7 @@ Console.WriteLine();
     var c = new OreDepositPlan(cat, scale, 43, 1);
     var veinsC = c.Bodies.First(x => x.D.Id == "t:veins");
     var cc = new TestColumn { Keep = true };
-    c.Ensure(veinsC);
+    c.TryEnsure(veinsC);
     for (int z = veinsC.MinZ; z <= veinsC.MaxZ; z++) for (int x = veinsC.MinX; x <= veinsC.MaxX; x++) { cc.X = x; cc.Z = z; c.PlaceBody(veinsC, x, z, cc); }
     Check(!cc.Blocks.SetEquals(ca.Blocks), "another seed places other blocks");
     double expected = 0;
@@ -277,7 +277,7 @@ Console.WriteLine();
     Check(own.Problems.Count == 1 && own.Problems[0].Contains("unknown layer \"dunes\""), "an unknown layer name is logged and left out");
 
     // a laterite profile: laterite from the top block down to 100 m, saprolite to 300 m, then bed rock
-    var curve = GroundColumns.DepthCurve.Fit(20, 4000, 110);
+    var curve = DepthCurve.Fit(20, 4000, 110);
     var scale = ScaleFor(100, curve);
     int lateriteBottom = (int)Math.Floor(curve.Blocks(100)), saproliteBottom = (int)Math.Floor(curve.Blocks(300));
     string Profile(int d) => d <= lateriteBottom ? "laterite" : d <= saproliteBottom ? "saprolite" : "bed";
@@ -288,7 +288,7 @@ Console.WriteLine();
     var plan = new OreDepositPlan(own, scale, 77, 1);
     var col = new TestColumn { Gate = OwnLayers, Layer = Profile, Keep = true };
     var lb = plan.Bodies.First(b => b.D.Id == "t:laterite");
-    plan.Ensure(lb);
+    plan.TryEnsure(lb);
     long n = 0;
     for (int z = lb.MinZ; z <= lb.MaxZ; z++) for (int x = lb.MinX; x <= lb.MaxX; x++) { col.X = x; col.Z = z; n += (long)plan.PlaceBody(lb, x, z, col); }
     Console.WriteLine("     laterite blanket: " + string.Join(", ", col.ByLayer.OrderBy(p => p.Key).Select(p => p.Key + " " + p.Value)));
@@ -324,7 +324,7 @@ Console.WriteLine();
     var vc = new OreDepositCatalog();
     vc.AddFile("valley.json", "{ \"version\": 1, \"group\": \"test\", \"deposits\": [" + Json("t:dry", 59.6) + "," + Json("t:wet", 70.0) + "] }");
     foreach (var o in vc.Deposits.SelectMany(d => d.Ores)) o.Slot = 0;
-    var curve = GroundColumns.DepthCurve.Fit(20, 4000, 110);
+    var curve = DepthCurve.Fit(20, 4000, 110);
     var scale = ScaleFor(50, curve);
     var probe = new OreDepositPlan(vc, scale, 5, 1);
     double dryX = probe.Bodies.First(b => b.D.Id == "t:dry").X, wetX = probe.Bodies.First(b => b.D.Id == "t:wet").X;
@@ -340,7 +340,7 @@ Console.WriteLine();
     (long Placed, long Violations, OreDepositPlan.Body Body) Run(OreDepositPlan plan, string id)
     {
         var b = plan.Bodies.First(q => q.D.Id == id);
-        plan.Ensure(b);
+        plan.TryEnsure(b);
         var col = new TestColumn();
         col.Gate = (o, d, w) => d >= 1 && d <= 2 && Alluvium(col.X, col.Z);
         long n = 0;
@@ -393,12 +393,255 @@ Console.WriteLine();
         "only blankets in cover layers move; stocks, lenses, veins and the rest stay");
 }
 
+// ---------------------------------------------------------------- fix window F1: ore rules 6
+Console.WriteLine();
+{
+    const int R5 = OreBackground.ValleyRules, R6 = OreBackground.Rules6;
+    string Body(string id, string shape, double lat, double lon, double mt, double topM, double baseM, double lenKm, double widKm, double strike, double dip, string layers) => $$"""
+{"id": "{{id}}", "name": "{{id}}", "lat": {{F(lat, "0.####")}}, "lon": {{F(lon, "0.####")}}, "layer": "Au", "ores": [{"code": "nativegold", "share": 1}],
+ "shape": "{{shape}}", "mt": {{F(mt, "0.####")}}, "topM": {{F(topM)}}, "baseM": {{F(baseM)}}, "lenKm": {{F(lenKm)}}, "widKm": {{F(widKm)}},
+ "strikeDeg": {{F(strike)}}, "dipDeg": {{F(dip)}}{{(layers == null ? "" : ", \"layers\": [" + layers + "]")}}, "src": "test", "q": "C"}
+""";
+    OreDepositCatalog Cat(params string[] bodies)
+    {
+        var c = new OreDepositCatalog();
+        c.AddFile("f1.json", "{ \"version\": 1, \"group\": \"test\", \"deposits\": [" + string.Join(",", bodies) + "] }");
+        foreach (var o in c.Deposits.SelectMany(d => d.Ores)) o.Slot = 0;
+        return c;
+    }
+    var log = DepthCurve.Fit(20, 4000, 110);
+    var linear = new DepthCurve(20, double.PositiveInfinity);
+
+    // EA-0260, EA-0277: a Bangka-sized placer (150 x 40 km) asks its layers at a bounded number of columns
+    {
+        var big = Cat(Body("t:bangka", "blanket", -2.15, 106.05, 300, 0, 6, 150, 40, 30, 0, "\"alluvial\""));
+        // alluvium in 15% of the columns, scattered, in blocks 1-2
+        int Alluvium(int x, int z, int classes, int from, int to) => StableHash.Unit(1, x, 0, z, 3) < .15 ? Math.Max(0, Math.Min(2, to) - from + 1) : 0;
+        (long Asked, OreDepositPlan.Body Body, double Ms) Search(double h, int rules)
+        {
+            long asked = 0;
+            var plan = new OreDepositPlan(big, ScaleFor(h, log), 7, 1,
+                new OreDepositPlan.ValleySearch { LayerBlocks = (x, z, c, f, t) => { asked++; return Alluvium(x, z, c, f, t); } }, rules);
+            var sw = Stopwatch.StartNew();
+            plan.TryEnsure(plan.Bodies[0]);
+            return (asked, plan.Bodies[0], sw.Elapsed.TotalMilliseconds);
+        }
+        var r5 = Search(100, R5);
+        var r6 = Search(100, R6);
+        var r6fine = Search(10, R6);
+        // one envelope round: 15% alluvium holds the body without growing
+        long budget = OreDepositPlan.ValleySearch.FootprintBudget + OreDepositPlan.ValleySearch.RingBudget + OreDepositPlan.ValleySearch.EnvelopeBudget;
+        Console.WriteLine($"     1:100 rules 5 asked {r5.Asked} columns ({F(r5.Ms, "0")} ms), rules 6 {r6.Asked} ({F(r6.Ms, "0")} ms); 1:10 rules 6 {r6fine.Asked} ({F(r6fine.Ms, "0")} ms); fill 5: {F(r5.Body.Fill, "0.####")}, 6: {F(r6.Body.Fill, "0.####")}, growth 5: {F(r5.Body.A / 75000, "0.###")}, 6: {F(r6.Body.A / 75000, "0.###")}");
+        Check(r5.Asked > 10 * budget, $"rules 5 (kept for its worlds): the search asks every column of the box ({r5.Asked})");
+        Check(r6.Asked <= budget * 11 / 10 && r6fine.Asked <= budget * 11 / 10, $"EA-0260/0277: rules 6 asks at most its budget at 1:100 and 1:10 ({r6.Asked}, {r6fine.Asked} <= {budget})");
+        Check(r6.Body.LayerFound && Math.Abs(r6.Body.A / r5.Body.A - 1) < .05 && Math.Abs(r6.Body.Fill / r5.Body.Fill - 1) < .05,
+            "rules 6's sampled envelope sizes the body as the full count did (within 5%)");
+    }
+
+    // After the review (P1-1): narrow catalogue placers are sized by the sampled envelope as by the full count. With cover in
+    // every column the layered envelope is the exact one, π A B x the blocks of depth.
+    {
+        var gems = new OreDepositCatalog();
+        gems.AddFile("precious-gems.json", File.ReadAllText(Path.Combine(here, "..", "..", "assets", "earth", "config", "ore-deposits-v1", "precious-gems.json")));
+        foreach (var o in gems.Deposits.SelectMany(d => d.Ores)) o.Slot = 0;
+        var cover = new OreDepositPlan.ValleySearch { LayerBlocks = (x, z, c, f, t) => t - f + 1 };
+        foreach (double h in new[] { 100.0, 10.0 })
+        {
+            var scale = ScaleFor(h, log);
+            var plan = new OreDepositPlan(gems, scale, 1, 1, cover, R6);
+            foreach (string id in new[] { "pl-victoria", "pl-antioquia", "pl-urals", "pl-minas", "pl-tapajos" })
+            {
+                var b = plan.Bodies.Single(x => x.D.Id.EndsWith(":" + id));
+                plan.TryEnsure(b);
+                double exact = Math.PI * b.A * b.B * (scale.Curve.Blocks(b.BaseM) - scale.Curve.Blocks(b.TopM)) / (b.Hx * b.Hz), sampled = b.Target / b.Fill;
+                // placed: every column of the ellipse (each row only where it crosses it, the box at 1:10 is too big to walk)
+                var col = new TestColumn();
+                double placed = 0, qa = b.Sx * b.Sx / (b.A * b.A) + b.Sz * b.Sz / (b.B * b.B), qk = b.Sx * b.Sz * (1 / (b.A * b.A) - 1 / (b.B * b.B)),
+                    qc = b.Sz * b.Sz / (b.A * b.A) + b.Sx * b.Sx / (b.B * b.B);
+                for (int z = b.MinZ; z <= b.MaxZ; z++)
+                {
+                    double dz = (z + .5 - b.Z) * b.Hz, disc = qk * qk * dz * dz - qa * (qc * dz * dz - 1);
+                    if (disc < 0) continue;
+                    double r = Math.Sqrt(disc);
+                    int x0 = (int)Math.Floor(b.X + (-qk * dz - r) / qa / b.Hx) - 2, x1 = (int)Math.Ceiling(b.X + (-qk * dz + r) / qa / b.Hx) + 2;
+                    for (int x = Math.Max(b.MinX, x0); x <= Math.Min(b.MaxX, x1); x++) placed += plan.PlaceBody(b, x, z, col);
+                }
+                Console.WriteLine($"     1:{h} {id}: {F(2 * b.B / Math.Min(b.Hx, b.Hz), "0")} blocks wide, sampled/exact {F(sampled / exact, "0.###")}, layered {b.LayerFound}, placed/target {F(placed / b.Target, "0.###")}");
+                Check(b.LayerFound && Math.Abs(sampled / exact - 1) < .03 && Math.Abs(placed / b.Target - 1) < .05,
+                    $"P1-1: rules 6 sizes the narrow placer {id} at 1:{h} within 3% of its envelope and places it within 5%");
+            }
+        }
+    }
+
+    // After the review (P1-2): a small placer moves as far as rules 5 moved it where its valley is near, and not much farther
+    // where it is far; the rings still keep within their budget when there is no valley
+    {
+        var one = Cat(Body("t:p", "blanket", 59.2, 30, 20, 0, 6, 2, .6, 0, 0, "\"alluvial\""));
+        var scale = ScaleFor(100, log);
+        var home = new OreDepositPlan(one, scale, 1, 1).Bodies[0];
+        (double Moved, long Asked) Run(int rules, double nearM, double angle)
+        {
+            long asked = 0;
+            double vx = Math.Cos(angle), vz = Math.Sin(angle);
+            var plan = new OreDepositPlan(one, scale, 1, 1, new OreDepositPlan.ValleySearch
+            {
+                LayerBlocks = (x, z, c, f, t) =>
+                {
+                    asked++;
+                    double s = (x + .5 - home.X) * home.Hx * vx + (z + .5 - home.Z) * home.Hz * vz;
+                    return s >= nearM && s <= nearM + 100 ? 2 : 0;
+                }
+            }, rules);
+            plan.TryEnsure(plan.Bodies[0]);
+            return (plan.Bodies[0].LayerFound ? plan.Bodies[0].MovedM : double.NaN, asked);
+        }
+        int same = 0, near = 0; double worstFar = 0;
+        for (int k = 0; k < 12; k++)
+        {
+            double angle = k * .53;
+            foreach (double d in new[] { 1500.0, 2500.0, 3500.0 }) { near++; if (Run(R6, d, angle).Moved == Run(R5, d, angle).Moved) same++; }
+            double far = Run(R6, 20000, angle).Moved - Run(R5, 20000, angle).Moved;
+            worstFar = Math.Max(worstFar, far);
+        }
+        var none = (R5: Run(R5, 1e9, 0).Asked, R6: Run(R6, 1e9, 0).Asked);
+        Console.WriteLine($"     a 100 m valley 1.5-3.5 km away: rules 6 moved as far as rules 5 in {same} of {near}; at 20 km at most {F(worstFar, "0")} m farther; no valley: asked rules 5 {none.R5}, rules 6 {none.R6}");
+        Check(same == near, "P1-2: within the fine rings rules 6 moves a small placer exactly as far as rules 5");
+        Check(worstFar <= 20000 * 200 / 4000.0, "P1-2: beyond them it lands at most the widened step (5% of the distance) farther");
+        Check(none.R6 <= OreDepositPlan.ValleySearch.FootprintBudget + OreDepositPlan.ValleySearch.RingBudget * 11 / 10 && none.R5 > 5 * none.R6,
+            $"P1-2: with no valley in reach the rings stay within their budget ({none.R6}; rules 5 {none.R5})");
+    }
+
+    // EA-0258: the search looks in PlaceBody's window (from + max(8, 2 x base)), not one ending at that number
+    {
+        var deep = Cat(Body("t:deep", "blanket", 10, 20, 1, 200, 260, 1, 1, 0, 0, "\"alluvial\""));
+        const int layerDepth = 30;   // linear 20 m: window from 10 over 26 blocks; rules 5 ended it at 26
+        int At30(int x, int z, int c, int from, int to) => from <= layerDepth && layerDepth <= to ? 1 : 0;
+        OreDepositPlan.Body Planned(int rules)
+        {
+            var plan = new OreDepositPlan(deep, ScaleFor(100, linear), 3, 1, new OreDepositPlan.ValleySearch { LayerBlocks = At30 }, rules);
+            plan.TryEnsure(plan.Bodies[0]);
+            return plan.Bodies[0];
+        }
+        Check(!Planned(R5).LayerFound && Planned(R6).LayerFound, "EA-0258: a cover layer 30 blocks down is found by rules 6's search (PlaceBody reaches it) and not by rules 5's");
+    }
+
+    // EA-0286: narrow bodies are measured in their own frame
+    {
+        var narrow = Cat(Body("t:urals", "blanket", 58, 60, 400, 0, 6, 300, 1, 0, 0, null),
+            Body("t:lens", "lens", 20, 30, 200, 0, 300, 20, .2, 45, 70, null));
+        foreach (int rules in new[] { R5, R6 })
+        {
+            var scale = ScaleFor(100, linear);
+            var plan = new OreDepositPlan(narrow, scale, 11, 1, null, rules);
+            foreach (var b in plan.Bodies)
+            {
+                double real = b.D.Mt * 1e6 / b.D.Density / (scale.HxAt(b.D.Lat) * scale.Hz * 20);
+                var col = new TestColumn();
+                long placed = rules == R6 || b.D.Shape == Shape.Lens ? PlaceAll(plan, b, col) : 0;
+                Console.WriteLine($"     rules {rules} {b.D.Id}: target {F(b.Target, "0.0")}, real {F(real, "0.0")}, placed {placed}");
+                if (rules == R5) Check(Math.Abs(b.Target / real - 1) > .3, $"rules 5 (kept for its worlds): the 64 x 64 quadrature misjudges {b.D.Id} ({F(b.Target, "0.0")} of {F(real, "0.0")})");
+                else Check(Math.Abs(b.Target / real - 1) < .05 && Math.Abs(placed / b.Target - 1) < .05,
+                    $"EA-0286: rules 6 gives {b.D.Id} its real volume ({F(b.Target, "0.0")} of {F(real, "0.0")}) and places it ({placed})");
+            }
+        }
+    }
+
+    // EA-0257, EA-0267: vein sheets lean by the depth curve's metres; a flat dip leans finitely
+    {
+        var veins = Cat(Body("t:v45", "veins", 0, 0, 1, 0, 2000, 2, .5, 0, 45, null), Body("t:v0", "veins", 0, 0, 1, 0, 300, 2, .5, 0, 0, null));
+        var scale = ScaleFor(100, log);
+        var p5 = new OreDepositPlan(veins, scale, 1, 1, null, R5);
+        var p6 = new OreDepositPlan(veins, scale, 1, 1, null, R6);
+        double block = Math.Min(p6.Bodies[0].Hx, p6.Bodies[0].Hz);
+        double want = scale.Curve.Metres(60.5) / block, lean5 = p5.SheetLean(p5.Bodies[0], 60), lean6 = p6.SheetLean(p6.Bodies[0], 60);
+        Console.WriteLine($"     45° at block depth 60 ({F(scale.Curve.Metres(60.5), "0")} m): lean rules 5 {F(lean5, "0.##")} blocks, rules 6 {F(lean6, "0.##")}, true {F(want, "0.##")}");
+        Check(Math.Abs(lean6 / want - 1) < 1e-9 && lean5 < .9 * want, "EA-0257: rules 6's sheets lean by the real depth; rules 5's by the surface's metres per block (kept for its worlds)");
+        Check(double.IsInfinity(p5.SheetLean(p5.Bodies[1], 3)) && double.IsFinite(p6.SheetLean(p6.Bodies[1], 3)), "EA-0267: a flat vein divides by zero in rules 5 and leans finitely in rules 6");
+    }
+}
+
+// EA-0313: a reader of a body not planned yet sees its catalogue place while another thread's search moves it
+Console.WriteLine();
+{
+    var vc = new OreDepositCatalog();
+    vc.AddFile("race.json", """
+{ "version": 1, "group": "test", "deposits": [{"id": "t:race", "name": "race", "lat": 59.2, "lon": 30, "layer": "Pt",
+ "ores": [{"code": "nativeplatinum", "share": 1}], "shape": "blanket", "mt": 20, "topM": 0, "baseM": 6, "lenKm": 2, "widKm": 0.6,
+ "layers": ["alluvial"], "src": "test", "q": "C"}] }
+""");
+    foreach (var o in vc.Deposits.SelectMany(d => d.Ores)) o.Slot = 0;
+    var scale = ScaleFor(50, DepthCurve.Fit(20, 4000, 110));
+    var probe = new OreDepositPlan(vc, scale, 5, 1).Bodies[0];
+    int homeX = (int)probe.X, homeZ = (int)probe.Z, valley = (int)Math.Floor(probe.X + 8000 / probe.Hx);
+    using var moved = new ManualResetEventSlim();
+    using var release = new ManualResetEventSlim();
+    OreDepositPlan.Body body = null;
+    var plan = new OreDepositPlan(vc, scale, 5, 1, new OreDepositPlan.ValleySearch
+    {
+        LayerBlocks = (x, z, c, f, t) =>
+        {
+            // pause the search at its first question after the move (the envelope's), as a slow chunk would
+            if (body.MovedM > 0 && !moved.IsSet) { moved.Set(); release.Wait(); }
+            return x >= valley && x <= valley + 8 ? 2 : 0;
+        }
+    });
+    body = plan.Bodies[0];
+    var search = new Thread(() => plan.TryEnsure(body));
+    search.Start();
+    bool paused = moved.Wait(10000);
+    bool atHome = plan.BodiesNear(homeX, homeZ, homeX, homeZ, startSearch: false).Contains(body);
+    bool atValley = plan.BodiesNear(valley + 4, homeZ, valley + 4, homeZ, startSearch: false).Contains(body);
+    bool unplanned = !body.Planned;
+    release.Set(); search.Join();
+    Check(paused && unplanned && atHome && !atValley, $"EA-0313: mid-search, BodiesNear lists an unplanned body at its catalogue place, not half moved (home {atHome}, valley {atValley})");
+    Check(body.Planned && plan.BodiesNear(valley + 4, homeZ, valley + 4, homeZ).Contains(body), "EA-0313: once planned it is listed where the search put it");
+}
+
+// EA-0268: a fractional or huge version is a logged problem, not a throw
+{
+    var c = new OreDepositCatalog();
+    bool threw = false;
+    try { c.AddFile("frac.json", "{ \"version\": 1.5, \"deposits\": [] }"); c.AddFile("huge.json", "{ \"version\": 1e12, \"deposits\": [] }"); }
+    catch (Exception) { threw = true; }
+    Check(!threw && c.Problems.Count(p => p.StartsWith("frac.json") || p.StartsWith("huge.json")) == 2, "EA-0268: AddFile logs a fractional or out-of-range version and does not throw");
+}
+
+// EA-0169: vanilla's attempt loop replayed; rules 6 keeps tries x factor x rate attempts at any fraction and world height
+{
+    var rnd = new Random(169);
+    bool allRight = true;
+    var lines = new List<string>();
+    foreach (float wanted in new[] { .0007f, .004f, .013f, .3f, 1.37f })
+        foreach (int height in new[] { 256, 384, 1024 })
+        {
+            float heightScale = height / 256f;
+            double acceptance = OreBackground.AttemptAcceptance(wanted, 1, 1, heightScale);
+            long drawn = 0; double kept = 0;
+            const int chunks = 400000;
+            for (int i = 0; i < chunks; i++)
+            {
+                float q = wanted * 1f * 1f * heightScale;
+                int n = (int)q;
+                n += rnd.Next(100) < 100f * (q - n) ? 1 : 0;
+                drawn += n;
+                for (int k = 0; k < n; k++) if (rnd.NextDouble() < acceptance) kept++;
+            }
+            double vanilla = drawn / (double)chunks / wanted, earth = kept / chunks / wanted;
+            lines.Add($"{wanted}@{height}: vanilla x{F(vanilla, "0.##")}, rules 6 x{F(earth, "0.###")}");
+            allRight &= Math.Abs(earth - 1) < Math.Max(.03, 4 / Math.Sqrt(wanted * chunks));
+        }
+    Console.WriteLine("     " + string.Join("; ", lines));
+    Check(allRight, "EA-0169: with rules 6's acceptance the attempts per chunk are the wanted rate at every fraction and height");
+    Check(Math.Abs(OreBackground.VanillaAttempts(.0007f) - .01) < 1e-12 && Math.Abs(OreBackground.VanillaAttempts(1.37f) - 1.37) < 1e-6 && OreBackground.VanillaAttempts(0) == 0,
+        "EA-0169: vanilla's expected attempts: a fraction rounds up to whole percent");
+}
+
 // ---------------------------------------------------------------- older rules unchanged
 Console.WriteLine();
-// ER-10: the ore rules' facts against the comparisons they replaced ("Rules >= OreBackground.CatalogueRules", 4;
-// "Rules >= OreBackground.ValleySearchRules", 5)
-Check(Enumerable.Range(0, 9).All(v => OreBackground.CatalogueBodies(v) == (v >= 4) && OreBackground.ValleySearch(v) == (v >= 5)),
-    "ore rules: the catalogue's bodies from 4, the valley search from 5");
+// ER-10: the ore rules' fact against the comparison it replaced ("Rules >= OreBackground.CatalogueRules", 4); every world this
+// build runs has 0 (rules v3's bodies), 5 (the valley search, decision 0122) or 6 (fix window F1)
+Check(Enumerable.Range(0, 9).All(v => OreBackground.CatalogueBodies(v) == (v >= 4)) && OreBackground.CurrentRules == 6 && OreBackground.ValleyRules == 5,
+    "ore rules: the catalogue's bodies from 4; new worlds get 6");
 Check(OreBackground.RadiusScale(3, 10, 5) == 1 && OreBackground.RadiusScale(3, 400, 5) == 1, "rules before v4: background sizes never change with the scale");
 {
     // no record is not no ore: with no heat at all, every background keeps its class floor (host rock and layer decide where)
@@ -428,10 +671,10 @@ Check(Math.Abs(OreBackground.RadiusScale(4, 10, 5) - 10) < 1e-9 && Math.Abs(OreB
 Console.WriteLine();
 {
     const string ores = "earth:worldgen/deposits/earth-ores.json", gems = "earth:worldgen/deposits/earth-gems.json";
-    Check(EarthDepositSet.Of(0, 0, 0, 0) == 0, "a world saved before the deposit set (1.x, or a non-Earth world) has none of Earth's ore and gem deposits");
-    Check(EarthDepositSet.Of(0, 1, 0, 0) == 1 && EarthDepositSet.Of(0, 0, OreBackground.CatalogueRules, 0) == 1 && EarthDepositSet.Of(0, 0, 0, 1) == 1,
-        "an RC or dev world with ore layers, ore rules v4 or the water table rules (all newer than the deposits) keeps them");
-    Check(EarthDepositSet.Of(EarthDepositSet.Version, 0, 0, 0) == EarthDepositSet.Version && EarthDepositSet.Of(2, 1, 4, 1) == 2, "a saved set is kept as it is");
+    // (decision 0122) every world this build runs saved its set; 0 only in non-Earth worlds
+    // decision 0115: set 2 adds bog iron in vanilla's peat
+    Check(EarthDepositSet.Version == 2 && !EarthDepositSet.PeatBogIron(1) && EarthDepositSet.PeatBogIron(2),
+        "new worlds save set 2 (bog iron in vanilla's peat); set 1 (Earth 2.0.0 to 2.2.0) without it");
     Check(!EarthDepositSet.Keeps(ores, 0) && !EarthDepositSet.Keeps(gems, 0) && EarthDepositSet.Keeps(ores, 1) && EarthDepositSet.Keeps(gems, 1),
         "set 0 leaves earth-ores.json and earth-gems.json out, set 1 keeps them");
     Check(EarthDepositSet.Keeps("game:worldgen/deposits/ore/ore-copper.json", 0) && EarthDepositSet.Keeps("earth:worldgen/deposits/earth-layers.json", 0)
@@ -442,11 +685,38 @@ Console.WriteLine();
     var shipped = Directory.Exists(folder) ? Directory.GetFiles(folder, "*.json", SearchOption.AllDirectories)
         .Select(f => "earth:worldgen/deposits/" + Path.GetRelativePath(folder, f).Replace('\\', '/')).OrderBy(s => s, StringComparer.Ordinal).ToArray() : Array.Empty<string>();
     // the layer files carry their own gate: the world's ore-layer version (EarthOreLayers.PruneDeposits; the aluminosilicates
-    // from ore layers v4, decision 0077)
-    var layerFiles = new[] { "earth:worldgen/deposits/earth-layers.json", "earth:worldgen/deposits/earth-aluminosilicates.json" };
+    // from ore layers v4, decision 0077; the frozen placers from v5, EA-0168; the kaolin in laterite from v5, EA-0176)
+    var layerFiles = new[] { "earth:worldgen/deposits/earth-layers.json", "earth:worldgen/deposits/earth-aluminosilicates.json", "earth:worldgen/deposits/earth-placers-frozen.json",
+        "earth:worldgen/deposits/earth-kaolin-laterite.json" };
     var unlisted = shipped.Where(f => !layerFiles.Contains(f) && !EarthDepositSet.Files.Contains(f)).ToArray();
     Check(shipped.Length > 0 && unlisted.Length == 0 && EarthDepositSet.Files.All(shipped.Contains),
         "every Earth deposit file is a layer file or in a deposit set, and every listed file ships" + (unlisted.Length > 0 ? " (unlisted: " + string.Join(", ", unlisted) + ")" : ""));
+}
+
+// ---------------------------------------------------------------- EA-0166: the ore data released worlds read, frozen
+Console.WriteLine();
+{
+    string repo = Path.GetFullPath(Path.Combine(here, "../.."));
+    static string Sha(byte[] b)
+    {
+        var lf = new List<byte>(b.Length);
+        for (int i = 0; i < b.Length; i++) if (!(b[i] == '\r' && i + 1 < b.Length && b[i + 1] == '\n')) lf.Add(b[i]);
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(lf.ToArray())).ToLowerInvariant();
+    }
+    var pins = File.ReadAllLines(Path.Combine(here, "frozen-ore-data.txt")).Where(l => l.Length > 0 && l[0] != '#').Select(l => l.Split("  ", 2)).ToList();
+    foreach (var pin in pins)
+    {
+        string path = Path.Combine(repo, pin[1]);
+        Check(File.Exists(path) && Sha(File.ReadAllBytes(path)) == pin[0], pin[1] + " is as Earth 2.2.0 released it (EA-0166: a change goes in a new version, frozen-ore-data.txt says how)");
+    }
+    // a frozen catalogue folder takes no new file either, and each world reads the version its ore rules name
+    string v1 = Path.Combine(repo, "assets", "earth", OreDepositCatalog.FolderFor(1));
+    var inFolder = Directory.GetFiles(v1, "*.json").Select(f => "assets/earth/" + OreDepositCatalog.FolderFor(1) + Path.GetFileName(f)).OrderBy(s => s, StringComparer.Ordinal).ToArray();
+    Check(inFolder.Length > 0 && inFolder.All(f => pins.Any(p => p[1] == f)), "every file of ore-deposits-v1 is pinned (a new file there would change rules 4 and 5 worlds)");
+    Check(OreDepositCatalog.FolderFor(1) == "config/ore-deposits-v1/" && OreDepositCatalog.VersionFor(OreBackground.CatalogueRules) == 1
+        && OreDepositCatalog.VersionFor(OreBackground.CurrentRules) == 1 && OreDepositCatalog.VersionFor(OreBackground.CatalogueRules - 1) == 0
+        && OreDepositCatalog.NewestVersion == 1, "ore rules 4 and 5 read catalogue v1, earlier rules none");
+    Console.WriteLine($"ok   EA-0166: {pins.Count} ore data files as released");
 }
 
 // ---------------------------------------------------------------- frozen hashes (StableHash: saved worlds depend on every bit)
@@ -486,8 +756,7 @@ Console.WriteLine();
     {
         long seed = rnd.NextInt64(long.MinValue, long.MaxValue);
         int x = rnd.Next(int.MinValue, int.MaxValue), y = rnd.Next(-64, 4096), z = rnd.Next(int.MinValue, int.MaxValue), salt = rnd.Next(int.MinValue, int.MaxValue);
-        same = StableHash.Unit(seed, x, y, z, salt) == Ore(seed, x, y, z, salt) && RegionalOreCatalog.Random(seed, x, y, z, salt) == Ore(seed, x, y, z, salt)
-            && GeologyTransitions.Hash(seed, x, y, z, salt) == Ore(seed, x, y, z, salt)
+        same = StableHash.Unit(seed, x, y, z, salt) == Ore(seed, x, y, z, salt)
             && StableHash.Column(x, z) == Grass(x, z) && StableHash.Unit24(x, z) == Ash(x, z);
     }
     Check(same, "StableHash gives the ore, geology, ground cover and volcano hashes bit for bit");
@@ -505,9 +774,9 @@ foreach (string file in extra)
     foreach (var (name, h) in scales)
     {
         var sw = Stopwatch.StartNew();
-        var plan = new OreDepositPlan(other, ScaleFor(h, GroundColumns.DepthCurve.Fit(h >= 100 ? 25 : 10, 4000, 110)), 1, 1);
+        var plan = new OreDepositPlan(other, ScaleFor(h, DepthCurve.Fit(h >= 100 ? 25 : 10, 4000, 110)), 1, 1);
         double bodies = 0, compact = 0, areas = 0;
-        foreach (var b in plan.Bodies) { plan.Ensure(b); bodies += b.Target; if (b.Compact) compact++; }
+        foreach (var b in plan.Bodies) { plan.TryEnsure(b); bodies += b.Target; if (b.Compact) compact++; }
         foreach (var a in plan.Areas) areas += plan.AreaExpected(a);
         Console.WriteLine($"     {name}: bodies {F(bodies, "0")} blocks ({compact} compact), basins {F(areas, "0")} blocks, planned in {sw.ElapsedMilliseconds} ms");
     }

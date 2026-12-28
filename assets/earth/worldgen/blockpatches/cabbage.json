@@ -1,0 +1,6 @@
+// The game's cabbage gone wild from the gardens of 1318 (src/Plants/README.md); the game itself lays none.
+// No place is 99 C warm, so it never grows by itself: Earth opens the limit where it knows the plant's range (EarthPlants.LiftClimateLimits).
+// Forest, number and chance are those of the game's onion; like the onion's, its stages are short of ripe, so it gives seeds and no heads.
+[
+  { "blockCodes": ["game:crop-cabbage-4", "game:crop-cabbage-7", "game:crop-cabbage-10"], "minTemp": 99, "maxTemp": 100, "maxForest": 0.6, "quantity": { "avg": 5, "var": 5 }, "chance": 0.03 }
+]

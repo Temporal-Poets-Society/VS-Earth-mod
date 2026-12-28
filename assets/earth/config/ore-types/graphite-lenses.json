@@ -1,0 +1,11 @@
+{
+  "says": "Black shiny lenses in rock that mountain building has baked, and veins in granite.",
+  "map": "graphite",
+  "resource": "graphite",
+  "ore": "game:ore-graphite-{rock}",
+  "grades": [],
+  "hosts": ["schist", "gneiss", "slate", "phyllite", "whitemarble", "granite", "andesite"],
+  "scattered": {"long": [14, 28], "broad": [5, 10], "tall": [2, 4], "lean": 0.5, "filled": 0.5, "top": [4, 45]},
+  "known": {"long": [80, 120], "broad": [20, 30], "tall": [8, 14], "lean": 0.5, "filled": 0.5, "top": [4, 55], "apart": 40},
+  "sources": ["rock (EA-0443): Luque and others 2014, Vein graphite deposits: in granulites or igneous rocks, such as the andesite of Borrowdale", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

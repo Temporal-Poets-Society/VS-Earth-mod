@@ -18,7 +18,14 @@ static class Tests
         var sw = Stopwatch.StartNew();
         var h = new Harness(root);
         Catalogue(h);
-        Synthetic();
+        Synthetic(h);
+        SwitchedOff(h);
+        WillowsByWater(h);
+        RealTreesTakeOver(h);
+        Kinds(h);
+        OwnLandOnly(h);
+        DesertsByRange(h); DesertBushes(h);
+        WildFruits(h);
         Robustness(h);
         RealClimate(h, quick ? 2 : 1);
         Soil(h);
@@ -39,8 +46,17 @@ static class Tests
             RegionalTreeCatalog.Allows(all.Find("game:" + generator), new RegionalTreeCatalog.Site(lat, lon, elevation, all.Geography.CodeAt(lat, lon), underwater, marine, saline, depth, wet: wet));
 
         Check(RegionalTreeCatalog.RulesVersion == 2, "Rules version 2");
+        // (1.23 port P6, EA-0205; EA-0434): game 1.23's willow, a weeping one, is the white and bay willow of wet ground; with
+        // Wildcraft Trees, whose willow treegen file replaces the game's, Wildcraft's rule holds it, as before
+        var willow = vanilla.Find("game:willow");
+        bool Willow(double lat, double lon, bool wet) => RegionalTreeCatalog.Allows(willow, new RegionalTreeCatalog.Site(lat, lon, 50, vanilla.Geography.CodeAt(lat, lon), wet: wet));
+        Check(willow?.Provider == "vanilla" && willow.Taxa.SequenceEqual(new[] { "Salix alba", "Salix pentandra" }) && vanilla.Warnings.Count == 0
+            && Willow(57, 25, true) && !Willow(57, 25, false) && !Willow(-33, 151, true),
+            "Game 1.23's willow without Wildcraft Trees: white and bay willow, by water in Latvia, not away from it, not in Australia");
+        Check(all.Find("game:willow")?.Provider == "wildcrafttree" && all.Find("game:thinwillow") == all.Find("game:willow") && all.Rules.All(r => r.Provider != "vanilla" || r.Kind != null || !r.Generators.Contains("game:willow")),
+            "With Wildcraft Trees, its willow rule holds game:willow and the vanilla one is left out");
         Check(all.Warnings.Count == 0, "Shipped data loads without warnings: " + string.Join("; ", all.Warnings));
-        Check(all.Rules.Sum(r => r.Generators.Length) == 195, "Inventory coverage changed; review providers");
+        Check(all.Rules.Where(r => r.Kind == null).Sum(r => r.Generators.Length) == 195, "Inventory coverage changed; review providers");
         Check(h.Registrations.Select(r => r.Generator).Distinct().All(g => all.Find(g) != null), "Every registered generator of the tested pack is mapped");
         Check(vanilla.Providers.SequenceEqual(new[] { "vanilla" }), "Vanilla works without provider mods");
         Check(vanilla.Find("game:kauri") == null, "Absent Wildcraft cannot activate its rules");
@@ -92,7 +108,7 @@ static class Tests
         var beech = all.Find("game:beech");
         Check(beech.MinTemperature <= 7 && beech.MinRain <= 120, $"Beech envelope covers central Europe: {beech.MinTemperature}..{beech.MaxTemperature}, rain {beech.MinRain}..{beech.MaxRain}");
         Check(all.Rules.Where(r => r.Group == null).All(r => r.HasEarthClimate && r.MinRain != null), "Every non-forest-type rule has an Earth climate envelope");
-        Check(all.Rules.Where(r => r.Group != null).All(r => r.Climate == null), "Forest-type species keep vanilla's temperature bands (no native-range envelope)");
+        Check(all.Rules.Where(r => r.Group != null).All(r => r.Climate == null == (r.Kind == null)), "Forest-type species keep vanilla's temperature bands (no native-range envelope)");
         Check(all.Analogues.Count >= 8 && vanilla.Analogues.Count >= 8, "Analogue rules load with and without provider mods");
         string describe = all.Describe(57, 25);
         Check(describe.Contains("(BLT)") && describe.Contains("Pinus sylvestris") && describe.Contains("Picea abies") && describe.Contains("northern"), "/earth trees description: region, natives and analogue rules");
@@ -145,7 +161,7 @@ static class Tests
     // ------------------------------------------------------------------------------------------- synthetic pick
     const string TwoRegions = """{"version":1,"regions":[{"code":"A","name":"A","polygons":[[[[0,0],[10,0],[10,10],[0,10],[0,0]]]]},{"code":"B","name":"B","polygons":[[[[10,0],[20,0],[20,10],[10,10],[10,0]]]]}]}""";
 
-    static string Rules(string entries, string analogues = "[]") => "{\"version\":2,\"entries\":[" + entries + "],\"analogues\":" + analogues + "}";
+    static string Rules(string entries, string analogues = "[]") => "{\"version\":" + RegionalTreeCatalog.RulesVersion + ",\"entries\":[" + entries + "],\"analogues\":" + analogues + "}";
     static string Rule(string provider, string gens, string taxon, string regions, string extra = "") =>
         $"{{\"provider\":\"{provider}\",\"generators\":[{string.Join(",", gens.Split(' ').Select(g => "\"game:" + g + "\""))}],\"taxa\":[\"{taxon}\"],\"taxonIds\":[\"{taxon}\"],\"regions\":[{string.Join(",", regions.Split(' ').Select(r => "\"" + r + "\""))}]{extra}}}";
 
@@ -163,7 +179,7 @@ static class Tests
         return counts;
     }
 
-    static void Synthetic()
+    static void Synthetic(Harness h)
     {
         const string env = ",\"minTemperature\":0,\"maxTemperature\":20,\"minRain\":50,\"maxRain\":200";
         string json = Rules(string.Join(",",
@@ -175,10 +191,45 @@ static class Tests
                 Rule("vanilla", "acacia", "Vachellia tortilis", "A", ",\"group\":\"arid\"")),
             """[{"name":"test","note":"","regions":["B"],"minTemperature":0,"maxTemperature":30,"minRain":0,"maxRain":255,"members":[{"provider":"vanilla","generators":["game:fir"],"weight":1}]}]""");
         var all = new RegionalTreeCatalog(json, TwoRegions, new[] { "floralzonescaribbeanregion", "wildcrafttree" });
+
+        // (1.23 port P6) an installed mod's rule holds a generator a vanilla rule also names, in either order, silently only
+        // where the vanilla rule expects that mod (replacedBy); two mods still warn
+        foreach (bool modFirst in new[] { true, false })
+        {
+            string mod = Rule("wildcrafttree", "willow thinwillow", "Salix alba", "A", env), van = Rule("vanilla", "willow", "Salix caprea", "B", env + ",\"replacedBy\":[\"wildcrafttree\"]");
+            var c = new RegionalTreeCatalog(Rules(modFirst ? mod + "," + van : van + "," + mod), TwoRegions, new[] { "wildcrafttree" });
+            var alone = new RegionalTreeCatalog(Rules(modFirst ? mod + "," + van : van + "," + mod), TwoRegions, Array.Empty<string>());
+            Check(c.Find("game:willow")?.Provider == "wildcrafttree" && c.Rules.Count == 1 && c.Warnings.Count == 0 && alone.Find("game:willow")?.Provider == "vanilla" && alone.Rules.Count == 1,
+                $"A mod's rule holds a vanilla generator's name ({(modFirst ? "mod" : "vanilla")} listed first); without the mod the vanilla rule does");
+            string unexpected = Rule("vanilla", "willow", "Salix caprea", "B", env);
+            var u = new RegionalTreeCatalog(Rules(modFirst ? mod + "," + unexpected : unexpected + "," + mod), TwoRegions, new[] { "wildcrafttree" });
+            Check(u.Find("game:willow")?.Provider == "wildcrafttree" && u.Warnings.Count == 1 && u.Warnings[0].Contains("replacedBy"),
+                $"A mod taking a vanilla generator the vanilla rule does not expect is warned about ({(modFirst ? "mod" : "vanilla")} listed first)");
+        }
+        var twoMods = new RegionalTreeCatalog(Rules(Rule("wildcrafttree", "willow", "Salix alba", "A", env) + "," + Rule("floralzonescaribbeanregion", "willow", "Salix caprea", "B", env)),
+            TwoRegions, new[] { "wildcrafttree", "floralzonescaribbeanregion" });
+        Check(twoMods.Find("game:willow")?.Provider == "wildcrafttree" && twoMods.Warnings.Count == 1, "Two mods naming one generator: the first rule kept, with a warning");
+        // (EA-0458) said only where the generator grows; (EA-0459) a rule with neither a map nor regions is named, one with a map or a region is not
+        Check(twoMods.WarningsAmong(new[] { "game:willow" }).Count() == 1 && !twoMods.WarningsAmong(new[] { "game:beech" }).Any(), "Two rules for a generator that grows nowhere are no fault");
+        var nowhere = new RegionalTreeCatalog(Rules(Rule("vanilla", "nosuchtree", "No such tree", "A", env).Replace("\"regions\":[\"A\"]", "\"regions\":[]") + "," + Rule("vanilla", "othertree", "Another", "A", env)), TwoRegions, Array.Empty<string>(), h.Ranges);
+        Check(nowhere.Warnings.Count == 1 && nowhere.Warnings[0].Contains("never grows") && nowhere.Warnings[0].Contains("nosuchtree"), "A rule without a map and without regions is warned about: " + string.Join("; ", nowhere.Warnings));
         TreeVariantInfo V(string g, float w, int minT = -40, int maxT = 40, int minRain = 0, int maxRain = 255, int minForest = 0, int maxForest = 255) =>
             TreeVariantInfo.FromLimits("game:" + g, w, TreeVariantInfo.HabitatLand, minT, maxT, minRain, maxRain, 0, 255, minForest, maxForest, 0, 1);
         int a = all.Geography.IndexOf("A"), b = all.Geography.IndexOf("B");
         var site = new TreeSite { Temp = 10, Rain = 120, Fert = 120, Forest = 180, HeightRel = 0.5f, Lat = 5, Lon = 5, Region = a };
+
+        // (TR-0030) a hot desert's own bushes are told from the shrubs that only stray into it: by the rule, and only with a range that answers for them; among trees there are none
+        string BushRule(string generator, string range) => Rule("bushmod", generator, "Larrea tridentata", "A", env).Replace("\"regions\":", "\"bush\":true,\"range\":\"" + range + "\",\"regions\":");
+        var bushes = new RegionalTreeCatalog(Rules(BushRule("creosote", "bush/larrea-tridentata") + "," + BushRule("stray", "bush/no-such") + "," + Rule("vanilla", "oakshrub", "Quercus robur", "A", env)), TwoRegions, new[] { "bushmod" }, h.Ranges);
+        var small = new[] { V("oakshrub", 10), V("creosote", 10), V("stray", 10) };
+        var among = new RegionalTreePicker(bushes, small, shrubs: true);
+        Check(among.HasBushes && !among.IsBush(0) && among.IsBush(1) && !among.IsBush(2) && !among.IsBush(-1), "A bush by its rule and its range");
+        Check(!new RegionalTreePicker(bushes, small).HasBushes && !new RegionalTreePicker(bushes, new[] { V("oakshrub", 10) }, shrubs: true).HasBushes, "No bushes among trees, nor without such a rule");
+        // (TR-0039) a world without range maps has no catalogue: there the list of what is native in hot deserts marks the bushes, and they alone stand in one beside the acacias
+        var climate = new RegionalTreePicker(null, small, shrubs: true, deserts: bushes);
+        var desert = new TreeSite { Temp = 28, Rain = 57, AmbientRain = 57, WarmMonth = 33, Fert = 40, Forest = 15, HeightRel = 0.5f, Lat = 5, Lon = 5, Region = -1 };
+        Check(climate.HasBushes && !climate.IsBush(0) && climate.IsBush(1) && Shares(climate, desert) is var dry && dry.ContainsKey("creosote") && !dry.ContainsKey("oakshrub"), "Without range maps a hot desert has the marked bushes and no other shrub");
+        Check(new RegionalTreePicker(null, small, shrubs: true) is { HasBushes: false } plain && Shares(plain, desert).GetValueOrDefault("none") > 0.999, "Without the mark a hot desert stays as it was");
 
         // finding 6: one species' aliases share its weight; they are neither averaged nor multiplied
         var oak = new RegionalTreePicker(all, new[] { V("englishoak", 35, 2, 22), V("oldenglishoak", 0.5f, 2, 22), V("oldenglishoak", 0.5f, 2, 22), V("fir", 35, -10, 30) });
@@ -206,10 +257,13 @@ static class Tests
         var inB = site; inB.Region = b; inB.Lon = 15;
         var analogue = Shares(tiers, inB);
         Check(analogue.GetValueOrDefault("tier2") > 0.99 && analogue.GetValueOrDefault("fir") > 0.99, "Designated analogue where no native species exists");
+        // (EA-0399) the climate fallback takes no tree out of its own land; where Earth knows no land for the place or the tree, it still picks
         var none = inB; none.Temp = 35;
-        var fallback = Shares(tiers, none);
-        Check(fallback.GetValueOrDefault("tier3") > 0.5 && fallback.GetValueOrDefault("kapok") > 0.5, "Pre-0.9 climate pick when neither natives nor analogues qualify");
-        var sea = none; sea.Underwater = true; sea.Marine = true;
+        Check(Shares(tiers, none).GetValueOrDefault("none") > 0.999, "The kapok of region A isn't the climate pick of region B: the land stays bare");
+        var unknown = none; unknown.Region = -1;
+        var fallback = Shares(tiers, unknown);
+        Check(fallback.GetValueOrDefault("tier3") > 0.5 && fallback.GetValueOrDefault("kapok") > 0.5, "Pre-0.9 climate pick where the place's region isn't known");
+        var sea = unknown; sea.Underwater = true; sea.Marine = true;
         Check(Shares(tiers, sea).GetValueOrDefault("none") > 0.999, "No trees in the sea, whatever the tier");
         var expected = new double[4];
         double success = tiers.Expected(site, new float[3], expected);
@@ -226,6 +280,393 @@ static class Tests
         int diff = 0;
         Parallel.For(0, picks.Length * 8, i => { int k = i % picks.Length; var r = new TestRandom((ulong)k); if (kapok.Pick(site, ref r, out _, out _) != picks[k]) Interlocked.Increment(ref diff); });
         Check(diff == 0, "Pick is deterministic and thread-safe");
+    }
+
+    /// <summary>(EA-0397) The game's pine, oak and willow stand for America's kinds, each in its own range, until a mod brings the real tree.</summary>
+    static void Kinds(Harness h)
+    {
+        // a rule for the generator itself and two kinds of it, one of which a mod has
+        string env = ",\"minTemperature\":0,\"maxTemperature\":20,\"minRain\":50,\"maxRain\":200";
+        string json = Rules(string.Join(",", Rule("vanilla", "englishoak", "Quercus robur", "A", env), Rule("vanilla", "englishoak", "Quercus alba", "B", env + ",\"kind\":\"quercus-alba\""),
+            Rule("vanilla", "englishoak", "Quercus rubra", "B", env + ",\"kind\":\"quercus-rubra\""), Rule("wildcrafttree", "whiteoak", "Quercus alba", "B", env)));
+        RegionalTreeCatalog alone = new(json, TwoRegions, Array.Empty<string>()), mod = new(json, TwoRegions, new[] { "wildcrafttree" });
+        string Kept(RegionalTreeCatalog c) => string.Join(" ", c.KindsOf("game:englishoak").Select(r => r.Kind));
+        Check(alone.Find("game:englishoak").Taxa[0] == "Quercus robur" && Kept(alone) == "quercus-alba quercus-rubra" && Kept(mod) == "quercus-rubra" && mod.Warnings.Count == 0 && alone.Warnings.Count == 0,
+            "The game's oak stands for two American kinds, and for one where a mod has the other");
+        // (EA-0415) a mod's white oak that only people plant leaves the wild one to its stand-in
+        string planted = Rules(string.Join(",", Rule("vanilla", "englishoak", "Quercus robur", "A", env), Rule("vanilla", "englishoak", "Quercus alba", "B", env + ",\"kind\":\"quercus-alba\""),
+            Rule("wildcrafttree", "whiteoak", "Quercus alba", "B", env + ",\"cultivated\":true")));
+        Check(Kept(new RegionalTreeCatalog(planted, TwoRegions, new[] { "wildcrafttree" })) == "quercus-alba", "A mod's tree that only people plant doesn't push out the kind that stands for the wild one");
+        TreeVariantInfo Oak(string g) => TreeVariantInfo.FromLimits("game:" + g, 35, TreeVariantInfo.HabitatLand);
+        var variants = new[] { Oak("englishoak"), Oak("whiteoak") };
+        RegionalTreePicker game = new(alone, variants.Take(1).ToArray()), both = new(mod, variants);
+        TreeSite In(RegionalTreeCatalog c, string region) => new() { Temp = 10, Rain = 120, Fert = 120, Forest = 180, HeightRel = .5f, Lat = 5, Lon = region == "A" ? 5 : 15, Region = c.Geography.IndexOf(region) };
+        Check(game.Count == 1 && Shares(game, In(alone, "B")).GetValueOrDefault("englishoak") > .99 && Shares(game, In(alone, "B")).GetValueOrDefault("tier1") > .99, "In the kinds' land the game's oak is a native tree");
+        var shared = Shares(both, In(mod, "B"));
+        Check(Math.Abs(shared.GetValueOrDefault("whiteoak") - .5) < .02 && Math.Abs(shared.GetValueOrDefault("englishoak") - .5) < .02, "The mod's white oak and the stand-in for red oak share the land as two species");
+
+        // the real lists: America gets its pines and oaks, the rest of the world keeps every pick and draw
+        foreach (string[] providers in new[] { Array.Empty<string>(), h.AllProviders })
+        {
+            var with = new RegionalTreeCatalog(h.RulesJson, h.RegionsJson, providers);
+            var file = System.Text.Json.Nodes.JsonNode.Parse(h.RulesJson);
+            var entries = file["entries"].AsArray();
+            for (int i = entries.Count - 1; i >= 0; i--) if (entries[i]["kind"] != null) entries.RemoveAt(i);
+            var without = new RegionalTreeCatalog(file.ToJsonString(), h.RegionsJson, providers);
+            var list = h.Registrations.Where(r => (r.Provider == "vanilla" || providers.Contains(r.Provider)) && r.Kind == "treegens").Select(r => r.Info()).ToArray();
+            RegionalTreePicker p = new(with, list), q = new(without, list);
+            Check(with.Rules.Count(r => r.Kind != null) == 53 && without.Rules.Count == with.Rules.Count - 53, "53 kinds, none of them brought by a supported mod yet");
+            int other = 0;
+            foreach (var (lat, lon) in new[] { (57d, 25d), (51, 10), (46, 2), (41, 45), (0, 23), (-33.5, 150.5), (35, 105), (62, 130), (-3, -60), (-40, -72) })
+            {
+                TreeSite a = h.Site(with, lat, lon, false), b = h.Site(without, lat, lon, false);
+                for (int i = 1; i <= 2000; i++)
+                {
+                    TestRandom ra = new((ulong)i), rb = new((ulong)i);
+                    if (p.Pick(a, ref ra, out float pa, out int ta) != q.Pick(b, ref rb, out float pb, out int tb) || ta != tb || !pa.Equals(pb) || ra.NextDouble() != rb.NextDouble()) other++;
+                }
+            }
+            Check(other == 0, $"Outside North America the kinds change no pick and no draw ({other})");
+            AmericaByRange(h, providers.Length > 0 ? "all mods" : "game alone", with, without, providers, list);
+        }
+    }
+
+    /// <summary>America as a world has it, by the species' real ranges: the East's pines, oaks and willows, and the shrubs as they were without the kinds.</summary>
+    static void AmericaByRange(Harness h, string name, RegionalTreeCatalog listed, RegionalTreeCatalog listedWithout, string[] providers, TreeVariantInfo[] list)
+    {
+        var file = System.Text.Json.Nodes.JsonNode.Parse(h.RulesJson);
+        var entries = file["entries"].AsArray();
+        for (int i = entries.Count - 1; i >= 0; i--) if (entries[i]["kind"] != null) entries.RemoveAt(i);
+        RegionalTreeCatalog with = new(h.RulesJson, h.RegionsJson, providers, h.Ranges), without = new(file.ToJsonString(), h.RegionsJson, providers, h.Ranges);
+        // (registrations.json has Wildcraft Trees' willow alone; the game's own as 1.23.0-pre.4 registers it, switched off)
+        if (providers.Length == 0) list = list.Append(TreeVariantInfo.FromLimits("game:willow", 0, TreeVariantInfo.HabitatLand, -8, 16, 100, 255, 80, 255, 0, 200, 0.4f, 0.47f)).ToArray();
+        RegionalTreePicker p = new(with, list), q = new(without, list);
+        double Share(RegionalTreePicker picker, double lat, double lon, bool wet, params string[] trees)
+        {
+            var share = new float[picker.Count];
+            double all = picker.Expected(h.Site(picker.Catalog, lat, lon, false, wet: wet), share), own = 0;
+            for (int k = 0; k < share.Length; k++) if (trees.Contains(picker.Generator(k).Substring(5))) own += share[k];
+            return all <= 0 ? 0 : own / share.Sum();
+        }
+        string[] pine = { "scotspine" }, oak = { "englishoak", "oldenglishoak" };
+        // the least and the most of each among a wood's trees: about two thirds of what there is, for the weights are judgement and may move
+        foreach (var (place, lat, lon, pines, oaks, mostOaks) in new[] { ("southern Ohio", 39.3, -82.5, .08, .3, .8), ("Georgia's plain", 31.5, -84.0, .33, .2, .6), ("Carolina's Piedmont", 35.8, -79.5, .13, .35, .8),
+            ("Pennsylvania", 41.0, -77.5, .08, .25, .7), ("New Hampshire", 43.6, -71.5, .07, .1, .5), ("northern Minnesota", 47.0, -94.5, .1, .04, .3), ("the Ozarks", 37.0, -91.5, .08, .4, .8),
+            ("Yellowknife", 62.45, -114.4, .13, 0, 0), ("the Kaibab", 36.4, -112.2, .6, .05, .2) })
+        {
+            double pineShare = Share(p, lat, lon, false, pine), oakShare = Share(p, lat, lon, false, oak);
+            Check(pineShare >= pines && oakShare >= oaks && oakShare <= mostOaks && pineShare > Share(q, lat, lon, false, pine) && (mostOaks == 0 || oakShare > Share(q, lat, lon, false, oak)),
+                $"{place}, {name}: {pineShare:P0} pines and {oakShare:P0} oaks");
+        }
+        foreach (var (place, lat, lon) in new[] { ("Memphis", 35.1, -90.1), ("Fargo", 46.9, -96.9), ("southern Ohio", 39.3, -82.5) })
+        {
+            double wet = Share(p, lat, lon, true, "willow"), dry = Share(p, lat, lon, false, "willow");
+            Check(wet > .01 && wet < .3 && dry == 0 && Share(q, lat, lon, true, "willow") == 0, $"{place}, {name}: {wet:P1} willows by water, {dry:P1} away from it");
+        }
+        var shrubs = h.Registrations.Where(r => (r.Provider == "vanilla" || providers.Contains(r.Provider)) && r.Kind == "shrubgens").Select(r => r.Info()).ToArray();
+        int changed = 0, sites = 0, asked = 0;
+        foreach (var (a, b) in new[] { (with, without), (listed, listedWithout) })
+        {
+            RegionalTreePicker s = new(a, shrubs, shrubs: true), t = new(b, shrubs, shrubs: true);
+            float[] one = new float[s.Count], two = new float[t.Count];
+            for (double lat = 10.5; lat < 72; lat += 1.5)
+                for (double lon = -168.5; lon < -52; lon += 1.5)
+                {
+                    if (!h.IsLand(lat, lon)) continue;
+                    asked++;
+                    double x = s.Expected(h.Site(a, lat, lon, true), one), y = t.Expected(h.Site(b, lat, lon, true), two);
+                    if (y > 0) sites++;
+                    if (x != y || !one.AsSpan().SequenceEqual(two)) changed++;
+                }
+        }
+        Check(changed == 0 && sites > 200, $"America's shrubs are the same with the kinds as without, {name} ({changed} of {asked} places differ, {sites} have shrubs)");
+    }
+
+    /// <summary>(EA-0377) Game 1.23.0-pre.4 registers its willow with weight 0. Earth's rule keeps the weight it had, so every
+    /// pick is the one made over pre.3's list; nothing else that the game switches off comes back.</summary>
+    static void SwitchedOff(Harness h)
+    {
+        // the game's registration (treengenproperties.json, the same limits in pre.3 and pre.4)
+        TreeVariantInfo Willow(float weight) => TreeVariantInfo.FromLimits("game:willow", weight, TreeVariantInfo.HabitatLand, -8, 16, 100, 255, 80, 255, 0, 200, 0.4f, 0.47f);
+        var game = h.Registrations.Where(r => r.Provider == "vanilla" && r.Kind == "treegens").Select(r => r.Info()).ToArray();
+        RegionalTreePicker Picker(RegionalTreeCatalog c, params TreeVariantInfo[] more) => new(c, game.Concat(more).ToArray());
+        var rules = new RegionalTreeCatalog(h.RulesJson, h.RegionsJson, Array.Empty<string>());
+        double Willows(RegionalTreePicker p, RegionalTreeCatalog c, double lat, double lon, int n = 40000) => Shares(p, h.Site(c, lat, lon, false, wet: true), n).GetValueOrDefault("willow");
+
+        var off = Picker(rules, Willow(0));
+        double latvia = Willows(off, rules, 57, 25);
+        Check(latvia > 0.02, $"The game's willow grows by water in its range where the game gives it weight 0 (Latvia, {latvia:0.000} of the trees)");
+        Check(Willows(off, rules, -33.5, 150.5) == 0 && Willows(off, rules, 0, 23) == 0, "The switched-off willow stays inside its range (none at Sydney or on the Congo)");
+
+        var places = new (double Lat, double Lon)[] { (57, 25), (51, 10), (46, 2), (60, 60), (41, 45), (40, -89), (0, 23), (-33.5, 150.5), (35, 105) };
+        // two pickers over the same sites and seeds: the number of other picks, and of draws left at another place
+        int Other(RegionalTreePicker a, RegionalTreeCatalog ca, RegionalTreePicker b, RegionalTreeCatalog cb)
+        {
+            int other = 0;
+            foreach (var (lat, lon) in places)
+            {
+                TreeSite sa = h.Site(ca, lat, lon, false, wet: true), sb = h.Site(cb, lat, lon, false, wet: true);
+                for (int i = 1; i <= 3000; i++)
+                {
+                    TestRandom ra = new((ulong)i), rb = new((ulong)i);
+                    int ia = a.Pick(sa, ref ra, out float pa, out int ta), ib = b.Pick(sb, ref rb, out float pb, out int tb);
+                    if (ia != ib || ta != tb || !pa.Equals(pb) || ra.NextDouble() != rb.NextDouble()) other++;
+                }
+            }
+            return other;
+        }
+        Check(Other(off, rules, Picker(rules, Willow(30)), rules) == 0, "With the game's willow at 0 every pick and draw is the one made when the game gave it 30");
+        Check(Other(Picker(rules, Willow(50)), rules, Picker(rules, Willow(30)), rules) > 0 && Willows(Picker(rules, Willow(90)), rules, 57, 25) > latvia * 1.3,
+            "Where the game gives the willow a weight, the game's is used");
+
+        // nothing else comes back: without Earth's rules, without a rule, and by a rule that names no weight
+        Check(Willows(Picker(null, Willow(0)), null, 57, 25) == 0 && Other(Picker(null, Willow(0)), null, Picker(null), null) == 0,
+            "Without Earth's tree rules a switched-off willow stays off and changes no pick");
+        var plain = new RegionalTreeCatalog(h.RulesJson.Replace("\"weightWhenOff\":30,", ""), h.RegionsJson, Array.Empty<string>());
+        Check(plain.Find("game:willow")?.WeightWhenOff == null && rules.Rules.Count(r => r.WeightWhenOff != null) == 1 && Other(Picker(plain, Willow(0)), plain, Picker(plain), plain) == 0,
+            "A rule without weightWhenOff leaves the generator off; only the willow's has one");
+        var unruled = TreeVariantInfo.FromLimits("game:nosuchrule", 0, TreeVariantInfo.HabitatLand);
+        Check(Other(Picker(rules, unruled), rules, Picker(rules), rules) == 0, "A switched-off generator Earth has no rule for stays off");
+        var bad = new RegionalTreeCatalog(h.RulesJson.Replace("\"weightWhenOff\":30,", "\"weightWhenOff\":-1,"), h.RegionsJson, Array.Empty<string>());
+        Check(bad.Find("game:willow").WeightWhenOff == null && bad.Warnings.Count == 1 && bad.Warnings[0].Contains("switched-off"), "A weightWhenOff that is no weight is ignored with a warning");
+
+        // Wildcraft Trees registers its own willow (weight 6) beside the game's, and its rule holds both: only its weight counts
+        string[] mods = { "wildcrafttree" };
+        var wild = new RegionalTreeCatalog(h.RulesJson, h.RegionsJson, mods);
+        var pack = h.Registrations.Where(r => (r.Provider == "vanilla" || r.Provider == "wildcrafttree") && r.Kind == "treegens").Select(r => r.Info()).ToArray();
+        Check(wild.Find("game:willow") is { Provider: "wildcrafttree", WeightWhenOff: null } && pack.Any(v => v.Generator == "game:willow" && v.Weight > 0)
+            && Other(new RegionalTreePicker(wild, pack.Append(Willow(0)).ToArray()), wild, new RegionalTreePicker(wild, pack), wild) == 0,
+            "With Wildcraft Trees its own willow and weight decide; the game's switched-off one adds nothing");
+    }
+
+    struct OneDraw : ITreeRandom { public double Value; public double NextDouble() => Value; }
+
+    /// <summary>(EA-0339) The game's fir stands for every fir and spruce. Where a mod's real one lives it takes the fir's place; elsewhere the fir stays. Larch grows
+    /// only where it is native.</summary>
+    static void RealTreesTakeOver(Harness h)
+    {
+        Func<double, double, Dictionary<string, double>> Woods(params string[] mods)
+        {
+            var regs = h.Registrations.Where(r => (r.Provider == "vanilla" || mods.Contains(r.Provider)) && r.Kind == "treegens").Select(r => r.Info()).ToArray();
+            var picker = new RegionalTreePicker(new RegionalTreeCatalog(h.RulesJson, h.RegionsJson, mods, h.Ranges), regs);
+            return (lat, lon) =>
+            {
+                var share = new float[picker.Count];
+                double yields = picker.Expected(h.Site(picker.Catalog, lat, lon, false), share);
+                var woods = share.Select((v, k) => (Tree: picker.Generator(k).Substring(5), v)).GroupBy(t => t.Tree).ToDictionary(g => g.Key, g => g.Sum(t => (double)t.v));
+                woods["all"] = yields;
+                return woods;
+            };
+        }
+        var game = Woods(); var wild = Woods("wildcrafttree"); var zones = Woods("floralzonescircumborealregion"); var both = Woods("wildcrafttree", "floralzonescircumborealregion");
+        foreach (var (place, lat, lon) in new[] { ("Tampere", 61.5, 24.0), ("Dalarna", 60.8, 14.5), ("Hedmark", 61.0, 11.5), ("Vidzeme", 57.2, 25.8) })
+        {
+            var g = game(lat, lon); var w = wild(lat, lon);
+            Check(w["spruce"] > .2 && w["spruce"] > .85 * g["fir"] && w["fir"] < .1 && w["all"] >= g["all"] - .001,
+                $"{place}: Wildcraft Trees' spruce is {w["spruce"]:P0} of the trees, where the game's fir alone has {g["fir"]:P0}; {w["fir"]:P0} of that fir stays");
+        }
+        // a tree that gave all its weight away is never picked: with it first in the list, a draw near 0 fell on it
+        var regs = h.Registrations.Where(r => r.Provider is "vanilla" or "wildcrafttree" && r.Kind == "treegens").Select(r => r.Info())
+            .OrderBy(r => r.Generator == "game:fir" ? 0 : 1).ToArray();
+        var picker = new RegionalTreePicker(new RegionalTreeCatalog(h.RulesJson, h.RegionsJson, new[] { "wildcrafttree" }, h.Ranges), regs);
+        var site = h.Site(picker.Catalog, 61.5, 24.0, false);
+        int firs = 0;
+        for (int i = 0; i < 1000; i++)
+        {
+            var draw = new OneDraw { Value = i / 1000d };
+            int v = picker.Pick(site, ref draw, out _, out _);
+            if (v >= 0 && regs[v].Generator == "game:fir") firs++;
+        }
+        Check(wild(61.5, 24.0)["fir"] == 0 && firs == 0, $"Tampere: the game's fir, at weight 0, is picked at {firs} of 1,000 draws");
+        // where few kinds grew, the northern stand-ins brought larch in
+        int larches = 0, places = 0;
+        for (double lat = 57.5; lat < 68; lat += .5)
+            for (double lon = 5.5; lon < 28; lon += .5)
+            {
+                if (!h.IsLand(lat, lon)) continue;
+                places++;
+                var g = game(lat, lon);
+                if (g["larch"] + g["deepforestlarch"] > 0) larches++;
+            }
+        Check(larches == 0 && places > 500, $"No larch in Norway, Sweden and Finland, where none is native ({larches} of {places} places have it)");
+        var quebec = both(48.5, -72.0);
+        Check(quebec["fir"] < .05 && quebec["abiesbalsamea"] > .1 && quebec["piceamariana"] > .05 && quebec["spruce"] > .02,
+            $"Quebec: balsam fir {quebec["abiesbalsamea"]:P0} and black spruce {quebec["piceamariana"]:P0} take over from the game's fir, beside Wildcraft Trees' spruce ({quebec["spruce"]:P0})");
+        double taiga = zones(61.5, 24.0)["fir"], alone = game(61.5, 24.0)["fir"];
+        Check(taiga > .9 * alone, $"Tampere with a pack of American trees alone: the game's fir keeps its {taiga:P0}");
+        Check(game(66, 112)["deepforestlarch"] > .2, "Yakutia keeps its larch");
+    }
+
+    /// <summary>(EA-0434) The game's willow is a weeping one: by the real ranges it grows by water and on wet ground alone. It covered
+    /// the dry hills of the Mediterranean, where Earth has no other native tree. Its place there goes to the oak and pine that stand in.</summary>
+    static void WillowsByWater(Harness h)
+    {
+        var game = h.Registrations.Where(r => r.Provider == "vanilla" && r.Kind == "treegens").Select(r => r.Info())
+            .Append(TreeVariantInfo.FromLimits("game:willow", 0, TreeVariantInfo.HabitatLand, -8, 16, 100, 255, 80, 255, 0, 200, 0.4f, 0.47f)).ToArray();
+        var picker = new RegionalTreePicker(new RegionalTreeCatalog(h.RulesJson, h.RegionsJson, Array.Empty<string>(), h.Ranges), game);
+        double Share(double lat, double lon, bool wet, params string[] trees)
+        {
+            var share = new float[picker.Count];
+            if (picker.Expected(h.Site(picker.Catalog, lat, lon, false, wet: wet), share) <= 0) return 0;
+            double own = 0;
+            for (int k = 0; k < share.Length; k++) if (trees.Contains(picker.Generator(k).Substring(5))) own += share[k];
+            return own / share.Sum();
+        }
+        foreach (var (place, lat, lon, least) in new[] { ("the Sierra Morena", 38.2, -5.0, .2), ("the Guadalquivir", 37.88, -4.78, .2), ("the Danube at the Szigetköz", 47.9, 17.35, .1),
+            ("the Loire at Orléans", 47.88, 1.9, .02), ("Latvia", 56.5, 24.5, .02), ("Białowieża", 52.7, 23.85, .01), ("boreal Finland", 63.0, 27.0, .001) })
+        {
+            double wet = Share(lat, lon, true, "willow"), dry = Share(lat, lon, false, "willow");
+            Check(dry == 0 && wet > least && wet < .55, $"{place}: {wet:P1} willows by water, {dry:P1} away from it");
+        }
+        // every tier, the climate fallback too: no dry place on Earth, by the ranges or by the countries' lists
+        var listed = new RegionalTreePicker(new RegionalTreeCatalog(h.RulesJson, h.RegionsJson, Array.Empty<string>()), game);
+        int dryPlaces = 0, dryWillows = 0;
+        var tiers = new float[game.Length];
+        foreach (var p in new[] { picker, listed })
+            for (double lat = -55; lat < 72; lat += 1.5)
+                for (double lon = -179; lon < 180; lon += 1.5)
+                {
+                    if (!h.IsLand(lat, lon) || p.Expected(h.Site(p.Catalog, lat, lon, false), tiers) <= 0) continue;
+                    dryPlaces++;
+                    for (int k = 0; k < tiers.Length; k++) if (tiers[k] > 0 && p.Generator(k) == "game:willow") { dryWillows++; break; }
+                }
+        Check(dryPlaces > 5000 && dryWillows == 0, $"No willow away from water anywhere ({dryWillows} of {dryPlaces} dry places)");
+        double oak = Share(38.2, -5, false, "englishoak", "oldenglishoak"), pine = Share(38.2, -5, false, "scotspine");
+        Check(oak > .5 && oak + pine > .9, $"The dry Sierra Morena's trees are the oak and pine that stand in for its own ({oak:P0} and {pine:P0})");
+    }
+
+    /// <summary>(EA-0457, desert tree rules 1) A mod's tree with a map of its own stands in the hot deserts where that map stands the climate;
+    /// the game's trees, which stand in for others, and every place outside the deserts stay as they were.</summary>
+    static void DesertsByRange(Harness h)
+    {
+        var trees = new (string Taxon, float Weight, int MinT, int MaxT, int MinR, int MaxR)[]
+            { ("Carnegiea gigantea", 28.2f, 15, 26, 14, 99), ("Olneya tesota", 34.6f, 14, 26, 8, 105), ("Haloxylon ammodendron", 34.6f, 0, 28, 0, 100), ("Quercus robur", 40, 0, 20, 60, 255) };
+        static string Generator(string taxon) => "trees:" + taxon.Replace(" ", "").ToLowerInvariant();
+        var file = System.Text.Json.Nodes.JsonNode.Parse(h.RulesJson);
+        foreach (var t in trees)
+            file["entries"].AsArray().Add(System.Text.Json.Nodes.JsonNode.Parse($$"""
+                {"provider": "trees", "generators": ["{{t.Taxon.Replace(' ', '-').ToLowerInvariant()}}", "{{Generator(t.Taxon)}}"], "taxa": ["{{t.Taxon}}"], "taxonIds": ["{{Generator(t.Taxon)}}"], "regions": [],
+                 "ignoreHeight": true, "minTemperature": {{t.MinT}}, "maxTemperature": {{t.MaxT}}, "minRain": {{t.MinR}}, "maxRain": {{t.MaxR}}, "climate": "own range"}
+                """));
+        var game = h.Registrations.Where(r => r.Provider == "vanilla" && r.Kind == "treegens").Select(r => r.Info()).ToArray();
+        var variants = game.Concat(trees.Select(t => TreeVariantInfo.FromLimits(Generator(t.Taxon), t.Weight, TreeVariantInfo.HabitatLand, t.MinT, t.MaxT, t.MinR, t.MaxR, 0, 255, 0, 255, 0, 1))).ToArray();
+        RegionalTreePicker Picker(bool byRange) => new(new RegionalTreeCatalog(file.ToJsonString(), h.RegionsJson, new[] { "trees" }, h.Ranges, desertsByRange: byRange), variants);
+        RegionalTreePicker was = Picker(false), now = Picker(true);
+        float[] Shares(RegionalTreePicker p, double lat, double lon) { var share = new float[p.Count]; p.Expected(h.Site(p.Catalog, lat, lon, false), share); return share; }
+        double Of(float[] share, string generator) => Enumerable.Range(0, share.Length).Where(k => variants[k].Generator == generator).Sum(k => (double)share[k]);
+        foreach (var (place, lat, lon, taxon) in new[] { ("Sonora", 29.0, -111.0, "Carnegiea gigantea"), ("Sonora", 29.0, -111.0, "Olneya tesota"), ("the Karakum", 39.5, 60.0, "Haloxylon ammodendron") })
+        {
+            double before = Of(Shares(was, lat, lon), Generator(taxon)), after = Of(Shares(now, lat, lon), Generator(taxon));
+            Check(before == 0 && after > .1, $"{place}: {taxon} grows by its own map ({after:P0} of the picks, {before:P0} by the list)");
+        }
+        int deserts = 0, others = 0, moved = 0, foreign = 0;
+        for (double lat = -55; lat < 72; lat += 1.5)
+            for (double lon = -179; lon < 180; lon += 1.5)
+            {
+                if (!h.IsLand(lat, lon)) continue;
+                float[] a = Shares(was, lat, lon), b = Shares(now, lat, lon);
+                var site = h.Site(now.Catalog, lat, lon, false);
+                if (!ClimateSampler.HotDesert(site.Rain, site.WarmMonth, site.DrySummer)) { others++; if (!a.SequenceEqual(b)) moved++; continue; }
+                deserts++;
+                if (Of(b, Generator("Quercus robur")) > 0 || Enumerable.Range(0, game.Length).Any(k => a[k] == 0 && b[k] > 0)) foreign++;
+            }
+        Check(deserts > 500 && others > 4000 && moved == 0 && foreign == 0, $"Only a mod's desert trees come, and only to hot deserts ({moved} of {others} other places changed, {foreign} of {deserts} deserts with an oak or a new tree of the game's)");
+    }
+
+    /// <summary>(TR-0030) A mod's bushes with maps of their own fill the deserts they are of and no other, however wide a gap their maps leave; and Earth's own rules have no such bush, so without that mod nothing is let through that was not.</summary>
+    static void DesertBushes(Harness h)
+    {
+        var own = h.Registrations.Where(r => r.Kind == "shrubgens").Select(r => r.Info()).ToArray();
+        Check(own.Length > 5 && !new RegionalTreePicker(new RegionalTreeCatalog(h.RulesJson, h.RegionsJson, h.AllProviders, h.Ranges), own, shrubs: true).HasBushes, "Earth's own rules mark no shrub as a bush of the desert");
+        var maps = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(h.Root, "assets/earth/config/bush-maps.json")))["maps"].AsObject().ToDictionary(m => m.Key, m => (string)m.Value);
+        string Generator(string taxon) => "trees:bush-" + taxon.Replace(" ", "").ToLowerInvariant();
+        var file = System.Text.Json.Nodes.JsonNode.Parse(h.RulesJson);
+        foreach (var (taxon, map) in maps)
+            file["entries"].AsArray().Add(System.Text.Json.Nodes.JsonNode.Parse($$"""{"provider": "trees", "generators": ["{{Generator(taxon)}}"], "taxa": ["{{taxon}}"], "taxonIds": ["{{Generator(taxon)}}"], "regions": [], "range": "{{map}}", "bush": true, "climate": "own range"}"""));
+        var variants = maps.Keys.Select(t => TreeVariantInfo.FromLimits(Generator(t), 20, TreeVariantInfo.HabitatLand, -40, 50, 0, 255, 0, 255, 0, 255, 0, 1)).ToArray();
+        var picker = new RegionalTreePicker(new RegionalTreeCatalog(file.ToJsonString(), h.RegionsJson, new[] { "trees" }, h.Ranges, desertsByRange: true), variants, shrubs: true);
+        Check(picker.HasBushes && Enumerable.Range(0, variants.Length).All(picker.IsBush), "every bush is one");
+        var keys = maps.Values.ToArray();
+        int deserts = 0, bare = 0, strangers = 0;
+        for (double lat = -40; lat < 48; lat += 1)
+            for (double lon = -179; lon < 180; lon += 1)
+            {
+                if (!h.IsLand(lat, lon)) continue;
+                var site = h.Site(picker.Catalog, lat, lon, false);
+                if (!ClimateSampler.HotDesert(site.Rain, site.WarmMonth, site.DrySummer) || site.Place is not { Known: true } place) continue;
+                deserts++;
+                var share = new float[picker.Count];
+                picker.Expected(site, share);
+                if (share.Sum() == 0) bare++;
+                for (int i = 0; i < share.Length; i++) if (share[i] > 0 && !(h.Ranges.Find(keys[i]).Suits(place, ZoneDrivers.LapseRate * site.Elevation, 0, false) > 0)) strangers++;
+            }
+        Check(deserts > 800 && strangers == 0, $"in {deserts} places in hot deserts {strangers} bushes stand off their maps ({bare} places have none; how many stand is the zones' shrub density's to say)");
+        Check(MountainEcology.DesertBushShare(9) == 0 && MountainEcology.DesertBushShare(24) is > .15 and < .3 && MountainEcology.DesertBushShare(34) is > .55 and < .75 && MountainEcology.DesertBushShare(60) == 1, "the less rain, the fewer bushes: the Empty Quarter, Riyadh, Sonora, the Monte");
+        float Of(string taxon, double lat, double lon) { var share = new float[picker.Count]; picker.Expected(h.Site(picker.Catalog, lat, lon, false), share); return share[Array.IndexOf(maps.Keys.ToArray(), taxon)]; }
+        Check(Of("Larrea tridentata", 29, -111) > .1 && Of("Larrea tridentata", 24.7, 46.7) == 0 && Of("Haloxylon salicornicum", 28.5, 45.5) > .1 && Of("Haloxylon salicornicum", 29, -111) == 0, "creosote bush in Sonora and saltwort in Arabia, not the other way");
+    }
+
+    /// <summary>(EA-0467) The game's olive is a companion tree of the Mediterranean's dry-summer lands and of East Africa's mountains, its mango
+    /// of the hills from Assam to Burma, and neither stands anywhere else.</summary>
+    static void WildFruits(Harness h)
+    {
+        var catalog = new RegionalTreeCatalog(h.RulesJson, h.RegionsJson, Array.Empty<string>(), h.Ranges);
+        string json = File.ReadAllText(Path.Combine(h.Root, "assets/earth/config/wild-fruit-trees.json"));
+        var fruits = new WildFruitTrees(json, catalog.Geography);
+        double Share(double lat, double lon, string type) { var site = h.Site(catalog, lat, lon, false); return fruits.Kinds.Where(k => k.Type == type).Sum(k => WildFruitTrees.ShareAt(k, site)); }
+        foreach (var (place, lat, lon, type, from, to) in new[] { ("Argolis", 37.7, 22.6, "olive", .03, .06), ("Boeotia", 38.35, 23.1, "olive", .02, .06), ("Epirus", 39.0, 20.75, "olive", .02, .06),
+            ("Crete", 35.05, 26.1, "olive", .04, .06), ("Carmel", 32.73, 35.03, "olive", .04, .06), ("Galilee", 32.8, 35.3, "olive", .03, .06), ("Samaria", 32.5, 35.1, "olive", .04, .06),
+            ("Seville", 37.39, -5.98, "olive", .04, .06), ("Palermo", 37.9, 13.5, "olive", .03, .06), ("the Ethiopian highland", 9.0, 38.7, "olive", .015, .031), ("Cachar", 24.9, 92.9, "mango", .02, .041),
+            ("the Arakan hills", 20.5, 94.0, "mango", .02, .041), ("Riga", 56.9, 24.1, "olive", 0, 0), ("Venice's plain", 45.6, 12.0, "olive", 0, .012), ("Ankara", 39.9, 32.8, "olive", 0, .001), ("Cairo", 30.05, 31.2, "olive", 0, 0),
+            ("Los Angeles", 34.05, -118.24, "olive", 0, 0), ("Tibet", 29.7, 91.1, "mango", 0, 0), ("Delhi", 28.6, 77.2, "mango", 0, 0) })
+        {
+            double share = Share(lat, lon, type);
+            var at = h.Site(catalog, lat, lon, false);
+            Console.WriteLine($"{place}: {type} is {share:P1} of the trees ({(at.Region < 0 ? "no land" : catalog.Geography.Code(at.Region))}, coldest month {at.ColdMonth:0.0}, rain {at.Rain}, {at.Elevation:0} m, dry summer {at.DrySummer:0.00})");
+            Check(share >= from && share <= to, $"{place}: {type} is {share:P1} of the trees, not {from:P1} to {to:P1}");
+        }
+        var argolis = h.Site(catalog, 37.7, 22.6, false);
+        int n = Enumerable.Range(0, 10000).Count(i => fruits.Pick(argolis, (i + .5) / 10000) == "olive");
+        Check(Math.Abs(n / 10000.0 - Share(37.7, 22.6, "olive")) < .001, "a try gives the olive as often as its share says");
+        Check(fruits.Pick(argolis with { Wet = true }, 0) == null && fruits.Pick(argolis with { Underwater = true }, 0) == null && fruits.Pick(argolis with { Flooded = 1 }, 0) == null, "no olive on wet ground, in water or in a flood");
+        foreach (string broken in new[] { json.Replace("\"ASS\"", "\"XXX\""), json.Replace("\"share\": 0.055", "\"share\": 1.2"), json.Replace("\"coldMonth\"", "\"coldmonth\"") })
+        {
+            bool threw = false;
+            try { _ = new WildFruitTrees(broken, catalog.Geography); } catch (FormatException) { threw = true; }
+            Check(threw && broken != json, "a wrong land, share or limit in wild-fruit-trees.json is refused");
+        }
+    }
+
+    /// <summary>(EA-0399) The Rocky Mountains' bristlecone pine stood in the Sahel, as the climate's last resort, and the umbrella thorn,
+    /// the Sahel's own tree, did not grow there.</summary>
+    static void OwnLandOnly(Harness h)
+    {
+        foreach (var (name, providers, thorn) in new[] { ("the game alone", Array.Empty<string>(), .95), ("all tree mods", h.AllProviders, .2) })
+        {
+            var regs = h.Registrations.Where(r => (r.Provider == "vanilla" || providers.Contains(r.Provider)) && r.Kind == "treegens").Select(r => r.Info()).ToArray();
+            var picker = new RegionalTreePicker(new RegionalTreeCatalog(h.RulesJson, h.RegionsJson, providers, h.Ranges), regs);
+            var share = new float[picker.Count];
+            var tier = new double[4];
+            foreach (var (place, lat, lon) in new[] { ("Senegal", 14.5, -14.5), ("Niger", 14.0, 5.0), ("Darfur", 12.75, 24.75) })
+            {
+                double any = picker.Expected(h.Site(picker.Catalog, lat, lon, false), share);
+                double Of(string tree) => Enumerable.Range(0, share.Length).Where(k => picker.Generator(k) == "game:" + tree).Sum(k => (double)share[k]) / Math.Max(any, 1e-9);
+                Check(any > .9 && Of("acacia") > thorn && Of("bristleconepine") == 0, $"{place}, {name}: umbrella thorn {Of("acacia"):P0}, bristlecone pine {Of("bristleconepine"):P0}, {any:P0} of the tries give a tree");
+            }
+            int places = 0, foreign = 0;
+            for (double lat = -55; lat < 80; lat += 1.5)
+                for (double lon = -179; lon < 180; lon += 1.5)
+                {
+                    if (!h.IsLand(lat, lon)) continue;
+                    var site = h.Site(picker.Catalog, lat, lon, false);
+                    picker.Expected(site, share, tier);
+                    places++;
+                    if (tier[3] <= 0) continue;
+                    for (int k = 0; k < share.Length; k++)
+                        if (share[k] > 0 && picker.RuleOf(k) is { } rule && !(RegionalTreeCatalog.Native(rule, site, site.Region) > 0)) { foreign++; break; }
+                }
+            Check(places > 5000 && foreign == 0, $"{name}: the climate fallback takes no tree out of its own land ({foreign} of {places} places)");
+        }
     }
 
     static void Robustness(Harness h)
@@ -328,8 +769,9 @@ static class Tests
         {
             var (s, _) = Grid.Mix(h, full, la, lo, shrubs: true);
             var (t, _) = Grid.Mix(h, full, la, lo);
-            double oak = s.GetValueOrDefault("englishoak") + t.GetValueOrDefault("englishoak") + t.GetValueOrDefault("oldenglishoak");
-            Check(oak == 0 && s.GetValueOrDefault("dwarfbirch") == 0, $"{name}: no English oak or dwarf birch trees/shrubs");
+            double oak = t.GetValueOrDefault("englishoak") + t.GetValueOrDefault("oldenglishoak");
+            // (at the Kaibab the game's oak tree stands for Gambel oak: AmericaByRange says how common it is)
+            Check((oak == 0 || name == "Kaibab") && s.GetValueOrDefault("englishoak") == 0 && s.GetValueOrDefault("dwarfbirch") == 0, $"{name}: no English oak or dwarf birch trees/shrubs");
         }
         var (lv, _) = Grid.Mix(h, full, 57.0, 25.0);
         Check(lv.GetValueOrDefault("quercuspetraea") == 0, "Sessile oak absent from continental central Latvia");

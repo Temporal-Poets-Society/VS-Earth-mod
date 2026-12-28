@@ -11,14 +11,22 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Earth.Core.Tests.Common\Earth.Core.Tests.Common.csproj" />
-    <Compile Include="../../src/EarthWorldOptions.cs;../../src/EarthParams.cs;../../src/EarthParams.Model.cs;../../src/EarthMapConfig.cs;../../src/EarthConfigStore.cs;../../src/WorldUpgrades.cs;../../src/WorldParamsBuilder.cs;../../src/EarthCrafting.cs;../../src/PackedAssets.cs" />
+    <Compile Include="../../src/Root/EarthWorldOptions.cs;../../src/Root/HostNotices.cs;../../src/Root/WorldOptions.cs;../../src/Root/EarthParams.cs;../../src/Root/EarthParams.Model.cs;../../src/Root/EarthMapConfig.cs;../../src/Root/EarthConfigStore.cs;../../src/Root/WorldUpgrades.cs;../../src/Root/WorldParamsBuilder.cs;../../src/Mod/EarthCrafting.cs;../../src/Data/PackedAssets.cs;../../src/RealOres/RealOreWorld.cs;../../src/RealOres/RealOreBlocks.cs;../../src/RealOres/RealOrePlacer.cs;../../src/RealOres/VanillaOres.cs" />
     <Reference Include="$(NetCoreRuntimeDir)\System.*.dll" Exclude="$(NetCoreRuntimeDir)\System.Private.*.dll;$(NetCoreRuntimeDir)\System.IO.Compression.Native.dll" Private="false" />
     <Reference Include="$(NetCoreRuntimeDir)\System.Private.CoreLib.dll" Private="false" />
     <Reference Include="$(NetCoreRuntimeDir)\System.Private.Xml.dll" Private="false" />
     <Reference Include="$(NetCoreRuntimeDir)\System.Private.Uri.dll" Private="false" />
     <Reference Include="$(NetCoreRuntimeDir)\netstandard.dll;$(NetCoreRuntimeDir)\mscorlib.dll" Private="false" />
     <Reference Include="VintagestoryAPI"><HintPath>$(VintageStoryPath)\VintagestoryAPI.dll</HintPath></Reference>
+    <!-- (EA-0414) RealOreReadingChecks asks the deposits the prospecting pick asks -->
+    <Reference Include="VSEssentials"><HintPath>$(VintageStoryPath)\Mods\VSEssentials.dll</HintPath></Reference>
+    <Reference Include="VSSurvivalMod"><HintPath>$(VintageStoryPath)\Mods\VSSurvivalMod.dll</HintPath></Reference>
+    <!-- (EA-0248, port P4) EarthWorldBoxChecks drives the game's own WorldConfig, as the New world screen does -->
+    <Reference Include="VintagestoryLib"><HintPath>$(VintageStoryPath)\VintagestoryLib.dll</HintPath></Reference>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>VintageStoryPath</_Parameter1><_Parameter2>$(VintageStoryPath)</_Parameter2></AssemblyAttribute>
     <Reference Include="protobuf-net"><HintPath>$(VintageStoryPath)\Lib\protobuf-net.dll</HintPath></Reference>
     <Reference Include="Newtonsoft.Json"><HintPath>$(VintageStoryPath)\Lib\Newtonsoft.Json.dll</HintPath></Reference>
   </ItemGroup>
+  <!-- (1.23 port P3a) refuses a game below 1.23; absent in a copy built outside the repo -->
+  <Import Project="$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets')" />
 </Project>

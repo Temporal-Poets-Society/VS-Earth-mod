@@ -1,0 +1,45 @@
+# EIVE's own range (RegionalTreeCatalog.EiveRegions): the WGSRPD level-3 regions of Europe where a species' soil indicators
+# (EIVE 1.0) sort the trees, in this order.
+# Written by tests/SpawnDistributionTests write-v-tables from the compiled-in tables of Earth 02a9e801 (SU-0013 V-Data, docs/architecture/target.md 20.4).
+code
+DEN
+FIN
+FOR
+GRB
+ICE
+IRE
+NOR
+SVA
+SWE
+AUT
+BGM
+CZE
+GER
+HUN
+NET
+POL
+SWI
+BAL
+COR
+FRA
+POR
+SAR
+SPA
+ALB
+BUL
+GRC
+ITA
+KRI
+ROM
+SIC
+TUE
+YUG
+BLR
+BLT
+KRY
+RUC
+RUE
+RUN
+RUS
+RUW
+UKR

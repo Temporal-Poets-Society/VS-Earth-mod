@@ -1,0 +1,13 @@
+# Forest-type weights per tree group (RegionalTreePicker), nine binary32 values each. The legacy rows are the pre-0.9 tables;
+# the two regional rows replace hemiboreal and boreal in regional-trees worlds. Each value is the shortest text that reads
+# back to the same float.
+# Written by tests/SpawnDistributionTests write-v-tables from the compiled-in tables of Earth 02a9e801 (SU-0013 V-Data, docs/architecture/target.md 20.4).
+mix	other	fir	pine	larch	birch	oak	maple	walnut	arid
+boreal	1	3	0.8	1.5	3	0.02	0.02	0	0
+hemiboreal	1	1.6	1.6	0.3	2.2	0.3	0.25	0.05	0
+broadleaf	1	0.35	0.35	0.1	0.5	5	1.2	5	0
+mediterranean	1	0.2	2.5	0	0.1	5	0.2	0.5	0.3
+montane	1	3	1.5	1.5	0.8	0.3	0.5	0.1	0
+hot-dry	0.3	0	0.1	0	0	0.05	0	0	6
+hemiboreal-regional	1	0.5	2.4	0.3	1.1	0.9	0.6	0.05	0
+boreal-regional	1	1.5	2.8	1.5	2	0.02	0.02	0	0

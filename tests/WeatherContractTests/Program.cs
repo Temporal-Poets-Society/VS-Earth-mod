@@ -10,7 +10,8 @@ using EarthMap.Core;
 namespace EarthMap.Tests
 {
     /// <summary>
-    /// Offline checks of Earth's weather as the open sea contracts' weather role (Sea's docs/open-sea-contracts.md sections
+    /// Offline checks of Earth's weather as the open sea contracts' weather role (the Sea mod's docs/open-sea-contracts.md,
+    /// ../Sea/docs/open-sea-contracts.md beside this repository in the suite, sections
     /// 3-5, Earth decision 0017): the entry's shape and types (only .NET base types), its units (m/s, 0-1), the direction
     /// convention (+X east, +Z south, toward), the storm kinds, and the same answer for the same input on another side's
     /// model and from many threads at once. Section 5: vanilla's wind as a vector. Standard Cylinder World 256000 x 102400
@@ -45,7 +46,7 @@ namespace EarthMap.Tests
         /// <summary>The weather's ground (rules 7: weatherground.bin and climate fix 4), as the game hands it to the model.</summary>
         static WeatherGround ground;
 
-        /// <summary>A model as the game builds it: with the ground (rules 7 reads it; older rules don't).</summary>
+        /// <summary>A model as the game builds it: with the ground (rules 7 reads it).</summary>
         static WeatherModel NewModel(WeatherData d, EarthGeometry g, WeatherSettings s, long key)
         {
             var m = new WeatherModel(d, g, s, key);
@@ -76,9 +77,8 @@ namespace EarthMap.Tests
             var server = NewModel(data.Weather, geo, Settings(), 12345);
             if (args.Contains("hash"))
             {
-                // "rules5": a world made before rules 6 (its weather must not change with rules 6's additions)
-                // "rules6": a world made with rules 6 (likewise with rules 7's); "rules7" (likewise with rules 8's)
-                int hashRules = args.Contains("rules5") ? 5 : args.Contains("rules6") ? 6 : args.Contains("rules7") ? 7 : args.Contains("rules8") ? 8 : args.Contains("rules9") ? 9 : WeatherSettings.Newest;
+                // "rules9": a world made with rules 9 (the newest now, but its weather must not change with a later rules')
+                int hashRules = args.Contains("rules9") ? 9 : WeatherSettings.Newest;
                 var hashed = hashRules != WeatherSettings.Newest ? NewModel(data.Weather, geo, new WeatherSettings { DaysPerYear = DaysPerYear, HoursPerDay = HoursPerDay, Rules = hashRules }, 12345) : server;
                 int di = Array.IndexOf(args, "dump");
                 return Fingerprint(hashed, di >= 0 && di + 1 < args.Length ? args[di + 1] : null);
@@ -108,9 +108,61 @@ namespace EarthMap.Tests
             CheckSides(entry, client);
             CheckThreads(data, Settings);
             CheckVanillaVector(server);
+            CheckSeasons(server, client);
 
             Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED");
             return failures == 0 ? 0 : 1;
+        }
+
+        /// <summary>A layer that knows one place, as a player's game whose other tiles have not arrived.</summary>
+        sealed class OnePlace : ISeasonLayer
+        {
+            public static readonly float[] Months = { 3, 3, 5.5f, 8, 11.5f, 14, 16.5f, 16.5f, 14.5f, 11, 7, 4 };
+            readonly double lat, lon;
+            public OnePlace(double lat, double lon) => (this.lat, this.lon) = (lat, lon);
+
+            public bool Sample(double lat, double lon, SeasonCell into)
+            {
+                if (Math.Abs(lat - this.lat) > 0.01 || Math.Abs(lon - this.lon) > 0.01) return false;
+                Months.CopyTo(into.Means, 0);
+                return true;
+            }
+        }
+
+        /// <summary>The monthly rain and temperature for Seasons (<see cref="SeasonsContract"/>): its shape, the same on both sides, and real seasons
+        /// at places that have them.</summary>
+        static void CheckSeasons(WeatherModel server, WeatherModel client)
+        {
+            WeatherModel model = null;
+            ISeasonLayer layer = null;
+            var entry = SeasonsContract.Build(() => model, () => 7, (lat, lon) => SeasonDataLayer.Swing(layer, lat, lon));
+            var temperature = entry["temperature"] as Func<double, double, double[]>;
+            var rain = entry["rain"] as Func<double, double, double[]>;
+            Check(rain != null && (int)entry["version"] == 1 && ((Func<long>)entry["revision"])() == 7, "earth:seasons: rain, version, revision");
+            Check(rain(0, 0) == null, "earth:seasons: no rain without weather");
+            double[] At(WeatherModel m, double lat, double lon)
+            {
+                model = m;
+                geo.FromGeo(lat, lon, out double x, out double z);
+                return rain(x, z);
+            }
+            double[] Seville = At(server, 37.4, -6.0), Bamako = At(server, 12.6, -8), Paris = At(server, 48.8, 2.4);
+            Check(Seville.Length == 12 && Seville[6] < 10 && Seville[11] > 60, $"earth:seasons: Seville is dry in July and wet in December ({Seville[6]:0} and {Seville[11]:0} mm)");
+            Check(Bamako[0] < 10 && Bamako[7] > 200, $"earth:seasons: Bamako is dry in January and wet in August ({Bamako[0]:0} and {Bamako[7]:0} mm)");
+            Check(Paris.All(mm => mm > 40 && mm < 80), "earth:seasons: Paris has rain all year");
+            Check(At(client, 37.4, -6.0).SequenceEqual(Seville), "earth:seasons: both sides have the same rain");
+
+            // the layer's months less their mean: what the live temperature swings around without the weather's spells
+            Check(temperature != null && temperature(0, 0) == null, "earth:seasons: no temperatures without the layer");
+            layer = new OnePlace(51.2, 3.2);
+            geo.FromGeo(51.2, 3.2, out double bx, out double bz);
+            geo.FromGeo(-20, 30, out double fx, out double fz);
+            var bruges = temperature(bx, bz);
+            Check(bruges.Length == 12 && Math.Abs(bruges.Sum()) < 1e-4 && Math.Abs(bruges[6] - bruges[0] - (OnePlace.Months[6] - OnePlace.Months[0])) < 1e-4,
+                "earth:seasons: twelve months of temperature against the place's year");
+            Check(temperature(fx, fz) == null, "earth:seasons: no temperatures where the layer has none yet");
+            model = null;
+            Check(temperature(bx, bz) == null, "earth:seasons: no temperatures without weather");
         }
 
         /// <summary>
@@ -120,52 +172,45 @@ namespace EarthMap.Tests
         /// with one hash per quantity so a difference names its source. Debug: build with -p:Optimize=false. "hash dump FILE"
         /// also writes every answer (a byte for the quantity, the double) to compare two runs value by value.
         /// </summary>
-        /// <summary>
-        /// (ER-10, EA-0084) What each weather rules version turns on, written out from the code as it was before the rules
-        /// record (the literals 6, 7 and 8 at each call site): a change to <see cref="WeatherRules"/> that moves a fact to
-        /// another version fails here.
-        /// </summary>
+        /// <summary>(Decision 0122) Every world this build runs has weather rules 9 to 12; new worlds get 12 (EA-0094; 11 was
+        /// F13's, 10 F7's), and rules 5 to 8 are gone. Rules 10's flags are all off in 9, rules 11's in 10, rules 12's in 11.</summary>
         static void CheckRulesTable()
         {
-            Console.WriteLine("weather rules table");
-            // version: decks, hail, anomaly, ground, dry thunder, fog, cloud tiles, rain events, anomaly cells, hail hurts, Africa thunder
-            var table = new (int v, bool[] facts)[]
-            {
-                (0, new[] { false, false, false, false, false, false, false, false, false, false, false }),
-                (5, new[] { false, false, false, false, false, false, false, false, false, false, false }),
-                (6, new[] { true, true, true, false, false, false, false, false, false, false, false }),
-                (7, new[] { true, true, true, true, true, true, true, false, false, false, false }),
-                (8, new[] { true, true, true, true, true, true, true, true, true, true, false }),
-                (9, new[] { true, true, true, true, true, true, true, true, true, true, true }),
-            };
-            bool ok = true;
-            foreach (var (v, f) in table)
-            {
-                var r = WeatherRules.For(v);
-                var got = new[] { r.ColdSeaDecks, r.Hail, r.TemperatureAnomaly, r.Ground, r.DryThunder, r.Fog, r.CloudTiles, r.RainEvents, r.AnomalyCells, r.HailHurts, r.AfricaThunder };
-                if (!got.SequenceEqual(f)) { ok = false; Console.WriteLine($"  rules {v}: {string.Join(",", got)} where {string.Join(",", f)}"); }
-            }
-            Check(ok, "each weather rules version turns on what it did before the rules record (6, 7, 8)");
-            Check(WeatherSettings.Newest == 9 && new WeatherSettings().Has.AfricaThunder, "new worlds get the newest weather rules (9)");
-            Check(WeatherRules.For(WeatherRules.GroundFrom).Ground && !WeatherRules.For(WeatherRules.GroundFrom - 1).Ground, "the ground is read from rules 7 on");
+            Console.WriteLine("weather rules");
+            Check(WeatherSettings.Newest == 12 && new WeatherSettings().Rules == 12, "new worlds get the newest weather rules (12)");
+            var r9 = new WeatherSettings { Rules = 9 };
+            var r10 = new WeatherSettings { Rules = 10 };
+            var r11 = new WeatherSettings { Rules = 11 };
+            Check(!r9.SmoothEquator && !r9.StormEdgeFade && !r9.CoastalDecks && !r9.OneSteeringClamp && r9.Rules < WeatherSettings.SunFromDayStartRules
+                && r10.SmoothEquator && r10.StormEdgeFade && r10.CoastalDecks && r10.OneSteeringClamp && r10.Rules >= WeatherSettings.SunFromDayStartRules,
+                "rules 10's flags (SmoothEquator, StormEdgeFade, CoastalDecks, OneSteeringClamp, SunFromDayStartRules): off in 9, on in 10");
+            // (EA-0337, F13) rules 11 keeps rules 10's flags and adds NoVanillaNoise
+            Check(!r9.NoVanillaNoise && !r10.NoVanillaNoise && r11.NoVanillaNoise
+                && r11.SmoothEquator && r11.StormEdgeFade && r11.CoastalDecks && r11.OneSteeringClamp && r11.Rules >= WeatherSettings.SunFromDayStartRules,
+                "rules 11's flag (NoVanillaNoise): off in 9 and 10, on in 11, with rules 10's");
+            var r12 = new WeatherSettings { Rules = 12 };
+            Check(!r11.WetDayMap && r12.WetDayMap && r12.NoVanillaNoise && r12.SmoothEquator && r12.StormEdgeFade && r12.CoastalDecks && r12.OneSteeringClamp,
+                "rules 12's flag (WetDayMap): off in 11, on in 12, with rules 10's and 11's");
         }
 
         /// <summary>
-        /// (ER-10) Worlds made with older weather rules keep their weather bit for bit: the fingerprints of rules 5 to 9 as
-        /// built (rules 5 and 6: 2.0.0-rc.9 to rc.12; rules 7: rc.13; rules 8 and 9: main after rc.13), with the fog of rules 7
-        /// to 9 (it moved by an ulp when NightHours went to the portable maths, ER-17; pinned as it is since), and the hail at
-        /// 3000 places under thunder (about 50 hailing; the random places' hail part holds two).
+        /// (ER-10) Worlds keep their weather bit for bit: the fingerprint of rules 9 as built (every world of Earth 2.0.0 and
+        /// later; rules 5 to 8, the 2.0.0 release candidates', were taken out by decision 0122 with their pins), with its fog
+        /// (it moved by an ulp when NightHours went to the portable maths, ER-17; pinned as it is since), and the hail at 3000
+        /// places under thunder (about 50 hailing; the random places' hail part holds two).
         /// </summary>
         static void CheckOlderRulesPinned(EarthData data)
         {
             Console.WriteLine("older weather rules, pinned");
             foreach (var (rules, all, anomaly, hail, fog, hailstorms) in new[]
             {
-                (5, "18C6D3C6B8B0F4E7", (string)null, (string)null, (string)null, "151FF79F29E96D21"),
-                (6, "C99BE19573CD5E22", "B15FF6CA45CE773B", "771BC10DED7B5F52", (string)null, "02258BBF92AFC0D0"),
-                (7, "04AE435FBB7B4301", "4D6A17C62BD10123", "771BC10DED7B5F52", "4450DF488F399D91", "BDCE760A6CB62986"),
-                (8, "4D19B0486DDC9A14", "44EFC9EA945B58DE", "771BC10DED7B5F52", "2E3EC4B7A86D4C7A", "BDCE760A6CB62986"),
                 (9, "C6064590B48B6E2D", "44EFC9EA945B58DE", "771BC10DED7B5F52", "2E3EC4B7A86D4C7A", "A922D2D5A027FB7E"),
+                // (F7) rules 10, pinned as built on claude/fix-f7
+                (10, "3C8983E1A9651EE8", "34A95D5F328EC039", "771BC10DED7B5F52", "16C47ED0DE324FFA", "6F7451AAED75AA2D"),
+                // (F13, EA-0337) rules 11: its flag is the climate hook's, so the model answers as rules 10
+                (11, "3C8983E1A9651EE8", "34A95D5F328EC039", "771BC10DED7B5F52", "16C47ED0DE324FFA", "6F7451AAED75AA2D"),
+                // (EA-0094) rules 12, the newest: other rain days over land
+                (12, "655DA0F362329C2C", "0F1261A53098C563", "771BC10DED7B5F52", "DF5D527768EF78A0", "6F7451AAED75AA2D"),
             })
             {
                 var m = NewModel(data.Weather, geo, new WeatherSettings { DaysPerYear = DaysPerYear, HoursPerDay = HoursPerDay, Rules = rules }, 12345);
@@ -179,8 +224,8 @@ namespace EarthMap.Tests
         /// (EA-0115) Vanilla's snow catch-up (WeatherSimulationRegion.UpdateSnowAccumulation) asks the climate at a region's
         /// 8 corners (4 places, at sea level and at the world's top) for each hour in turn, up to 480 hours a tick; with Earth's
         /// weather each reading is a rain cloudness (the rain postfix) and a temperature anomaly (the climate hook). Times a
-        /// region's 8 x 480 readings, and fingerprints the readings over a whole game year at 8 places' regions for rules 5 to
-        /// 9, asked as vanilla does (a corner's hours in turn) and again with the corners interleaved hour by hour: the two
+        /// region's 8 x 480 readings, and fingerprints the readings over a whole game year at 8 places' regions for rules 9,
+        /// asked as vanilla does (a corner's hours in turn) and again with the corners interleaved hour by hour: the two
         /// must be equal (a memo of the place must not change an answer), and both equal to the build before (compare the
         /// printed fingerprints).
         /// </summary>
@@ -190,7 +235,7 @@ namespace EarthMap.Tests
             var places = new (string, double, double)[] { ("London", 51.5, -0.12), ("Kansas City", 39.1, -94.6), ("Tokyo", 35.7, 139.7),
                 ("Mumbai", 19.1, 72.9), ("Sahara", 23.0, 5.5), ("Riga", 56.95, 24.1), ("Santiago", -33.45, -70.67), ("Darwin", -12.46, 130.84) };
             int hoursYear = (int)YearHours;
-            foreach (int rules in new[] { 5, 6, 7, 8, 9 })
+            foreach (int rules in new[] { 9 })
             {
                 var m = NewModel(data.Weather, geo, new WeatherSettings { DaysPerYear = DaysPerYear, HoursPerDay = HoursPerDay, Rules = rules }, 12345);
                 var corners = new List<(double x, double z, double metres)>();

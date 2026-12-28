@@ -1,0 +1,46 @@
+Earth species ranges (config/ranges.bin, baked 2026-12-28 by tools/ranges)
+
+Where each plant, tree and land animal lives, worked out by Earth from the range catalogues beside this file
+(placement.json, regionalplants.json, regionaltrees.json, fauna-vanilla.json, fauna-species.json; their sources are in
+PLANT-DATA-ATTRIBUTION.txt, TREE-DATA-ATTRIBUTION.txt and fauna-attribution.txt), from Earth's own climate data
+(earthdata/ATTRIBUTION.txt) and from:
+
+RESOLVE Ecoregions 2017. Dinerstein, E., Olson, D., Joshi, A., et al. (2017): An Ecoregion-Based Approach to Protecting
+Half the Terrestrial Realm. BioScience 67, 534-545. https://doi.org/10.1093/biosci/bix014
+Licence: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Used: the ecoregions on a 0.1 degree grid, as the pieces a range is made of.
+
+Caudullo, G., Welk, E., San-Miguel-Ayanz, J. (2017): Chorological maps for the main European woody species. Data in
+Brief 12, 662-666. https://doi.org/10.1016/j.dib.2017.05.007 (Mendeley Data hr5h2hcgg4 version 19)
+Licence: Creative Commons Attribution 4.0.
+Used: the native range of woody plants in Europe, North Africa and the Near East, on a 0.1 degree grid.
+
+Dengler, J., Jansen, F., Chusova, O., et al. (2023): Ecological Indicator Values for Europe (EIVE) 1.0. Vegetation
+Classification and Survey 4, 7-29. https://doi.org/10.3897/VCS.98324
+Licence: Creative Commons Attribution 4.0.
+Used: each European plant's temperature value and niche width, turned into a warmest and a coldest month.
+
+GBIF: The Global Biodiversity Information Facility, https://www.gbif.org, occurrence maps read 15 to 27 December 2026.
+Licence: only records published under CC0 1.0 or Creative Commons Attribution 4.0, by the publishers of GBIF's datasets.
+Used: where 1092 plants and trees and 609 frogs, salamanders, geckos and birds were found, thinned to about 0.1 to 0.2 degree, to tell where
+in its countries a species lives and in what climate. Read again on 21 December 2026 for the trees of tree-maps.json.
+
+GARD 1.7, Global Assessment of Reptile Distributions. Roll, U., et al. (2017): The global distribution of tetrapods reveals a need for
+targeted reptile conservation. Nature Ecology & Evolution 1, 1677-1682; Caetano, G.H.O., et al. (2022): Automated assessment reveals
+that the extinction risk of reptiles is widely underestimated across space and phylogeny. PLoS Biology.
+Licence: CC0 1.0.
+Used: the range maps of 64 reptiles, some corrected where a later source splits or extends a species, on a 0.1 degree grid.
+
+Govaerts R (ed.). 2026. WCVP: World Checklist of Vascular Plants. Facilitated by the Royal Botanic Gardens, Kew; read through GBIF.
+Licence: Creative Commons Attribution 3.0, https://creativecommons.org/licenses/by/3.0/
+Used: the lands each plant and tree is native to and those people brought it to.
+
+ETOPO 2022, NOAA National Centers for Environmental Information, https://doi.org/10.25921/fd45-gt74; public domain.
+Used: the heights within each 0.1 degree cell, for the climate a species finds there.
+
+HydroRIVERS 1.0. Lehner, B., Grill, G. (2013): Global river hydrography and network routing: baseline data and new approaches
+to study the world's large river systems. Hydrological Processes 27(15), 2171-2186. https://www.hydrosheds.org
+Licence: the HydroSHEDS licence (free for scientific, educational and commercial use, with attribution).
+Used: the length of living rivers around each 0.1 degree cell, for the animals that drink every day.
+
+The ranges are Earth's approximation, not statements by these sources' authors, who do not endorse Earth.

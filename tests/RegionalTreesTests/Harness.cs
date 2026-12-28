@@ -12,6 +12,8 @@ sealed class Harness
     public readonly EarthData Data;
     public readonly VerticalScale Vertical = VerticalScale.ForWorld(384, 165);
     public readonly string RulesJson, RegionsJson;
+    /// <summary>The species' ranges, for a catalogue that lives by them.</summary>
+    public readonly SpeciesRanges Ranges;
     public readonly List<Registration> Registrations;
     public readonly string[] AllProviders;
     /// <summary>Generator → wood type of its logs/leaves (what the in-game self-test canopy counts; vanilla fir is pine wood).</summary>
@@ -39,6 +41,7 @@ sealed class Harness
         Root = root;
         RulesJson = File.ReadAllText(Path.Combine(root, "assets/earth/config/regionaltrees.json"));
         RegionsJson = File.ReadAllText(Path.Combine(root, "assets/earth/config/treeregions.json"));
+        Ranges = new SpeciesRanges(File.ReadAllBytes(Path.Combine(root, "assets/earth/config/ranges.bin")));
         Registrations = JsonSerializer.Deserialize<List<Registration>>(File.ReadAllText(Path.Combine(root, "tests/RegionalTreesTests/registrations.json")),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
         AllProviders = Registrations.Select(r => r.Provider).Where(p => p != "vanilla").Distinct().ToArray();
@@ -110,13 +113,13 @@ sealed class Harness
             HeightRel = y / 384f, Lat = lat, Lon = lon, Elevation = elev,
             Region = catalog == null ? -1 : blended ? catalog.Geography.FindBlended(lat, lon) : catalog.Geography.Find(lat, lon),
             ColdMonth = (float)(cs.TCold - 0.0065 * elev), WarmMonth = (float)(cs.TWarm - 0.0065 * elev), DrySummer = (float)cs.DrySummer,
-            Wet = wet, Shore = shore, Factors = f,
+            Wet = wet, Shore = shore, Factors = f, Place = catalog?.Living?.PlaceAt(Data, lat, lon), Watered = wet ? 1 : 0,
         };
         // the soil, as EarthTrees gives it (set Soils to pick with the trees' soil fit)
         if (Soils != null)
         {
             SoilNiche.Fill(ref site, Soils, lat, lon, ZoneDrivers.From(cs, 0.0065 * elev).Aridity, wet);
-            SoilNiche.AddWetlands(ref site, Wetlands, lat, lon);
+            SoilNiche.AddWetlands(ref site, Wetlands, lat, lon, elev);
         }
         return site;
     }

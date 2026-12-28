@@ -34,7 +34,8 @@ static class TreeSurvey
     {
         var h=new Harness(root,false);var ranges=h.Make("native",Array.Empty<string>(),true).Catalog;
         var native=typeof(RegionalTreeCatalog).GetMethod("NativeAt");
-        var hot=typeof(TreeSite).Assembly.GetType("EarthMap.Core.MountainEcology")?.GetMethod("HotDesert");
+        var hot=typeof(TreeSite).Assembly.GetType("EarthMap.Core.ClimateSampler",throwOnError:true).GetMethod("HotDesert")
+            ?? throw new MissingMethodException("EarthMap.Core.ClimateSampler","HotDesert");
         using var csv=new StreamWriter(Path.Combine(output,"global-tree-picks.csv"));
         csv.WriteLine("site,providers,rain,warm,drySummer,totalShare,pineShare,acaciaShare");
         foreach(var config in new[]{h.Make("vanilla",Array.Empty<string>(),true),h.Make("all-supported",h.AllProviders,true),h.Make("unregional",Array.Empty<string>(),false)})

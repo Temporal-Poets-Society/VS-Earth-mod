@@ -1,6 +1,6 @@
 """
 Earth decision 0070: shores-osm-1.bin, OpenStreetMap's beaches by material on a 6" grid, for the shore strip's material
-(src/Core/ShoreMaterial.cs).
+(src/Land/Core/ShoreMaterial.cs).
 
 Input: tools/fetch_osm_beaches.py's beaches.tsv (natural=beach and natural=shingle, with surface, fixme and WKT; ODbL).
 Each beach's class (ShoreMaterial.OfSurface, the same table as the game's):

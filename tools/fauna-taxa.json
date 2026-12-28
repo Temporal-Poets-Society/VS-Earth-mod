@@ -646,7 +646,8 @@
           0
         ]
       ],
-      "evidence": "https://australian.museum/learn/animals/birds/southern-cassowary/"
+      "maxElevation": 1100,
+      "evidence": "https://australian.museum/learn/animals/birds/southern-cassowary/; https://ielc.libguides.com/sdzg/factsheets/cassowary/distribution (New Guinea: lowlands, often to 500 m, rarely higher, up to 1,100 m)"
     },
     "casuariidae:novaehollandiae": {
       "taxon": "Dromaius novaehollandiae",

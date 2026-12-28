@@ -64,7 +64,7 @@ if(args.Length>0)
         var o=new VerticalTerrainOptions{Budget="128",Curve=curve};
         var v=o.Build(height,128,.0625,200,20,.43);
         var geo=new EarthGeometry{RingStart=51200,RingLength=409600,Wraps=true,Gutter=1024,EquatorZ=102400,BlocksPerDegreeZ=204800.0/180};
-        var m=new TerrainModel(data,geo,v,386217){ClimateRules=TerrainModel.RealRainRules,LocalAlpineEcology=true,DetailScale=0};
+        var m=new TerrainModel(data,geo,v,386217){ClimateRules=TerrainRules.RealRainRules,LocalAlpineEcology=true,DetailScale=0};
         if(data.Islands!=null) m.Islands=new IslandLayer(data.Islands,geo,4,IslandLayer.RulesVersion);
         foreach(var entry in sites.RootElement.EnumerateArray())
         {

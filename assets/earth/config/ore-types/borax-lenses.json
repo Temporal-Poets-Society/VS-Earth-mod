@@ -1,0 +1,11 @@
+{
+  "says": "White lenses in the mud of old salt lakes.",
+  "map": "borax",
+  "resource": "borax",
+  "ore": "game:ore-borax-{rock}",
+  "grades": [],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert", "dolostone", "quartzite"],
+  "scattered": {"long": [16, 30], "broad": [12, 24], "tall": [2, 3], "lean": 0.1, "filled": 0.8, "top": [3, 30]},
+  "known": {"long": [90, 130], "broad": [60, 90], "tall": [6, 11], "lean": 0.1, "filled": 0.8, "top": [3, 40], "apart": 60},
+  "sources": ["Noble 1926, USGS Bulletin 785-C: the Kramer borates lie in tilted clay shale above basalt (seen in a search excerpt, page not opened)", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

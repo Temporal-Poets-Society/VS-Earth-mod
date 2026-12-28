@@ -1,0 +1,4 @@
+{
+  "type": "code", "modid": "earthruler", "name": "Earth ruler (SU-0013 test probe)",
+  "version": "0.1.0", "side": "Server", "dependencies": { "game": "1.22.0", "earth": "" }
+}

@@ -1,0 +1,824 @@
+{
+  "version": 3,
+  "categories": {"acrossTileEdges": true, "note": "How rules 3 reads the tiles' categories (soil group, GUM unit, ice, seabed, rock fields): each position is warped by about 0.8 cell so contacts do not run along the cell lines, and the warped position is read in whichever tile of the set holds it. Rules 1-2 read it in the tile of the unwarped position when the warp leaves that tile, which left straight seams along 10-degree tile edges (EA-0176: 1.2 times as many changes across a tile edge as inside)."},
+  "tiles": [
+    {"asset": "earth:config/ground/global-glaciation-mountains.egts", "priority": 10, "note": "Lima et al. 2026 GLACIMONTIS mountain glacier extents at the last glacial maximum at 2' (field mountain_glaciation, lgm), the world over; ground rules 3 reads it where Batchelor's ice sheets did not lie"},
+    {"asset": "earth:config/ground/global-glaciation-patagonia.egts", "priority": 10, "note": "Gowan et al. 2021 PaleoMIST 1.0 Patagonian ice sheet margin at 20 ka (after Ehlers et al. 2011) at 2' (field patagonian_glaciation, lgm), Tierra del Fuego to 28 S; ground rules 3 reads it where neither the ice sheets nor the mountain glaciers answer"},
+    {"asset": "earth:config/ground/global-glaciation-tasmania.egts", "priority": 10, "note": "Mineral Resources Tasmania 1:250 000 geology, unit Qpg (Pleistocene glacial and glacigene deposits; CC BY 3.0 AU) at 2' (field tasmanian_glaciation, older): a cell where any of its 30\" parts holds a deposit, 484 cells, about 4,900 km2, the Central Plateau ice cap and its outlet valleys that GLACIMONTIS leaves out; ground rules 3 reads it where neither the ice sheets, the mountain glaciers nor Patagonia answer (tools/ground/bake_global.py glaciation_tasmania)."},
+    {"asset": "earth:config/ground/sgu-shoreline-1.egt", "priority": 10, "note": "The highest shoreline after the ice age over Fennoscandia and the Baltic (field shoreline_m, m above today's sea level, 0.05 degree; SGU's shore-displacement model, Påsse and Daniels 2015, CC BY 4.0; tools/ground/bake_shoreline.py): the ice retreat's clay patches by height above it (iceRetreat.shorelineOdds)."}
+  ],
+  "note": "Ground rules 3 (ground columns 3, docs/proposals/2026-11-19-ground-columns-3.md; decision 0109 stage B, docs/research/ground-rules-3-stage-b): the cover as the deposits events left, oldest first, each event deciding from its own evidence (its \"choices\": the first that holds says what it leaves). Rules 2's regions, unit map and recipes moved to the events they speak for, with their numbers. Read only where a world's ground rules are 3 or more, on top of ground-rules-v1.json's shared parts (materials, frost, soils, floors, bedrock, the relief field); worlds of rules 1 and 2 read ground-rules-v1.json alone.",
+  "events": [
+    "bedrock",
+    "weathering",
+    "glaciation",
+    "ice-retreat",
+    "cold-ground",
+    "rivers",
+    "lakes-seas",
+    "wind",
+    "ash",
+    "slopes",
+    "peat",
+    "crusts",
+    "soil"
+  ],
+  "eventsNote": "Oldest first; each has its section below (\"ice-retreat\" is iceRetreat). A section's \"surfaces\" says where its deposits form (land, beach, riverbed, lake, sea; every surface where it names none): river alluvium, loess, wind, slopes, peat and crusts on dry land, beaches and river beds, meltwater also in ice lakes, none of them under standing water (EA-0176). Younger deposits lie on older ones. Plan section 4's lakes and coasts are lakes-seas here, with the sea floor; volcanic ash (ash) is not in the plan's table. The bedrock and the soil are the column's own steps (ground-rules-v1.json's bedrock templates and soil table), not sections here.",
+  "kinds": {
+    "note": "The kinds of landscape the events' priors are keyed by (plan section 6.2; GroundCheck sorts its scores by the same landforms). Landform, from the place's height above the mean ground within ground-rules-v1.json's relief radius and its slope (rise over run): a crest stands at least crestRelief m above it or is at least crestSlope steep; a valley floor lies at least -valleyFloorRelief m below it; a slope is at least slopeSlope steep; else a plain; unknown without relief. Climate: cold where the coldest month's mean at the place is below coldMonthBelowC (the Koppen line between temperate and continental climates), else temperate.",
+    "crestRelief": 12,
+    "crestSlope": 0.45,
+    "valleyFloorRelief": -10,
+    "slopeSlope": 0.15,
+    "coldMonthBelowC": -3
+  },
+  "deposits": {
+    "note": "What each event leaves. A deposit lies as the whole cover (\"whole\": a basin fill or a sheet that buries what was there, every older deposit goes) or on older ones with its \"share\" of the cover (or its own \"metres\"); the oldest deposit at a column takes the rest. Layers are shares of the deposit's own thickness, the last taking the rest, varied a little by position. A deposit that is a whole recipe of ground-rules-v1.json has its name and numbers, so a place where one event acts gets rules 2's column; a younger deposit that lay on till in a rules 2 recipe keeps that recipe's name and its share (alluvium-on-till: the recipe's silt, sand and gravel, 60 % of the cover, as fractions of the deposit), so the shore strip's and the ore layers' tables keep working. typicalMetres and maxMetres: the cover's thickness where the data has none and the most it can be (no cap when not given); a column takes those of its youngest deposit that has them (the meltwater patches have none: they keep the till's, a knob's 2 m too). \"removes\": older events' deposits it takes away. \"relief\": false where relief does not move a cover whose youngest deposit this is (wind, ash and ice mantle the land; rules 2's skipRecipes). \"windSand\": wind-blown sand keeps no topsoil in a desert river's flood (decision 0048).",
+    "thin": {"event": "weathering", "whole": true, "typicalMetres": 1, "maxMetres": 2, "layers": [{"m": "regolith"}]},
+    "residual": {
+      "event": "weathering",
+      "whole": true,
+      "typicalMetres": 3,
+      "maxMetres": 20,
+      "layers": [{"m": "saprolite", "share": 0.6, "vary": 0.4}, {"m": "regolith"}]
+    },
+    "residual-mafic": {
+      "event": "weathering",
+      "whole": true,
+      "typicalMetres": 4,
+      "maxMetres": 25,
+      "layers": [{"m": "saprolite-mafic", "share": 0.7, "vary": 0.3}, {"m": "regolith"}]
+    },
+    "residual-karst": {
+      "event": "weathering",
+      "whole": true,
+      "typicalMetres": 1.5,
+      "maxMetres": 4,
+      "layers": [{"m": "terra-rossa", "share": 0.5, "vary": 0.5}, {"m": "rubble-limestone"}]
+    },
+    "rendzina": {
+      "event": "weathering",
+      "whole": true,
+      "typicalMetres": 0.8,
+      "maxMetres": 2,
+      "layers": [{"m": "rubble-limestone"}]
+    },
+    "saprolite": {
+      "event": "weathering",
+      "whole": true,
+      "typicalMetres": 15,
+      "maxMetres": 60,
+      "layers": [
+        {"m": "regolith", "share": 0.1, "max": 2},
+        {"m": "laterite", "share": 0.15, "max": 6, "vary": 0.5},
+        {"m": "saprolite"}
+      ]
+    },
+    "saprolite-mafic": {
+      "event": "weathering",
+      "whole": true,
+      "typicalMetres": 15,
+      "maxMetres": 60,
+      "layers": [
+        {"m": "regolith", "share": 0.1, "max": 2},
+        {"m": "laterite", "share": 0.15, "max": 6, "vary": 0.5},
+        {"m": "saprolite-mafic"}
+      ]
+    },
+    "laterite": {
+      "event": "weathering",
+      "whole": true,
+      "typicalMetres": 12,
+      "maxMetres": 50,
+      "layers": [
+        {"m": "ironstone", "share": 0.1, "max": 3, "vary": 0.5},
+        {"m": "laterite", "share": 0.3, "max": 10, "vary": 0.3},
+        {"m": "saprolite"}
+      ]
+    },
+    "till": {
+      "event": "glaciation",
+      "whole": true,
+      "typicalMetres": 25,
+      "layers": [
+        {"m": "till-reddish", "share": 0.35, "max": 12, "vary": 0.3},
+        {"m": "sand", "share": 0.12, "max": 10, "vary": 0.6},
+        {"m": "gravel", "share": 0.04, "max": 3, "vary": 0.6},
+        {"m": "till-grey", "share": 0.25, "max": 30, "vary": 0.3},
+        {"m": "sand", "share": 0.08, "max": 8, "vary": 0.6},
+        {"m": "till-grey"}
+      ]
+    },
+    "thin-till": {
+      "event": "glaciation",
+      "whole": true,
+      "typicalMetres": 3,
+      "maxMetres": 8,
+      "layers": [{"m": "till-reddish", "share": 0.6, "vary": 0.3}, {"m": "till-grey"}]
+    },
+    "knob-till": {
+      "event": "glaciation",
+      "whole": true,
+      "typicalMetres": 0.5,
+      "maxMetres": 2,
+      "layers": [{"m": "till-reddish", "share": 0.7, "vary": 0.3}, {"m": "till-grey"}]
+    },
+    "ice": {
+      "event": "glaciation",
+      "whole": true,
+      "typicalMetres": 4,
+      "maxMetres": 20,
+      "relief": false,
+      "layers": [{"m": "till-grey", "share": 0.6, "vary": 0.3}, {"m": "gravel"}]
+    },
+    "outwash": {
+      "event": "ice-retreat",
+      "share": 0.6,
+      "typicalMetres": 20,
+      "layers": [{"m": "sand", "share": 0.75}, {"m": "gravel", "max": 6}]
+    },
+    "lakeclay": {
+      "event": "ice-retreat",
+      "share": 0.53,
+      "typicalMetres": 18,
+      "layers": [
+        {"m": "silt", "share": 0.1887, "max": 2},
+        {"m": "clay-red", "share": 0.6604, "max": 12},
+        {"m": "sand", "max": 5}
+      ]
+    },
+    "esker-gravel": {
+      "event": "ice-retreat",
+      "share": 0.7,
+      "layers": [{"m": "gravel", "share": 0.643, "vary": 0.4}, {"m": "sand"}]
+    },
+    "outwash-sand": {
+      "event": "ice-retreat",
+      "share": 0.6,
+      "layers": [{"m": "sand", "share": 0.75, "vary": 0.3}, {"m": "gravel"}]
+    },
+    "ice-lake-clay": {
+      "event": "ice-retreat",
+      "share": 0.65,
+      "layers": [{"m": "clay-red", "share": 0.846, "vary": 0.3}, {"m": "sand"}]
+    },
+    "loess": {
+      "event": "cold-ground",
+      "whole": true,
+      "typicalMetres": 20,
+      "relief": false,
+      "layers": [{"m": "loess", "share": 0.85, "vary": 0.2}, {"m": "sand"}]
+    },
+    "loess-on-till": {
+      "event": "cold-ground",
+      "share": 0.6,
+      "typicalMetres": 8,
+      "relief": false,
+      "layers": [{"m": "loess"}]
+    },
+    "alluvium": {
+      "event": "rivers",
+      "whole": true,
+      "typicalMetres": 20,
+      "maxMetres": 80,
+      "layers": [
+        {"m": "silt", "share": 0.15, "max": 4, "vary": 0.4},
+        {"m": "clay-blue", "share": 0.1, "max": 5, "vary": 0.5},
+        {"m": "sand", "share": 0.35, "vary": 0.3},
+        {"m": "gravel", "share": 0.15, "max": 8, "vary": 0.5},
+        {"m": "sand"}
+      ]
+    },
+    "fan": {
+      "event": "rivers",
+      "whole": true,
+      "typicalMetres": 30,
+      "layers": [
+        {"m": "gravel", "share": 0.4, "vary": 0.3},
+        {"m": "sand", "share": 0.2, "vary": 0.5},
+        {"m": "colluvium"}
+      ]
+    },
+    "sediment": {
+      "event": "rivers",
+      "whole": true,
+      "typicalMetres": 25,
+      "maxMetres": 80,
+      "layers": [
+        {"m": "silt", "share": 0.15, "vary": 0.4},
+        {"m": "sand", "share": 0.35, "vary": 0.3},
+        {"m": "clay-blue", "share": 0.15, "vary": 0.5},
+        {"m": "gravel", "share": 0.1, "max": 6},
+        {"m": "sand"}
+      ]
+    },
+    "alluvium-on-till": {
+      "event": "rivers",
+      "share": 0.6,
+      "typicalMetres": 12,
+      "layers": [{"m": "silt", "share": 0.25, "max": 3}, {"m": "sand", "share": 0.5833}, {"m": "gravel", "max": 4}]
+    },
+    "lake": {
+      "event": "lakes-seas",
+      "whole": true,
+      "typicalMetres": 15,
+      "layers": [
+        {"m": "silt", "share": 0.15, "max": 3},
+        {"m": "clay-blue", "share": 0.45, "vary": 0.3},
+        {"m": "sand", "share": 0.2, "vary": 0.5},
+        {"m": "gravel"}
+      ]
+    },
+    "marine": {
+      "event": "lakes-seas",
+      "whole": true,
+      "typicalMetres": 15,
+      "layers": [
+        {"m": "sand", "share": 0.35, "vary": 0.3},
+        {"m": "silt", "share": 0.15, "max": 4},
+        {"m": "clay-blue", "share": 0.25, "max": 8},
+        {"m": "sand"}
+      ]
+    },
+    "coastal": {
+      "event": "lakes-seas",
+      "whole": true,
+      "typicalMetres": 10,
+      "layers": [{"m": "sand", "share": 0.6, "vary": 0.3}, {"m": "silt", "share": 0.15, "max": 3}, {"m": "gravel"}]
+    },
+    "delta": {
+      "event": "lakes-seas",
+      "whole": true,
+      "typicalMetres": 30,
+      "layers": [
+        {"m": "silt", "share": 0.2, "vary": 0.4},
+        {"m": "clay-blue", "share": 0.2, "vary": 0.4},
+        {"m": "peat", "share": 0.03, "max": 2},
+        {"m": "sand", "share": 0.3, "vary": 0.3},
+        {"m": "silt"}
+      ]
+    },
+    "pelagic-clay": {"event": "lakes-seas", "whole": true, "typicalMetres": 60, "layers": [{"m": "clay-red"}]},
+    "ooze-calcareous": {
+      "event": "lakes-seas",
+      "whole": true,
+      "typicalMetres": 150,
+      "layers": [{"m": "ooze-calcareous"}]
+    },
+    "ooze-siliceous": {"event": "lakes-seas", "whole": true, "typicalMetres": 100, "layers": [{"m": "ooze-siliceous"}]},
+    "carbonate-shelf": {
+      "event": "lakes-seas",
+      "whole": true,
+      "typicalMetres": 20,
+      "layers": [{"m": "carbonate-sand", "share": 0.6, "vary": 0.4}, {"m": "mud"}]
+    },
+    "marine-on-till": {
+      "event": "lakes-seas",
+      "share": 0.6,
+      "typicalMetres": 12,
+      "layers": [{"m": "sand", "share": 0.5833}, {"m": "silt", "share": 0.25, "max": 4}, {"m": "clay-blue", "max": 4}]
+    },
+    "dune": {
+      "event": "wind",
+      "whole": true,
+      "typicalMetres": 20,
+      "maxMetres": 60,
+      "relief": false,
+      "windSand": true,
+      "layers": [{"m": "sand"}]
+    },
+    "dune-on-till": {
+      "event": "wind",
+      "share": 0.6,
+      "typicalMetres": 15,
+      "relief": false,
+      "windSand": true,
+      "layers": [{"m": "sand"}]
+    },
+    "sand-sheet": {
+      "event": "wind",
+      "share": 0.8,
+      "typicalMetres": 8,
+      "maxMetres": 30,
+      "relief": false,
+      "windSand": true,
+      "layers": [{"m": "sand"}]
+    },
+    "sand-on-saprolite": {
+      "event": "wind",
+      "share": 0.4,
+      "typicalMetres": 25,
+      "maxMetres": 60,
+      "relief": false,
+      "layers": [{"m": "sand"}]
+    },
+    "tephra": {
+      "event": "ash",
+      "share": 0.7,
+      "typicalMetres": 8,
+      "maxMetres": 40,
+      "relief": false,
+      "layers": [{"m": "tephra"}]
+    },
+    "colluvium": {"event": "slopes", "share": 0.7, "typicalMetres": 5, "maxMetres": 15, "layers": [{"m": "colluvium"}]},
+    "peat": {
+      "event": "peat",
+      "share": 0.6,
+      "removes": ["weathering"],
+      "typicalMetres": 6,
+      "layers": [
+        {"m": "peat", "share": 0.5, "max": 8, "vary": 0.4},
+        {"m": "clay-blue", "share": 0.2, "max": 3},
+        {"m": "sand"}
+      ]
+    },
+    "peat-on-till": {
+      "event": "peat",
+      "share": 0.6,
+      "typicalMetres": 15,
+      "layers": [
+        {"m": "peat", "share": 0.3333, "max": 5},
+        {"m": "marl-lake", "share": 0.1667, "max": 2},
+        {"m": "silt", "share": 0.1667, "max": 2},
+        {"m": "sand"}
+      ]
+    },
+    "mire-peat": {"event": "peat", "metres": 2.7, "layers": [{"m": "peat"}]},
+    "playa": {
+      "event": "crusts",
+      "whole": true,
+      "typicalMetres": 15,
+      "layers": [
+        {"m": "salt-crust", "share": 0.03, "max": 0.5},
+        {"m": "mud", "share": 0.3, "vary": 0.3},
+        {"m": "gypsum-earth", "share": 0.1, "max": 3},
+        {"m": "clay-blue", "share": 0.25, "vary": 0.3},
+        {"m": "sand"}
+      ]
+    },
+    "calcrete": {
+      "event": "crusts",
+      "share": 0.7,
+      "typicalMetres": 4,
+      "maxMetres": 10,
+      "layers": [{"m": "calcrete", "share": 0.4286, "max": 2}, {"m": "colluvium"}]
+    },
+    "gypcrete": {
+      "event": "crusts",
+      "share": 0.7,
+      "typicalMetres": 4,
+      "maxMetres": 10,
+      "layers": [{"m": "gypsum-earth", "share": 0.4286, "max": 2}, {"m": "colluvium"}]
+    },
+    "clay-subsoil-blue": {"event": "soil", "metres": 1.5, "underSoil": true, "layers": [{"m": "clay-blue"}]},
+    "clay-subsoil-red": {"event": "soil", "metres": 1.5, "underSoil": true, "layers": [{"m": "clay-red"}]}
+  },
+  "weathering": {
+    "note": "Weathering (plan section 4, event 1): the base on ground never under ice, from rules 2's crest, soil and rock-unit regions. Crests keep thin regolith; karst carries terra rossa where warm, rendzina where the yearly mean is below 12 °C (EA-0062); laterite and saprolite by the tropical soils; thin regolith under ash, crusts, sand sheets and colluvium (the regolith of rules 2's tephra, calcrete, sand-sheet and colluvium recipes); residual elsewhere. Glaciation scrapes it off; deposits that are the whole cover bury it.",
+    "choices": [
+      {"surface": ["land"], "landform": ["crest"], "deposit": "thin"},
+      {"units": ["Rk"], "surface": ["land", "beach", "riverbed"], "temperature": [-100, 12], "deposit": "rendzina"},
+      {"units": ["Rk"], "deposit": "residual-karst"},
+      {"field": "soil_group", "values": ["Leptosols"], "deposit": "thin"},
+      {"field": "soil_group", "values": ["Plinthosols", "Lixisols"], "deposit": "laterite"},
+      {
+        "units": ["Rm"],
+        "field": "soil_group",
+        "values": ["Ferralsols", "Acrisols", "Nitisols", "Alisols"],
+        "deposit": "saprolite-mafic"
+      },
+      {"field": "soil_group", "values": ["Ferralsols", "Acrisols", "Nitisols", "Alisols"], "deposit": "saprolite"},
+      {
+        "field": "soil_group",
+        "values": ["Andosols", "Calcisols", "Durisols", "Gypsisols", "Arenosols"],
+        "deposit": "thin"
+      },
+      {"units": ["Rm"], "deposit": "residual-mafic"},
+      {"units": ["Ca", "Cu"], "deposit": "thin"},
+      {"deposit": "residual"}
+    ]
+  },
+  "glaciation": {
+    "note": "Glaciation (event 2): inside the ice limits (the ice sheets' glaciation, lgm or older, and where no sheet lay the mountain glaciers' mountain_glaciation the Patagonian ice sheet's patagonian_glaciation and Tasmania's tasmanian_glaciation) the base, scraping off the weathering: knob till on crests (rules 2's crest-glaciated thresholds), till on GUM's glacial units and undifferentiated sediment and under lakes and shelves, thin till elsewhere. GUM's ice and glacial units are the ice's evidence outside the mapped limits too.",
+    "choices": [
+      {
+        "glaciated": true,
+        "surface": ["land"],
+        "anyOf": [{"relief": [8, 100000]}, {"slope": [0.35, 100]}],
+        "deposit": "knob-till"
+      },
+      {"units": ["Du"], "deposit": "ice"},
+      {"units": ["Gt", "Gu", "Gm", "Gp", "Gl", "Gf"], "deposit": "till"},
+      {"glaciated": true, "units": ["Us"], "deposit": "till"},
+      {"glaciated": true, "surface": ["lake"], "deposit": "till"},
+      {"glaciated": true, "surface": ["sea"], "units": ["none"], "deposit": "till"},
+      {"glaciated": true, "deposit": "thin-till"}
+    ]
+  },
+  "iceRetreat": {
+    "surfaces": ["land", "beach", "riverbed", "lake"],
+    "note": "Ice retreat (plan section 4, event 4): where the ice left till on dry land, its meltwater also left esker and kame gravel, outwash sand and ice-lake clay, in patches about cellDegrees across. Each patch's kind is drawn from the share of each in the top metre of till country's mineral ground at random places (SGU's soil map, calibration half; EA-0215), keyed by climate and landform; the rest stays the till. The deposit takes its share of the cover from the top, and the till recipe the rest below it. Data that says where each deposit lies would place it instead of the patches; the old shorelines, height above Earth's rivers and SoilGrids' deep texture did not (docs/research/ground-rules-3-phase2). GUM's glaciofluvial and glaciolacustrine units inside the ice limits are its outwash and lake clay (rules 2's outwash and lakeclay recipes above the till), and so is a lake floor there; elsewhere on till the meltwater patches.",
+    "tills": ["till", "thin-till", "knob-till"],
+    "cellDegrees": 0.015,
+    "clayOdds": [[0, 0.06], [10, 0.21], [15, 1.0], [20, 1.46], [25, 2.35], [30, 3.04], [35, 3.51]],
+    "shorelineOdds": [[-1000, 1.16], [-50, 1.22], [-20, 0.35], [0, 0.13]],
+    "shorelineOddsNote": "Where the highest shoreline after the ice age is known (sgu-shoreline-1.egt: Fennoscandia and the Baltic), the clay prior times this factor by the place's height above it ([from metres, factor], the last row at or below wins): clay settled under the sea and the ice lakes, below the shoreline. Fitted on SGU's soil map at random places (calibration half, places where the patches may lie; tools/ground/fit_shoreline_clay.py): the map has clay at 23 % of them more than 50 m below the shoreline, 16 % 20-50 m below, 2.7 % within 20 m below and 0.4 % above, where Earth had 20, 13, 7.7 and 3.3 % (EA-0167). Elsewhere the factor is 1.",
+    "clayOddsNote": "The clay prior times this factor by SoilGrids' clay % at the place (15-30 cm; [from %, factor], the last row at or below wins), so the priors read as clay's share where the soil has 15-20 % clay. SGU's soil map at random places in till country (calibration half) finds clay at 1 % of places with under 10 % clay and at 51 % of those with 35 % or more; clay % runs with climate, so the priors and these factors were fitted together (tools/ground/priors_ice_retreat.py --map) until every key's and every row's expected clay matched the map's.",
+    "priors": {
+      "cold/crest": {"gravel": 0.024, "sand": 0.003, "clay": 0.022},
+      "cold/plain": {"gravel": 0.031, "sand": 0.034, "clay": 0.153},
+      "cold/valley floor": {"gravel": 0.073, "sand": 0.055, "clay": 0.37},
+      "temperate/crest": {"gravel": 0.029, "sand": 0.016, "clay": 0.024},
+      "temperate/plain": {"gravel": 0.048, "sand": 0.087, "clay": 0.14},
+      "temperate/valley floor": {"gravel": 0.101, "sand": 0.086, "clay": 0.33}
+    },
+    "priorsNote": "Keys climate/landform (the kinds above), else the landform alone; none for slopes (60 places, none sorted). From SGU's soil map (Jordarter 1:25 000-1:100 000, base layer, CC BY 4.0) at 9,060 random mineral places in till country, calibration half, with the patches off (tools/ground/priors_ice_retreat.py --map; 24 November 2026): gravel 4.2 %, sand 4.9 %, clay 9.7 % of them, most in valley floors, fewest on crests. The earlier shares came from the Swedish wells and were three to ten times these: wells are drilled for water, on sand and gravel more often than the land has them (EA-0215).",
+    "choices": [
+      {"glaciated": true, "surface": ["lake"], "deposit": "lakeclay"},
+      {"units": ["Gf", "Af"], "glaciated": true, "notLandform": ["crest"], "notOn": ["knob-till"], "deposit": "outwash"},
+      {"units": ["Gf"], "notLandform": ["crest"], "notOn": ["knob-till"], "deposit": "outwash"},
+      {
+        "units": ["Gl", "Lu"],
+        "glaciated": true,
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "deposit": "lakeclay"
+      },
+      {"units": ["Gl"], "notLandform": ["crest"], "notOn": ["knob-till"], "deposit": "lakeclay"}
+    ],
+    "meltwater": {
+      "gravel": "esker-gravel",
+      "sand": "outwash-sand",
+      "clay": "ice-lake-clay",
+      "units": ["Gt", "Gu", "Gm", "Gp", "Us", "Ca", "Cu", "Rx", "Rm", "Rk", "Zu", "none"],
+      "note": "The patches lie where the cover map shows till country (GUM's till, undifferentiated, colluvial and rock units, or none: where rules 2 laid till, and where the wells measured them), not under younger loess, dunes, alluvium or lake and sea sediment."
+    },
+    "meltwaterNote": "Shares of the cover and the layers within each deposit (the last takes the rest), from the first increment's recipes: esker gravel 45 % gravel and 25 % sand, outwash 45 % sand and 15 % gravel, ice-lake clay 55 % clay and 10 % sand, the rest till. Ice-lake clay reaches the top: Swedish wells record silt in 0.4 % of their top metre, so the lake recipe's silt cap is left out."
+  },
+  "coldGround": {
+    "surfaces": ["land", "beach", "riverbed"],
+    "note": "Cold ground (event 5): loess on GUM's loess unit (on the till inside the ice limits), and on the steppe's black soils on rock (rules 2's steppe-loess). Eolian units read as silt are wind's choices. The steppe's loess stays off river valleys (rules 2's river-valley region came first).",
+    "choices": [
+      {"glaciated": true, "units": ["El"], "deposit": "loess-on-till"},
+      {"units": ["El"], "deposit": "loess"},
+      {
+        "glaciated": false,
+        "units": ["Rx", "Rm", "Zu", "Us", "Ca", "Cu", "none"],
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "field": "soil_group",
+        "values": ["Chernozems", "Kastanozems"],
+        "deposit": "loess",
+        "nearRiver": false
+      }
+    ]
+  },
+  "rivers": {
+    "surfaces": ["land", "beach", "riverbed"],
+    "note": "Rivers (event 6): alluvium on GUM's alluvial units, in river valleys and on Fluvisols; inside the ice limits the alluvium lies on the till (alluvium-on-till, rules 2's recipe), in valleys too (EA-0168: rules 2 gave glaciated valleys till because its glaciated region came first). Fans and undifferentiated sediment outside the ice; nothing on crests or on an ice-scoured knob (rules 2's crest regions: water-laid deposits do not settle there).",
+    "choices": [
+      {
+        "glaciated": true,
+        "units": ["Au", "Al", "Ap", "Ae", "At"],
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "deposit": "alluvium-on-till"
+      },
+      {"units": ["Au", "Al", "Ap", "Ae", "At"], "notLandform": ["crest"], "notOn": ["knob-till"], "deposit": "alluvium"},
+      {
+        "glaciated": true,
+        "surface": ["land", "beach", "riverbed"],
+        "nearRiver": true,
+        "units": [
+          "Rx",
+          "Rm",
+          "Rk",
+          "Zu",
+          "Ca",
+          "Cu",
+          "Us",
+          "none",
+          "Gt",
+          "Gu",
+          "Gm",
+          "Gp",
+          "El",
+          "Ed",
+          "Eu",
+          "Er",
+          "Ea"
+        ],
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "deposit": "alluvium-on-till"
+      },
+      {
+        "surface": ["land", "beach", "riverbed"],
+        "nearRiver": true,
+        "units": ["Rx", "Rm", "Rk", "Zu", "Ca", "Cu", "Us", "none", "El", "Ed", "Eu", "Er", "Ea"],
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "deposit": "alluvium"
+      },
+      {
+        "glaciated": true,
+        "units": ["Rx", "Rm", "Rk", "Zu", "Ca", "Cu", "Us", "none", "Gt", "Gu", "Gm", "Gp"],
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "field": "soil_group",
+        "values": ["Fluvisols"],
+        "deposit": "alluvium-on-till"
+      },
+      {
+        "units": ["Rx", "Rm", "Rk", "Zu", "Ca", "Cu", "Us", "none"],
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "field": "soil_group",
+        "values": ["Fluvisols"],
+        "deposit": "alluvium"
+      },
+      {"glaciated": false, "units": ["Af"], "notLandform": ["crest"], "notOn": ["knob-till"], "deposit": "fan"},
+      {"glaciated": false, "units": ["Us"], "notLandform": ["crest"], "notOn": ["knob-till"], "deposit": "sediment"}
+    ],
+    "beds": {
+      "note": "The river bed (EA-0168; rules 1 and 2 lay 1 m of silt in every river, which the pan does not take): by the reach the terrain made, as a river's power to move grains sorts its bed: gravel where the water is rapid (rapids reaches, chutes, steps and falls), sand where it flows, silt in slack water (dead ends, backwaters, the slack of wide reaches). 1 m thick, as rules 2's bed.",
+      "slack": {"m": "silt", "metres": 1},
+      "flowing": {"m": "sand", "metres": 1},
+      "rapid": {"m": "gravel", "metres": 1}
+    }
+  },
+  "lakesSeas": {
+    "seaFloorUnits": ["Mu", "Yb", "Ys", "Ym", "Yu", "Yd", "Yl"],
+    "floorNeeds": {"carbonate sand": ["carbonate-shelf"]},
+    "note": "Lakes and seas (event 7): the sea floor by depth and latitude where no unit is mapped (rules 2's sea regions; the till of a glaciated shelf is glaciation's), lake floors (on glaciated ground ice retreat's lake clay), and GUM's lake, marine, coastal and delta units on land (marine on the till inside the ice limits). On a sea floor (\"seaFloorUnits\") GUM speaks only through its marine, coastal and delta units; its land units there are its fill along the coast (cells near land take the nearest land unit), not the floor's, and are not read (EA-0176, 24 November 2026: they gave 27 % of the sea floor within 5 km of land a dry-land deposit). A tropical shelf off land of river, lake, estuary, mangrove peat or other loose sediment (\"coastUnits\": the land unit GUM's fill gives there) is fed by its rivers: marine mud and sand, not carbonate (the Amazon's, the Ganges', the Mekong's). The floor's own top where no seabed map has data (ground-rules-v1.json's seabed zones) agrees with the cover below (\"floorNeeds\"): carbonate sand only on a carbonate shelf, else the next zone (sand above 50 m, mud below).",
+    "choices": [
+      {
+        "surface": ["sea"],
+        "units": ["none"],
+        "elevation": [-12000, -1000],
+        "absLat": [50, 90],
+        "deposit": "ooze-siliceous"
+      },
+      {"surface": ["sea"], "units": ["none"], "elevation": [-12000, -4500], "deposit": "pelagic-clay"},
+      {"surface": ["sea"], "units": ["none"], "elevation": [-12000, -200], "deposit": "ooze-calcareous"},
+      {"glaciated": true, "surface": ["sea"], "units": ["none"], "deposit": null},
+      {"surface": ["sea"], "units": ["none"], "absLat": [0, 30], "coastUnits": ["Au", "Al", "Ap", "Ae", "At", "Af", "Lu", "Wu", "Wl", "Op", "Ou", "Us"], "deposit": "marine"},
+      {"surface": ["sea"], "units": ["none"], "absLat": [0, 30], "deposit": "carbonate-shelf"},
+      {"surface": ["sea"], "units": ["none"], "deposit": "marine"},
+      {"glaciated": true, "surface": ["lake"], "deposit": null},
+      {"surface": ["lake"], "deposit": "lake"},
+      {
+        "glaciated": true,
+        "units": ["Mu", "Yb", "Ys", "Ym", "Yu"],
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "deposit": "marine-on-till"
+      },
+      {"glaciated": false, "units": ["Lu"], "notLandform": ["crest"], "notOn": ["knob-till"], "deposit": "lake"},
+      {"units": ["Wu", "Wl"], "notLandform": ["crest"], "notOn": ["knob-till"], "deposit": "lake"},
+      {"units": ["Mu"], "notLandform": ["crest"], "notOn": ["knob-till"], "deposit": "marine"},
+      {"units": ["Yb", "Ys", "Ym", "Yu"], "notLandform": ["crest"], "notOn": ["knob-till"], "deposit": "coastal"},
+      {"units": ["Yd", "Yl"], "notLandform": ["crest"], "notOn": ["knob-till"], "deposit": "delta"}
+    ]
+  },
+  "wind": {
+    "surfaces": ["land", "beach", "riverbed"],
+    "note": "Wind (event 8): GUM's eolian units away from rivers, read by the soils in rules 2's order: sand on saprolite in the tropics, wind-blown silt (loess) on silty soils, a boreal lake plain on its wet soils between 55 and 75 degrees, else dunes (on the till inside the ice limits); and sand sheets on Arenosols. One reading per place, so all are wind's choices, each leaving its own deposit. Sand sheets stay off river valleys too (rules 2's river-valley region came first).",
+    "choices": [
+      {
+        "units": ["Ed", "Eu", "Er", "Ea"],
+        "nearRiver": false,
+        "field": "soil_group",
+        "values": ["Ferralsols", "Acrisols", "Nitisols", "Alisols"],
+        "deposit": "sand-on-saprolite"
+      },
+      {
+        "glaciated": true,
+        "units": ["Ed", "Eu", "Er", "Ea"],
+        "nearRiver": false,
+        "fields": [
+          {
+            "field": "soil_group",
+            "values": [
+              "Chernozems",
+              "Kastanozems",
+              "Phaeozems",
+              "Cryosols",
+              "Luvisols",
+              "Cambisols",
+              "Albeluvisols",
+              "Calcisols",
+              "Solonetz",
+              "Planosols",
+              "Gleysols",
+              "Vertisols",
+              "Stagnosols",
+              "Umbrisols"
+            ]
+          },
+          {"field": "clay_pct", "min": 12}
+        ],
+        "deposit": "loess-on-till"
+      },
+      {
+        "glaciated": false,
+        "units": ["Ed", "Eu", "Er", "Ea"],
+        "nearRiver": false,
+        "absLat": [55, 75],
+        "field": "soil_group",
+        "values": ["Albeluvisols", "Gleysols", "Stagnosols", "Planosols"],
+        "deposit": "lake"
+      },
+      {
+        "glaciated": true,
+        "units": ["Ed", "Eu", "Er", "Ea"],
+        "nearRiver": false,
+        "absLat": [55, 75],
+        "fields": [
+          {"field": "soil_group", "values": ["Albeluvisols", "Gleysols", "Stagnosols", "Planosols"]},
+          {"field": "clay_pct", "max": 12}
+        ],
+        "deposit": "lake"
+      },
+      {
+        "glaciated": false,
+        "units": ["Ed", "Eu", "Er", "Ea"],
+        "nearRiver": false,
+        "fields": [
+          {
+            "field": "soil_group",
+            "values": [
+              "Chernozems",
+              "Kastanozems",
+              "Phaeozems",
+              "Cryosols",
+              "Luvisols",
+              "Cambisols",
+              "Albeluvisols",
+              "Calcisols",
+              "Solonetz",
+              "Planosols",
+              "Gleysols",
+              "Vertisols",
+              "Stagnosols",
+              "Umbrisols"
+            ]
+          },
+          {"field": "clay_pct", "min": 12}
+        ],
+        "deposit": "loess"
+      },
+      {"glaciated": true, "units": ["Ed", "Eu", "Er", "Ea"], "nearRiver": false, "deposit": "dune-on-till"},
+      {"units": ["Ed", "Eu", "Er", "Ea"], "nearRiver": false, "deposit": "dune"},
+      {
+        "glaciated": false,
+        "units": ["Rx", "Zu", "Us", "none"],
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "field": "soil_group",
+        "values": ["Arenosols"],
+        "deposit": "sand-sheet",
+        "nearRiver": false
+      }
+    ]
+  },
+  "ash": {
+    "surfaces": ["land", "beach", "riverbed"],
+    "note": "Ash (event 9): tephra on GUM's tephra unit and on Andosols on rock, inside the ice limits on the till (the ash fell after the ice: the Lake District's ash soils on the Llanquihue drift, Iceland's, Kamchatka's; rules 2's first match put glaciation first and left it out, 24 November 2026). The Andosols' tephra stays off river valleys (rules 2's river-valley region came first) and off crests and knob till.",
+    "choices": [
+      {"units": ["Iy"], "deposit": "tephra"},
+      {
+        "units": ["Rx", "Rm", "Zu", "Us", "Ca", "Cu", "none"],
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "field": "soil_group",
+        "values": ["Andosols"],
+        "deposit": "tephra",
+        "nearRiver": false
+      }
+    ]
+  },
+  "slopes": {
+    "surfaces": ["land", "beach", "riverbed"],
+    "note": "Slopes (plan section 4, event 9): crests and steep slopes shed their cover, hollows and valley floors collect it, by ground-rules-v1.json's relief factor raised to this power. Against 40,000 Swedish wells the factor itself left crests a fifth of the measured depth to bedrock and valley floors half as much again; 0.4 balances the wells and the world's soil profiles (docs/research/ground-rules-3-phase1). Its deposit is colluvium on GUM's colluvial units outside the ice limits, not on crests. Not in river valleys, where the river reworks it (rules 2's river-valley region came first).",
+    "reliefExponent": 0.4,
+    "choices": [
+      {
+        "glaciated": false,
+        "units": ["Ca", "Cu"],
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "deposit": "colluvium",
+        "nearRiver": false
+      }
+    ]
+  },
+  "peat": {
+    "surfaces": ["land"],
+    "note": "Peat (event 11): GLWD v2's bog and wooded peatland decides where peat lies, everywhere (the author, 25 November 2026, EA-0176: \"GLWD everywhere\"; SoilGrids' Histosols and GUM's organic units, rules 2's evidence, covered whole 1 km and 0.5 degree cells, ran up to twice GLWD's peatland in West Siberia, Borneo-Sumatra and the Congo, and laid a sixth of SGU's mapped peat in Sweden). peatland: the 0.1 degree cell's share is the odds on dry land, times the landform's factor, measured where in GLWD's cells SGU's soil map has its peat (calibration half, places whose cell has peatland; tools/ground/fit_peat_landform.py): valley floors 1.51, plains 1.04, crests 0.22, slopes as crests (64 places, too few alone), scaled so GLWD's amount is kept; no relief known: 1, drawn once per patch of cellDegrees. The peat is mire-peat: a sheet of its own 2.7 m, the median of SGU's cored mires whose peat ends inside the core (3,313 of 3,706; mean 3.0 m, quartiles 1.75 and 4.0), on whatever the older events left there (under the cores' peat: till 1,071, clay 599, silt 588, sand 417, gravel 370). Rules 2's peat and peat-on-till recipes took 60 % of the cover with a basin fill of their own and buried the meltwater clay under them (SGU's soil map: temperate valley floors lost clay within 5 m); they stay for the rules 2 parity check. soilPeatTop: false, so SoilGrids' Histosols put no peat top on the soil either (that doubled West Siberia's peat); a Histosol without GLWD's peat gets the soil table's thin topsoil. Peat grows on what the rivers, lakes and seas left (60 % of the cover, as peat-on-till; EA-0168: the tin and gold gravels of Bangka and the Kolyma stay under their bogs) and takes the whole cover only on weathered rock, as rules 2's peat recipe.",
+    "soilPeatTop": false,
+    "peatland": {"cellDegrees": 0.01, "landform": {"valley floor": 1.51, "plain": 1.04, "slope": 0.22, "crest": 0.22, "unknown": 1}},
+    "choices": [
+      {"deposit": "mire-peat"}
+    ]
+  },
+  "crusts": {
+    "surfaces": ["land", "beach", "riverbed"],
+    "note": "Crusts (event 12): playa on GUM's playa units and on Solonchaks, calcrete on Calcisols and Durisols, gypcrete on Gypsisols, each with the colluvium rules 2's recipes put under the crust; not on crests, not inside the ice limits (but GUM's playa units). The soils' crusts and salt flats stay off river valleys (rules 2's river-valley region came first); GUM's playa units hold anywhere.",
+    "choices": [
+      {"units": ["Pg", "Pp", "Ps", "Pu"], "notLandform": ["crest"], "notOn": ["knob-till"], "deposit": "playa"},
+      {
+        "glaciated": false,
+        "units": ["Rx", "Rm", "Zu", "Us", "Ca", "Cu", "none"],
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "field": "soil_group",
+        "values": ["Solonchaks"],
+        "deposit": "playa",
+        "nearRiver": false
+      },
+      {
+        "glaciated": false,
+        "units": ["Rx", "Rm", "Rk", "Zu", "Ca", "Cu", "Us", "none"],
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "field": "soil_group",
+        "values": ["Calcisols", "Durisols"],
+        "deposit": "calcrete",
+        "nearRiver": false
+      },
+      {
+        "glaciated": false,
+        "units": ["Rx", "Rm", "Rk", "Zu", "Ca", "Cu", "Us", "none"],
+        "notLandform": ["crest"],
+        "notOn": ["knob-till"],
+        "field": "soil_group",
+        "values": ["Gypsisols"],
+        "deposit": "gypcrete",
+        "nearRiver": false
+      }
+    ]
+  },
+  "claySubsoil": {
+    "note": "Ground rules 5 (EA-0167): the clay under a clayey soil, read only by worlds of ground rules 5 or more. Ground columns switch off vanilla's clay deposits, and rules 3-4 lay raw clay only in water-laid deposits (ice-lake and sea clay, alluvium, lakes, deltas, playas), so on weathered rock, loess and slope wash, land never under ice, the nearest clay lay a median 19 km from a spawn (1,000 dry-land spawns, tools/GroundCheck reach pottery). Real clayey soils hold their clay in the subsoil, the B horizon, right under the topsoil and commonly 1-2 m thick: here 1.5 m of raw clay under the topsoil (underSoil: its metres count from the topsoil's base; it keeps a block of its own at every scale, on its first piece, apart from deeper clay), after the cover's thickness, as much as the cover still holds there and nothing on a bare outcrop. Where: on land never under ice (glaciated land keeps rules 3's meltwater and sea clay, fitted to the Swedish wells), where the cover's top is one of 'on' (weathered rock, loess, slope wash, fans, river, lake and sea deposits; not sand, peat, crusts, ash, ice-scoured knobs, or the clays already there), by the soil map, never on karst (GUM's Rk, its crests' thin regolith included: karst's red clay soil is terra rossa, a block of its own); first choice that holds wins. Evidence: SoilGrids 2.0's soil group and clay % at 15-30 cm (global-soilgrids, 2'; CC BY 4.0). 30 % clay is the line taken for potter's clay (clay loam towards clay). Vertisols (vertic horizon) and Nitisols (nitic horizon) hold 30 % or more by their definition (WRB 2022). Argic soils hold 1.2 times the clay of the soil above in their subsoil (WRB's argic horizon, under a layer of 10-50 % clay), as do Planosols (an abrupt rise in clay) and Solonetz (natric horizon): 25 % at 15-30 cm gives 30 % below. Other soils: 30 % at 15-30 cm. Shallow, sandy, podzolised, volcanic and peat soils (Leptosols, Arenosols, Podzols, Andosols, Histosols) none. Red raw clay under the iron-rich tropical soils (Nitisols, Acrisols, Alisols, Lixisols, Ferralsols, Plinthosols), blue elsewhere.",
+    "on": ["thin", "residual", "residual-mafic", "saprolite", "saprolite-mafic", "laterite", "loess", "colluvium", "fan", "alluvium", "sediment", "lake", "marine", "delta"],
+    "choices": [
+      {"units": ["Rk"], "deposit": null},
+      {"field": "soil_group", "values": ["Leptosols", "Arenosols", "Podzols", "Andosols", "Histosols"], "deposit": null},
+      {"field": "soil_group", "values": ["Nitisols"], "deposit": "clay-subsoil-red"},
+      {"field": "soil_group", "values": ["Vertisols"], "deposit": "clay-subsoil-blue"},
+      {"fields": [{"field": "soil_group", "values": ["Acrisols", "Alisols", "Lixisols"]}, {"field": "clay_pct", "min": 25}], "deposit": "clay-subsoil-red"},
+      {"fields": [{"field": "soil_group", "values": ["Luvisols", "Albeluvisols", "Planosols", "Solonetz"]}, {"field": "clay_pct", "min": 25}], "deposit": "clay-subsoil-blue"},
+      {"fields": [{"field": "soil_group", "values": ["Ferralsols", "Plinthosols"]}, {"field": "clay_pct", "min": 30}], "deposit": "clay-subsoil-red"},
+      {"field": "clay_pct", "min": 30, "deposit": "clay-subsoil-blue"}
+    ]
+  },
+  "thickness": {
+    "note": "The cover's thickness corrections, rules 2's (ground-rules-v1.json cover.thickness) by deposit instead of recipe: Shangguan runs thick on the glaciated Precambrian shields and thin under sand seas. First match wins.",
+    "outcrop": {
+      "deposits": ["till", "thin-till", "knob-till", "thin", "residual", "residual-mafic", "residual-karst"],
+      "cellDegrees": 0.003,
+      "byMetres": [[0, 0.71], [1, 0.596], [1.5, 0.469], [2, 0.241], [3, 0.182], [4, 0.157], [5, 0.085], [7, 0.049], [10, 0.015], [15, 0.014]],
+      "note": "Bare rock (EA-0217): the data's depth to rock is a cell's mean, and where it is thin part of the ground is rock at the surface. On dry land whose cover's top deposit is one of these (till and weathering deposits; not meltwater, river, lake, sea, wind, peat or crust deposits), this share of the ground by the cover's thickness after the corrections and the slopes ([from metres, share], the last row at or below wins) has no cover: the soil lies on the bedrock. The shares are SGU's soil map's bedrock class (outcrop and soil under half a metre) at random places in Sweden, calibration half, by the planned thickness of such places (tools/ground/fit_outcrop.py; decision 0110): 71 % under 1 m, 47 % at 1.5-2 m, 24 % at 2-3 m, 9 % at 5-7 m, 1.5 % from 10 m. One draw per patch about cellDegrees across against each column's own share, so the thinnest ground in a patch, the knolls, is bare first."
+    },
+    "rules": [
+      {
+        "name": "shield-cover",
+        "note": "Shangguan runs about 1.5x thick on the glaciated Precambrian shields: the Finnish lakes box read a mean of 12.6 m where GTK gives 8.6 m for Finland (world QC, 7 November).",
+        "sources": ["shangguan"],
+        "field": "glaciation",
+        "values": ["older", "lgm"],
+        "fields": [
+          {
+            "field": "bedrock_era",
+            "values": [
+              "Archean",
+              "Eoarchean",
+              "Archean-Paleoproterozoic",
+              "Paleoproterozoic",
+              "Paleoproterozoic-Mesoproterozoic",
+              "Mesoproterozoic",
+              "Mesoproterozoic-Neoproterozoic",
+              "Neoproterozoic",
+              "Proterozoic",
+              "Precambrian"
+            ]
+          }
+        ],
+        "scale": 0.68
+      },
+      {
+        "name": "sand-sea",
+        "note": "A dune field stands on at least the sand of its dunes; Shangguan reads 4 m in the Kalahari, whose sands are tens of metres thick.",
+        "sources": ["shangguan"],
+        "minMetres": 15,
+        "deposits": ["dune"]
+      }
+    ]
+  },
+  "rounding": {
+    "note": "How the soil and cover become blocks (plan section 5.5), as a whole column: it holds as many blocks as its real depth on the world's depth curve, rounded (and at least one block of cover where the cover alone is half a block or more); the cover's layers share them by largest remainder. A kind that matters in play (keepMetres, by reference class) keeps one block in the column when its layers together are at least that thick, the thickest of them taking it: taken from a layer holding two or more, else the column grows by one block, at most maxGrowBlocks times (the thickest such layers first). Till keeps a block from 0.5 m, rules 2's minLayerMetres (the author, 25 November 2026, after the 1:25 bench look, EA-0234: at 22 m a block near the surface, true depth left Sweden's till country soil on rock); two blocks of growth let a meltwater lens and the till below it both show. A bog's peat with no soil above it is the ground's surface: it keeps one block before any kind, however thin, outside maxGrowBlocks, as the topsoil does (EA-0253). Rules 1 and 2 instead keep every layer of at least minLayerMetres a block and push the ones below down, which at 1:10 (about 10 m a block at the top) made a 25 m till column 7 blocks deep instead of 3.",
+    "keepMetres": {"clay": 1.0, "peat": 0.5, "gravel": 1.0, "sand": 2.0, "till": 0.5},
+    "maxGrowBlocks": 2
+  }
+}

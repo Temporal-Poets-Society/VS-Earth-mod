@@ -1,0 +1,11 @@
+{
+  "says": "Thin wide beds of old shallow seas, and near old volcanoes.",
+  "map": "rhodochrosite",
+  "resource": "manganese",
+  "ore": "game:ore-*-rhodochrosite-{rock}",
+  "grades": ["poor", "medium", "rich", "bountiful"],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert", "dolostone", "quartzite", "phyllite", "slate", "schist", "gneiss", "andesite", "basalt", "tuff", "granite"],
+  "scattered": {"long": [28, 50], "broad": [20, 36], "tall": [1, 2], "lean": 0, "filled": 0.85, "top": [4, 45]},
+  "known": {"long": [150, 190], "broad": [120, 150], "tall": [3, 5], "lean": 0, "filled": 0.85, "top": [4, 60], "apart": 65},
+  "sources": ["rock (EA-0443): Cox and Singer 1986, USGS Bulletin 1693, models 24c and 25g: manganese also in flows and tuffs of rhyolite, andesite and basalt; granite is the block of Earth's rhyolite", "Northern Territory and New South Wales manganese pages: Groote Eylandt, ore beds about 3 m thick over 150 km2, under 3-12 m of ground (seen in a search excerpt, page not opened)", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

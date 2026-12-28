@@ -1,7 +1,7 @@
 using System.Globalization;
 using EarthMap.Core;
 
-// Offline checks of the site drivers (src/Core/SiteDrivers.cs; EA-0054 step 1, habitat proposal docs/research/habitats-2026-11-06).
+// Offline checks of the site drivers (src/OpenLand/Core/SiteDrivers.cs; EA-0054 step 1, habitat proposal docs/research/habitats-2026-11-06).
 // Usage: dotnet run --project tests/SiteDriversTests
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 int failures = 0;
@@ -198,6 +198,12 @@ var deep = SiteNiche.From(double.NaN, double.NaN, false, loam, 1.0);
 Check(bogCol.Ok && bogCol.Wetness == 5 && bogCol.Richness == 0 && bogCol.Ph == 4.2f && bogCol.Wetness >= SiteNiche.WetGround && !deep.Ok,
     "a peat column at the table: waterlogged, A, its pH, wet ground; no table: no site");
 Check(SiteNiche.From(-0.5, 0, true, loam, 1.0).OpenWater, "open water column");
+// (EA-0472) a world without ground columns: the soil map's class alone tells sand from black earth
+SiteNiche.Column OnSoil(string group, double ph) => SiteNiche.From(5, 8, false, SiteSoil.Input.FromClass(group, ph), 1.0);
+SiteNiche.Column pinesand = OnSoil("Podzols", 4.8), black = OnSoil("Chernozems", 7), plain = SiteNiche.From(5, 8, false, SiteSoil.Input.Unknown, 1.0), bogs = OnSoil("Histosols", double.NaN);
+Check(pinesand.Ok && black.Ok && pinesand.Nutrients < plain.Nutrients && black.Nutrients > plain.Nutrients && pinesand.Productivity < black.Productivity && pinesand.Ph == 4.8f,
+    $"a podzol is poor, black earth rich ({pinesand.Nutrients}, {plain.Nutrients}, {black.Nutrients})");
+Check(pinesand.Moisture <= plain.Moisture && bogs.Richness == 0 && float.IsNaN(bogs.Ph), "sand is no wetter than loam; peat of unknown pH is a bog");
 
 var noRain = SiteInput.Create(23, 10); noRain.TMean = 25; noRain.TCold = 15; noRain.TWarm = 33; noRain.Rain = 0; noRain.AridityIndex = 0; noRain.WaterTableDepthM = 60; noRain.HeightAboveDrainageM = 10;
 Check(SiteDrivers.Compute(noRain).AridityIndex == 0 && SiteDrivers.Compute(noRain).Wetness.Class == 0, "a climate aridity of 0 (no rain) is taken as given, as the trees take it");

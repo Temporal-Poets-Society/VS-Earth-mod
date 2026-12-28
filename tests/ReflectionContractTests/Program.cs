@@ -11,20 +11,21 @@ using Vintagestory.ServerMods;
 // up the way that mod looks it up (by name, by parameter types, as a field or a property, public or not), so a rename, a
 // changed type, a new overload or an optional parameter fails here with the consumer's name instead of in their worlds.
 // The list, with where each consumer binds it: docs/REFLECTION-SURFACE.md. Keep the two in step.
-// Arguments: the repository root (EarthMap.dll from bin/Release/mod, the grass maps from assets), optionally the DLL's path.
+// Arguments: the repository root (EarthMap.dll from bin/Release/mod), optionally the DLL's path.
 
-static class Program
+static partial class Program
 {
     static int checks, failures;
     const BindingFlags PublicInstance = BindingFlags.Public | BindingFlags.Instance;
     const BindingFlags AnyStatic = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
     const string Wmap = "World Map 0.5.3", Hydro = "Hydrology 0.6.2", Cw = "Cylinder World 1.1.0";
+    const string Ucs = "Underground Cities (compiled against EarthMap.dll)";
 
     static int Main(string[] args)
     {
         string root = args.Length > 0 ? args[0] : Directory.GetCurrentDirectory();
         string dll = args.Length > 1 ? args[1] : Path.Combine(root, "bin", "Release", "mod", "EarthMap.dll");
-        if (!File.Exists(dll)) { Console.Error.WriteLine("No " + dll + ": build EarthMap.csproj -c Release first"); return 2; }
+        if (!File.Exists(dll)) { Console.WriteLine("SKIPPED 1: reflection contract test run needs " + dll + "; build EarthMap.csproj -c Release first"); return 3; }
         Assembly earth;
         try { earth = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(dll)); }
         catch (Exception e) { Console.Error.WriteLine(e); return 1; }
@@ -34,12 +35,13 @@ static class Program
         return failures == 0 ? 0 : 1;
     }
 
-    static void Check(bool ok, string consumer, string what)
+    static bool Check(bool ok, string consumer, string what)
     {
         checks++;
-        if (ok) return;
+        if (ok) return true;
         failures++;
         Console.Error.WriteLine($"FAIL {consumer} binds {what}");
+        return false;
     }
 
     static string Name(Type t) => t?.Name ?? "nothing";
@@ -108,6 +110,19 @@ static class Program
         Check(Constant(system, "HydrologyVesselsWithQueryKey") == "hydrologyFillVesselsWithRiverQuery", Hydro,
             "the world-config attribute \"hydrologyFillVesselsWithRiverQuery\" (EarthMapSystem.HydrologyVesselsWithQueryKey; Hydrology's H2Filling.WorldVesselsWithQueryKey)");
 
+        // Underground Cities calls EarthMapSystem.FormatLatLon, compiled against the DLL: its public static signature is contractual.
+        Check(system.GetMethod("FormatLatLon", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(double), typeof(double) }, null)?.ReturnType == typeof(string), Ucs,
+            "EarthMapSystem.FormatLatLon(double, double), a public static method returning string");
+
+        // ---------------------------------------------------------------- the choice of nature, asked before the world's params are read (Trees, TR-0038; SU-0025)
+        {
+            const string Trees = "Trees (planned)";
+            var options = earth.GetType("EarthMap.WorldOptions");
+            Check(options?.GetMethod("Saved", new[] { typeof(Vintagestory.API.Server.ISaveGame) })?.ReturnType == earth.GetType("EarthMap.EarthParams"), Trees, "WorldOptions.Saved(ISaveGame), the world's EarthParams or null");
+            Check(options?.GetMethod("Plants1318", new[] { typeof(Vintagestory.API.Datastructures.ITreeAttribute), typeof(bool) })?.ReturnType == typeof(bool), Trees, "WorldOptions.Plants1318(ITreeAttribute, bool), what a new world will save");
+            Check(Member(earth.GetType("EarthMap.EarthParams"), "RegionalTrees") == typeof(bool), Trees, "EarthParams.RegionalTrees (bool)");
+        }
+
         // ---------------------------------------------------------------- EarthParams
         if (paramsType != null)
         {
@@ -116,10 +131,16 @@ static class Program
             Check(enabled != null && typeof(bool).IsAssignableFrom(enabled.FieldType), Cw, "EarthParams.Enabled, a bool field (AccessTools.Field)");
         }
 
-        if (modelType != null) Model(earth, modelType, root);
+        if (modelType != null) Model(earth, modelType);
         Heights(earth);
         Weather(earth);
+        FarGrass(earth);
+        BareGround(earth, paramsType, modelType);
         Ores(earth);
+        Roads(earth);
+        Species(earth);
+        // (SU-0013) what World Map relies on beyond the shapes: BehaviourChecks.cs
+        Behaviour(earth, root);
     }
 
     static string Constant(Type t, string name)
@@ -130,7 +151,7 @@ static class Program
 
     // -------------------------------------------------------------------- TerrainModel
 
-    static void Model(Assembly earth, Type model, string root)
+    static void Model(Assembly earth, Type model)
     {
         // Geometry and Data: World Map reads them as a field or property, Cylinder World as public fields
         var geometry = Member(model, "Geometry");
@@ -172,6 +193,10 @@ static class Program
             // Cylinder World's EarthPolarModel (GetField, exact types; WaterTop optional, read in the seam band's water)
             foreach (var (n, t) in new[] { ("Top", typeof(int)), ("IceBottom", typeof(int)), ("Water", typeof(byte)), ("Lat", typeof(double)), ("Lon", typeof(double)), ("WaterTop", typeof(int)) })
                 Check(c.GetField(n)?.FieldType == t, Cw, $"{c.Name}.{n}, a {t.Name} field");
+            // (EA-0382) and the stored columns, found by name, return type and arguments; without it Cylinder World asks GetColumn, slower near the poles
+            var near = earth.GetType(model.Namespace + ".ColumnStore")?.GetMethods().Where(m => m.IsStatic && m.Name == "Near" && m.ReturnType == c
+                && m.GetParameters() is { Length: 3 } a && a[0].ParameterType.IsAssignableFrom(model) && a[1].ParameterType == typeof(double) && a[2].ParameterType == typeof(double)).ToArray();
+            Check(near?.Length == 1, "Cylinder World 1.2", "one static ColumnStore.Near(model, double, double) returning GetColumn's type");
         }
 
         var geoAt = Typed(model, "TerrainGeoAt", typeof(double), typeof(double));
@@ -212,21 +237,17 @@ static class Program
 
         // Far terrain's biome tiles
         Check(Returns(Typed(model, "ForestPotential", typeof(double), typeof(double)), typeof(double)), Wmap, "TerrainModel.ForestPotential(double, double) returning double");
+        // The forest prediction (WM-0063): the forest map's value and Earth's tree keep, as the world plants them
+        Check(Returns(Typed(model, "ForestMapValue", typeof(double), typeof(double), typeof(int)), typeof(int)), Wmap, "TerrainModel.ForestMapValue(double, double, int) returning int");
+        Check(Returns(Typed(model, "TreeKeep", typeof(double), typeof(double)), typeof(double)), Wmap, "TerrainModel.TreeKeep(double, double) returning double");
+        Check(Returns(Typed(model, "TreeKeepExpected", typeof(double), typeof(double)), typeof(double)), Wmap, "TerrainModel.TreeKeepExpected(double, double) returning double");
+        Check(model?.GetProperty("ForestIdentity")?.PropertyType == typeof(string), Wmap, "TerrainModel.ForestIdentity, a string property");
         Check(Returns(Typed(model, "ClimatePixelForVanillaLapse", typeof(double), typeof(double), typeof(int), typeof(float), typeof(float)), typeof(int)), Wmap,
             "TerrainModel.ClimatePixelForVanillaLapse(double, double, int, float, float) returning int");
-
-        // Grass seasons: the map index into GrassPhenology.Codes, a 24-step curve, and the maps as earth's assets
-        Check(Returns(Typed(model, "GrassSeasonAt", typeof(double), typeof(double), typeof(float[])), typeof(int)), Wmap, "TerrainModel.GrassSeasonAt(double, double, float[]) returning int");
-        var steps = earth.GetType("EarthMap.Core.GrassSeason")?.GetField("Steps", AnyStatic);
-        Check(steps?.IsLiteral == true && (int)steps.GetRawConstantValue() == 24, Wmap, "GrassSeason.Steps 24 (the curve's buffer it hands GrassSeasonAt)");
-        string[] maps = { "evergreen", "season80", "season66", "season52", "season38", "summerdry", "steppe" };
-        // Earth's colour map codes are "earthGrass" and the map's name (earthGrassSummerDry: the asset earthgrass-summerdry.png)
-        var codes = earth.GetType("EarthMap.Core.GrassPhenology")?.GetField("Codes", AnyStatic)?.GetValue(null) as string[];
-        Check(codes != null && codes.Select(c => c.StartsWith("earthGrass", StringComparison.Ordinal) ? c.Substring(10).ToLowerInvariant() : c).SequenceEqual(maps), Wmap,
-            "GrassPhenology.Codes in the order evergreen, season80, season66, season52, season38, summerdry, steppe (its share table and map names, by index)" +
-            (codes == null ? "" : "; found " + string.Join(", ", codes)));
-        var missing = maps.Where(m => !File.Exists(Path.Combine(root, "assets", "earth", "textures", "environment", "seasons", "earthgrass-" + m + ".png"))).ToList();
-        Check(missing.Count == 0, Wmap, "the assets earth:textures/environment/seasons/earthgrass-<map>.png" + (missing.Count == 0 ? "" : "; missing " + string.Join(", ", missing)));
+        Check(Returns(Typed(model, "ClimatePixel", typeof(double), typeof(double), typeof(int), typeof(float), typeof(float)), typeof(int)), Wmap,
+            "TerrainModel.ClimatePixel(double, double, int, float, float) returning int (asked where ClimatePixelForVanillaLapse is missing)");
+        // Reflect.Bool: a missing one reads false, and the forest prediction then stays on in worlds with vanilla's biomes
+        Check(Member(model, "VanillaBiomes") == typeof(bool), "World Map 0.6", "TerrainModel.VanillaBiomes (bool, a field or property)");
 
         // Rivers: the network's private segments, read field by field into its river lines
         var rivers = Member(model, "Rivers");
@@ -285,6 +306,75 @@ static class Program
         Check(sample?.ReturnType.GetField("Pressure", PublicInstance)?.FieldType == typeof(double), Wmap, $"{Name(sample?.ReturnType)}.Pressure, a double field (hPa)");
     }
 
+    // -------------------------------------------------------------------- far grass's cooling with height (WM-0092, unreleased)
+
+    static void FarGrass(Assembly earth)
+    {
+        const string map = "World Map 0.6";
+        var scale = earth.GetType("EarthMap.Core.VerticalScale");
+        var vertical = earth.GetType("EarthMap.ClimateLapse")?.GetProperty("RealRainVertical", AnyStatic);
+        if (Check(scale?.IsClass == true && vertical?.GetMethod != null && vertical.PropertyType == scale, map,
+            "ClimateLapse.RealRainVertical, a static property (any visibility) of the class VerticalScale"))
+            Check(((Func<object>)vertical.GetMethod.CreateDelegate(typeof(Func<object>)))() == null, map,
+                "ClimateLapse.RealRainVertical as a Func<object> giving null without a climate rules 3 world");
+        Check(scale != null && earth.GetType("EarthMap.Core.TerrainModel")?.GetMethod("Lapse", BindingFlags.Public | BindingFlags.Static, null, new[] { scale, typeof(double) }, null)?.ReturnType == typeof(double), map,
+            "TerrainModel.Lapse(VerticalScale, double), public static, returning double");
+        Check(Numeric(Member(scale, "SeaLevel")), map, "VerticalScale.SeaLevel (a public number, field or property)");
+    }
+
+    // -------------------------------------------------------------------- the far view's deserts (WM-0085, unreleased)
+
+    static void BareGround(Assembly earth, Type parameters, Type model)
+    {
+        const string map = "World Map 0.6";
+        Check(Member(parameters, "SoilRules") == typeof(int), map, "EarthParams.SoilRules (int, a field or property)");
+        var limit = earth.GetType("EarthMap.Core.SoilFertility")?.GetField("DryLandAridity");
+        Check(limit?.IsLiteral == true && limit.FieldType == typeof(double), map, "SoilFertility.DryLandAridity, a public double constant (GetRawConstantValue)");
+        Check(Returns(Typed(model, "RiparianRain", typeof(double), typeof(double), typeof(double)), typeof(double)), map, "TerrainModel.RiparianRain(double, double, double) returning double");
+        var climate = Typed(Member(model, "Data"), "SampleClimate", typeof(double), typeof(double));
+        Check(climate != null && !climate.IsStatic, map, "TerrainModel.Data's SampleClimate(double, double)");
+        Check(climate?.ReturnType.GetField("Rain")?.FieldType == typeof(double), map, $"{Name(climate?.ReturnType)}.Rain, a double field");
+        Check(climate?.ReturnType.GetProperty("Aridity") is { GetMethod: not null } own && own.PropertyType == typeof(double), map, $"{Name(climate?.ReturnType)}.Aridity, a double property");
+        Check(Returns(Typed(climate?.ReturnType, "AridityOf", typeof(double)), typeof(double)), map, $"{Name(climate?.ReturnType)}.AridityOf(double) returning double");
+        Check(Returns(Typed(Member(model, "Floodplains"), "Level", typeof(double), typeof(double)), typeof(double)), map, "TerrainModel.Floodplains (a field or property) and its Level(double, double) returning double");
+        Check(Typed(model, "GetSurfaceColumn", typeof(double), typeof(double))?.ReturnType.GetField("Elev")?.FieldType == typeof(double), map, "GetSurfaceColumn's Elev, a double field");
+    }
+
+    // -------------------------------------------------------------------- the roads (decision 0110, unreleased)
+
+    static void Roads(Assembly earth)
+    {
+        const string map = "World Map 0.5.6";
+        var gen = ModSystem(earth, "EarthMap.EarthWorldGen", map);
+        Check(Returns(Typed(gen, "MapRoadSegments", typeof(double), typeof(double), typeof(double), typeof(double), typeof(double)), typeof(double[])), map,
+            "EarthWorldGen.MapRoadSegments(double, double, double, double, double) returning double[] (the roads as the game lays them, WM-0070)");
+        Check(Returns(Typed(gen, "RoadSegments", typeof(double), typeof(double), typeof(double), typeof(double)), typeof(double[])), map,
+            "EarthWorldGen.RoadSegments(double, double, double, double) returning double[] (the courses as recorded, builds before WM-0070)");
+    }
+
+    // -------------------------------------------------------------------- the range maps (WM-0083, unreleased)
+
+    static void Species(Assembly earth)
+    {
+        const string map = "World Map's range maps";
+        var answers = ModSystem(earth, "EarthMap.EarthMapSystem", map)?.GetProperty("Species", PublicInstance)?.PropertyType;
+        Check(answers != null, map, "EarthMapSystem.Species, a public property");
+        var list = answers?.GetProperty("List", PublicInstance)?.PropertyType;
+        foreach (string n in new[] { "GroupIds", "GroupNames", "Names", "Scientific", "Families" })
+            Check(list?.GetProperty(n, PublicInstance)?.PropertyType == typeof(string[]), map, $"SpeciesAnswers.List.{n}, a public string[] property");
+        foreach (string n in new[] { "GroupParents", "Groups" })
+            Check(list?.GetProperty(n, PublicInstance)?.PropertyType == typeof(int[]), map, $"SpeciesAnswers.List.{n}, a public int[] property");
+        Check(list?.GetProperty("Count", PublicInstance)?.PropertyType == typeof(int), map, "SpeciesAnswers.List.Count, a public int property");
+        foreach (string n in new[] { "Used", "InWorld" })
+            Check(Returns(Typed(answers, n, typeof(int)), typeof(bool)), map, $"SpeciesAnswers.{n}(int) returning bool");
+        Check(Returns(Typed(answers, "ModsOf", typeof(int)), typeof(string[])), map, "SpeciesAnswers.ModsOf(int) returning string[]");
+        Check(Returns(Typed(answers, "Ask", typeof(int[]), typeof(double[]), typeof(double[]), typeof(double[]), typeof(double[]), typeof(byte[])), typeof(void)), map,
+            "SpeciesAnswers.Ask(int[] species, double[] x, double[] y, double[] z, double[] share, byte[] limit)");
+        var limit = earth.GetType("EarthMap.Core.RangeLimit");
+        Check(limit?.IsEnum == true && Enum.GetUnderlyingType(limit) == typeof(byte) && Enum.GetName(limit, (byte)0) == "None" && Enum.GetName(limit, (byte)1) == "Elsewhere", map, "RangeLimit, a byte enum that begins with None and Elsewhere");
+        Check(limit != null && earth.GetType("EarthMap.Core.RangeLimits")?.GetMethod("Words", BindingFlags.Public | BindingFlags.Static, null, new[] { limit, typeof(double) }, null)?.ReturnType == typeof(string), map, "RangeLimits.Words(RangeLimit, double share), public static, returning string");
+    }
+
     // -------------------------------------------------------------------- the ore heat maps
 
     static void Ores(Assembly earth)
@@ -298,6 +388,10 @@ static class Program
         var reading = earth.GetType("EarthMap.RockFloorPass")?.GetMethod("RockFloorReading", AnyStatic, null,
             new[] { typeof(DiscDepositGenerator), typeof(BlockPos), typeof(int[]).MakeByRefType() }, null);
         Check(reading != null && reading.ReturnType == typeof(void), Wmap, "RockFloorPass.RockFloorReading(DiscDepositGenerator, BlockPos, ref int[]), static, returning void");
+        // (EA-0414) all ores of a place at once; World Map before 0.6 asks each deposit's GetPropickReading instead
+        Check(Returns(earth.GetType("EarthMap.EarthMapSystem")?.GetMethod("OresAt", PublicInstance, null, new[] { typeof(BlockPos), typeof(int[]), typeof(string[]), typeof(double[]), typeof(double[]) }, null), typeof(bool)),
+            "World Map 0.6", "EarthMapSystem.OresAt(BlockPos, int[], string[], double[], double[]) returning bool");
         Check(earth.GetType("EarthMap.EarthOreGenerator") != null, Wmap, "the deposit generator type EarthMap.EarthOreGenerator (matched by its full name)");
+        Check(typeof(DepositGeneratorBase).IsAssignableFrom(earth.GetType("EarthMap.RealOreReading")), "World Map 0.6", "the deposit generator type EarthMap.RealOreReading (matched by its full name)");
     }
 }

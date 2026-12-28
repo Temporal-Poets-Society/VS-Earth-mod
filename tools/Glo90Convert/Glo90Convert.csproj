@@ -1,10 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Decision 0051: converts published GLO-90 GeoTIFFs in a local folder into Earth's tile store, with the mod's own code. -->
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>12</LangVersion><ImplicitUsings>enable</ImplicitUsings><Nullable>disable</Nullable></PropertyGroup>
-  <ItemGroup><Compile Include="../../src/Core/*.cs" Link="Core/%(Filename)%(Extension)" /></ItemGroup>
+  <ItemGroup><Compile Include="../../src/**/Core/**/*.cs" Link="src/%(RecursiveDir)%(Filename)%(Extension)" /></ItemGroup>
   <ItemGroup>
     <!-- Geothermal's site lists (EA-0092): every project that compiles all of src/Core embeds them -->
     <EmbeddedResource Include="../../data/geothermal-sites.bin" LogicalName="EarthMap.geothermal-sites.bin" />
     <EmbeddedResource Include="../../data/geothermal-osm.bin" LogicalName="EarthMap.geothermal-osm.bin" />
+    <EmbeddedResource Include="../../data/holocene-cones-1.tsv" LogicalName="EarthMap.holocene-cones-1.tsv" />
+    <EmbeddedResource Include="../../data/lava-lakes-1.tsv" LogicalName="EarthMap.lava-lakes-1.tsv" />
+    <EmbeddedResource Include="../../data/known-summits-1.tsv" LogicalName="EarthMap.known-summits-1.tsv" />
+    <EmbeddedResource Include="../../data/spawn-regions-1.tsv" LogicalName="EarthMap.spawn-regions-1.tsv" />
+    <EmbeddedResource Include="../../data/water-catalogue-1.tsv" LogicalName="EarthMap.water-catalogue-1.tsv" />
+    <EmbeddedResource Include="../../data/river-deltas-1.tsv" LogicalName="EarthMap.river-deltas-1.tsv" />
+    <EmbeddedResource Include="../../data/lake-area-depths-1.tsv" LogicalName="EarthMap.lake-area-depths-1.tsv" />
+    <EmbeddedResource Include="../../data/canal-cuts-1.tsv" LogicalName="EarthMap.canal-cuts-1.tsv" />
+    <EmbeddedResource Include="../../data/tree-eive-regions-1.tsv" LogicalName="EarthMap.tree-eive-regions-1.tsv" />
+    <EmbeddedResource Include="../../data/tree-legacy-groups-1.tsv" LogicalName="EarthMap.tree-legacy-groups-1.tsv" />
+    <EmbeddedResource Include="../../data/tree-forest-mixes-1.tsv" LogicalName="EarthMap.tree-forest-mixes-1.tsv" />
+    <EmbeddedResource Include="../../data/tree-desert-taxa-1.tsv" LogicalName="EarthMap.tree-desert-taxa-1.tsv" />
+    <EmbeddedResource Include="../../data/site-soil-lists-1.tsv" LogicalName="EarthMap.site-soil-lists-1.tsv" />
   </ItemGroup>
 </Project>

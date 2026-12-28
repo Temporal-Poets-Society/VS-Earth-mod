@@ -1,0 +1,12 @@
+{
+  "says": "Red and white beds inside rock salt.",
+  "map": "sylvite",
+  "resource": "potash",
+  "ore": "game:ore-sylvite-halite",
+  "rest": "game:rock-halite",
+  "grades": [],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert", "dolostone", "quartzite", "halite"],
+  "scattered": {"long": [24, 44], "broad": [18, 34], "tall": [2, 4], "lean": 0, "filled": 0.5, "top": [12, 44]},
+  "known": {"long": [150, 180], "broad": [120, 150], "tall": [4, 7], "lean": 0, "filled": 0.5, "top": [12, 52], "apart": 65},
+  "sources": ["North Dakota Geological Survey, Potash: about 25 m of salt with potash in it (seen in a search excerpt, page not opened)", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

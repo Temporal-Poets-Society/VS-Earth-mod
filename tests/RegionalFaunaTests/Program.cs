@@ -7,8 +7,10 @@ using Rule = EarthMap.Core.RegionalFaunaCatalog.Rule;
 
 // Usage: RegionalFaunaTests [repo root] [--no-terrain] [--coverage]
 //   default      pure catalogue tests + real-terrain tests on the user's world layout (Cylinder World 512000 x 204800, height 384)
+//   --vanilla-climate  only measures the climate of the vanilla animals' ranges (tools/fauna-climate.json, VanillaClimate.cs)
 //   --coverage   also regenerates docs/research/regional-fauna-2026-09-29/coverage.csv and native-climate-scan.csv
 string root=Path.GetFullPath(args.FirstOrDefault(a=>!a.StartsWith("--")) ?? Directory.GetCurrentDirectory());
+if(args.Contains("--vanilla-climate")) { VanillaClimate.Write(root,Path.Combine(root,"tools/fauna-climate.json")); return 0; }
 bool terrain=!args.Contains("--no-terrain"), coverage=args.Contains("--coverage");
 var inv=CultureInfo.InvariantCulture;
 int count=0; var failures=new List<string>();
@@ -31,11 +33,21 @@ Check(all.Problems.Count==0,"shipped catalogue loads without data problems: "+st
 Check(RegionalFaunaCatalog.ProviderIds(rulesJson).SequenceEqual(file.Providers.Select(p=>p.Id)),"cheap provider scan equals the full parse");
 Check(none.Rules.Count==0 && !none.Controls("caninae:caninae-canina-adult-female-canis-lupus"),"absent providers contribute no rules and control nothing");
 Check(none.Allows("game:hare-adult",default,true),"vanilla fallback unchanged");
+// a collection: one mod that brings the entities of several domains, each a provider of its own
+const string collection="{\"version\":4,\"providers\":[{\"id\":\"frogs\",\"mod\":\"reptiles\"},{\"id\":\"geckos\",\"mod\":\"reptiles\"},{\"id\":\"cats\"}],\"entries\":["+
+    "{\"provider\":\"frogs\",\"taxon\":\"Rana temporaria\",\"apart\":\"frogs\",\"tokens\":[\"temporaria\"],\"water\":\"waterside\",\"regions\":[\"FRA\"]},{\"provider\":\"geckos\",\"taxon\":\"Gecko temporaria\",\"tokens\":[\"temporaria\"],\"regions\":[\"FRA\"]}]}";
+Check(RegionalFaunaCatalog.ProviderIds(collection,new[]{"reptiles"}).SequenceEqual(new[]{"frogs","geckos"}) && RegionalFaunaCatalog.ProviderIds(collection,new[]{"geckos","other"}).SequenceEqual(new[]{"geckos"})
+    && RegionalFaunaCatalog.ProviderIds(collection,new[]{"reptiles","frogs"}).Length==2 && RegionalFaunaCatalog.ProviderIds(collection,Array.Empty<string>()).Length==0,"a collection brings all its domains, a genus of it on its own only itself");
+var frogs=new RegionalFaunaCatalog(collection,regionsJson,new[]{"frogs","geckos"});
+var frog=frogs.Find("frogs:rana-temporaria-male");
+Check(frogs.Problems.Count==0 && frog?.Taxon=="Rana temporaria" && frogs.Find("geckos:gecko-temporaria")?.Taxon=="Gecko temporaria" && !frogs.Controls("reptiles:anything") && frogs.Rules.Single(r=>r.Apart=="frogs")==frog,"the same word in two domains of a mod means two animals");
+Check(At(frog!,47,2) && At(frog!,47,2,fresh:true) && At(frog!,47,2,sea:true,coast:true) && !At(frog!,47,2,sea:true) && !At(frog!,47,2,salt:true) && frog!.NeedsCoast && frog.OnLand,"waterside: land, fresh water and the sea at its shore, not the open sea or a salt lake");
 Check(all.Allows("othermod:rhino",default,true),"unrelated mods untouched");
 Check(!all.Allows("rhinocerotidae:brand-new-rhino",default,true),"unknown species of a mapped provider fail closed");
 // Every audited entity code (all variant cross-products, valid or not): no ambiguity, and every rule is reachable.
 var auditCodes=new List<string>();
-using(var inventory=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"docs/research/fauna-packs-2026-11-17/entity-spawn-audit.json"))))
+foreach(string packs in new[]{"fauna-packs-2026-11-17","fauna-packs-2026-12-15","fauna-packs-2026-12-18"})
+using(var inventory=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"docs/research",packs,"entity-spawn-audit.json"))))
 foreach(var asset in inventory.RootElement.EnumerateArray())
 {
     string provider=asset.GetProperty("modid").GetString()!;
@@ -59,7 +71,7 @@ Check(all.Find("rhinocerotidae:rhinocerotidae-carcass-dicerosbicornis")==R("rhin
 // ---------------------------------------------------------------- held list, policy, licensing
 var expectedHeld=new[]{"manidae:mysteria","capreolinae:bretzianebrascensis","capreolinae:odocoileuslucasi",
     "capreolinae:torontoceroshypnogeos","capreolinae:rangifertarandusdomesticus","caninae:speothos-pacivorus","bovinae:bubalusbrevicornis",
-    "bovinae:bubalusmurrensis","bovinae:syncerusantiquus","bovinae:bostaurustaurus","bovinae:bubalusbubalis"};
+    "bovinae:bubalusmurrensis","bovinae:syncerusantiquus","bovinae:bostaurustaurus","bovinae:bubalusbubalis","bandedgeckos:gypsicolus","newworldgianttortoises:monensis"};
 var held=all.Rules.Where(r=>r.Quarantined).Select(Key).OrderBy(k=>k).ToArray();
 Check(held.SequenceEqual(expectedHeld.OrderBy(k=>k)),"held list is exactly the reviewed set: "+string.Join(", ",held));
 Check(all.Rules.Where(r=>r.Quarantined).All(r=>!string.IsNullOrWhiteSpace(r.Note) && !r.Note.StartsWith("Unresolved")),"every held taxon states a specific reason");
@@ -116,8 +128,23 @@ foreach(var (tok,lat,lon,name) in new[]{("moschusmoschiferus",64.6,128.5,"Siberi
     ("moschusberezovskii",28.0,105.0,"dwarf musk deer, south China")})
     Check(!R("moschidae",tok).Extinct && R("moschidae",tok).Mask!=null && R("moschidae",tok).CurrentMask!=null && At(R("moschidae",tok),lat,lon),"Moschidae: "+name);
 Check(!At(R("moschidae","moschusmoschiferus"),55,37) && !At(R("moschidae","moschuscupreus"),62,130),"musk deer: none in European Russia; the Kashmir musk deer not in Siberia");
-Check(file.Providers.Any(p=>p.Id=="moschidae" && p.Version=="1.0.1") && file.Providers.Any(p=>p.Id=="bovinae" && p.Version=="1.0.3") && file.Providers.Length==21,
-    "21 reviewed providers, Moschidae 1.0.1 among them");
+Check(file.Providers.Any(p=>p.Id=="moschidae" && p.Version=="1.0.1") && file.Providers.Any(p=>p.Id=="bovinae" && p.Version=="1.0.3") && file.Providers.Length==37,
+    "37 reviewed providers, Moschidae 1.0.1 among them");
+// EA-0388: Flocks and Feverstone Wilds. A breed is its species, the mod's monsters are no species, and the water animals keep to their own waters.
+foreach(var (code,species) in new[]{("horse-wild-male-shire","equus-ferus"),("foal-tamed-arabian","equus-ferus"),("horse-tamed-female-donkey","equus-asinus"),("bison-calf-wild","bison-bison"),
+    ("tame-ostrich-chick","struthio"),("shark-freshwater","carcharhinus-leucas-rivers"),("shark-saltwater","carcharhinus-leucas"),("eel-freshwater","anguilla")})
+    Check(all.Find("feverstonewilds:"+code)?.Species==species,code+" is "+species);
+foreach(string code in new[]{"golem-granite-hematite","griffon-wild-male","cockatrice-female","faunling-male","hellboar-male","geodecrab","ghostfish-freshwater","buromenfish-saltwater"})
+    Check(all.Find("feverstonewilds:"+code)==null && !all.Allows("feverstonewilds:"+code,S(50,10),true),code+" is kept from spawning by itself");
+Check(R("feverstonewilds","direwolf").Extinct && !At(R("feverstonewilds","direwolf"),40,-100,false) && At(R("feverstonewilds","direwolf"),40,-100),"dire wolves only with extinct animals");
+var orca=R("feverstonewilds","orca");
+Check(At(orca,66,5,sea:true) && At(orca,-60,-60,sea:true) && !At(orca,43,34,sea:true) && !At(orca,58,20,sea:true) && !At(orca,66,15),"orcas in the oceans, not in the Black Sea or the Baltic, nor on land");
+var bull=R("feverstonewilds","shark","saltwater"); var river=R("feverstonewilds","shark","freshwater");
+Check(At(bull,25,-80.5,sea:true) && At(bull,-28,154,sea:true) && !At(bull,52,3,sea:true) && !At(bull,38,5,sea:true) && At(river,11.5,-85.5,fresh:true) && At(river,31.8,-91.4,fresh:true) && !At(river,52,5,fresh:true) && !At(river,11.5,-85.5),"bull sharks off Florida and Brisbane, in Lake Nicaragua and the Mississippi, not in the North Sea, the Mediterranean or the Rhine");
+var eel=R("feverstonewilds","eel","freshwater");
+Check(At(eel,52,5,fresh:true) && At(eel,57,25,fresh:true) && At(eel,44,-72.5,fresh:true) && At(eel,35.5,139.5,fresh:true) && !At(eel,38,-121.5,fresh:true) && !At(eel,-3,-60,fresh:true) && !At(eel,44.5,26,fresh:true),"eels in the Rhine, the Daugava, Vermont and Japan, not in California, the Amazon or Wallachia");
+Check(At(R("feverstonewilds","discus","freshwater"),-3,-60,fresh:true) && !At(R("feverstonewilds","discus","freshwater"),6,-67,fresh:true) && !At(R("feverstonewilds","shark","hammerhead"),60,-5,sea:true),"discus in the Amazon, not the Orinoco; no hammerhead off Shetland");
+Check(all.Rules.Where(r=>r.Provider=="flocks").All(r=>r.Apart!=null) && all.Rules.Where(r=>r.Provider=="feverstonewilds").Where(r=>r.Apart!=null).Select(r=>r.Species).OrderBy(x=>x).SequenceEqual(new[]{"araneae","bufo-bufo","scorpiones"}),"Flocks' animals, the toad, the spider and the scorpion take no room from the large ones");
 // Previous single-point regressions, unchanged behaviour.
 var rhino=R("rhinocerotidae","dicerosbicornis"); var woolly=R("rhinocerotidae","coelodontaantiquitatis");
 Check(At(rhino,-2,36) && !At(rhino,15,100),"black rhino East Africa, not equally warm Asia");
@@ -189,17 +216,20 @@ var c1318=new RegionalFaunaCatalog(rulesJson,regionsJson,file.Providers.Select(p
 Check(c1318.RangeProfile=="1318" && c1318.Problems.Count==0,"1318 profile loads without data problems: "+string.Join("; ",c1318.Problems));
 Rule Y(string provider,params string[] tokens)=>c1318.Rules.Single(r=>r.Provider==provider && r.Tokens.SequenceEqual(tokens));
 bool In1318(Rule r,double lat,double lon)=>RegionalFaunaCatalog.Allows(r,S(lat,lon),true);
-Check(file.Entries.Where(e=>e.Lost1318Regions!=null || e.Lost1318Envelopes!=null).All(e=>!e.Extinct && e.Mask!=null && !string.IsNullOrEmpty(e.Evidence1318)),
-    "1318 losses apply to living raster taxa only, each with evidence");
+var aliveIn1318=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"assets/earth/config/placement.json"))).RootElement.GetProperty("fauna").GetProperty("aliveIn1318").EnumerateArray().Select(e=>e.GetString()).ToHashSet();
+Check(file.Entries.Where(e=>e.Lost1318Regions!=null || e.Lost1318Envelopes!=null).All(e=>(e.Extinct ? aliveIn1318.Contains(e.Taxon) : e.Mask!=null) && !string.IsNullOrEmpty(e.Evidence1318)),
+    "1318 losses apply to living raster taxa and to extinct ones still alive in 1318, each with evidence");
+Check(In1318(Y("bovinae","bosprimigeniusprimigenius"),52,-1) && In1318(Y("bovinae","bosprimigeniusprimigenius"),48,10) && In1318(Y("bovinae","bosprimigeniusprimigenius"),52,20) && !In1318(Y("bovinae","bosprimigeniusprimigenius"),53,-8),
+    "1318 aurochs: Britain, Germany and Poland (people took it there), not Ireland (it never came)");
 Check(At(R("pantherinae","pardus"),37.4,22.1) && !In1318(Y("pantherinae","pardus"),37.4,22.1) && !In1318(Y("pantherinae","pardus"),57,25) && In1318(Y("pantherinae","pardus"),-2,36),
     "1318 leopard: not in the Peloponnese (the playtest leopard) or Latvia; Kenya yes");
-Check(!In1318(Y("pantherinae","leo"),39,22) && In1318(Y("pantherinae","leo"),-2,36),"1318 lion: not in Greece; East Africa yes");
+Check(In1318(Y("pantherinae","leo"),39,22) && !In1318(Y("pantherinae","leo"),40,-5) && In1318(Y("pantherinae","leo"),-2,36),"1318 lion: Greece (people took it there) and East Africa; not Spain");
 Check(!In1318(Y("pantherinae","tigris"),36,138),"1318 tiger: never in Holocene Japan");
 Check(!In1318(Y("caninae","cuon","alpinus"),28,-81) && !In1318(Y("caninae","cuon","alpinus"),47,-71),"1318 dhole: not in North America");
 Check(!In1318(Y("thylacinidae","sarcophilusharrisii"),-37.5,145) && In1318(Y("thylacinidae","sarcophilusharrisii"),-42,146.5),"1318 Tasmanian devil: Tasmania, not Victoria");
 Check(In1318(Y("caninae","canis","lupus"),51,10) && In1318(Y("caninae","canis","lupus"),45,-100),"1318 wolf: still in Germany and on the Great Plains");
-Check(c1318.Rules.Where(r=>r.Mask==null || r.Extinct).All(r=>R(r.Provider,r.Tokens) is var n && n.Lost1318Regions==null && n.Lost1318Envelopes==null),
-    "rules without a raster (birds, splits by region, extinct taxa) are unchanged by the 1318 profile");
+Check(c1318.Rules.Where(r=>(r.Mask==null || r.Extinct) && !aliveIn1318.Contains(r.Taxon)).All(r=>R(r.Provider,r.Tokens) is var n && n.Lost1318Regions==null && n.Lost1318Envelopes==null),
+    "rules without a raster (birds, splits by region, taxa extinct by then) are unchanged by the 1318 profile");
 var lost1318=new RegionalFaunaCatalog(Synthetic(RegionalFaunaCatalog.RulesVersion,"{\"provider\":\"p\",\"taxon\":\"M\",\"tokens\":[\"m\"],\"mask\":\""+ones+"\",\"lost1318Regions\":[\"GER\"],\"lost1318Envelopes\":[[0,40,5,45]]}"),regionsJson,new[]{"p"},RegionalFaunaCatalog.Profile1318);
 var keep1318=new RegionalFaunaCatalog(Synthetic(RegionalFaunaCatalog.RulesVersion,"{\"provider\":\"p\",\"taxon\":\"M\",\"tokens\":[\"m\"],\"mask\":\""+ones+"\",\"lost1318Regions\":[\"GER\"]}"),regionsJson,new[]{"p"});
 Check(!lost1318.Allows("p:x-m",new Site(50,10,all.Geography.IndexOf("GER")),true) && !lost1318.Allows("p:x-m",new Site(42,2,all.Geography.IndexOf("FRA")),true) && lost1318.Allows("p:x-m",new Site(47,2,all.Geography.IndexOf("FRA")),true)
@@ -242,23 +272,24 @@ using(var vdoc=System.Text.Json.JsonDocument.Parse(vanillaJson))
     foreach(var e in vdoc.RootElement.GetProperty("entries").EnumerateArray())
         vanillaKeys.Add(e.GetProperty("family").GetString()+(e.TryGetProperty("type",out var vt)?"-"+vt.GetString():""));
 // The constants of EarthWorldGen.AboveItsRange before step 2 (alpine families 0.5 C, the rest 6 C), except goats: they were
-// allowed anywhere, and since 7 November need a thawing summer (0 C), so none on ice caps or the highest summits.
-var oldAlpine=new HashSet<string>{"goat","sheep","hare","fox","wolf","bear","butterfly"};
-double OldMinWarm(string key){string f=key.Split('-')[0]; return f=="goat"?0:oldAlpine.Contains(f)?0.5:6;}
+// allowed anywhere, and since 7 November need a thawing summer (0 C), so none on ice caps or the highest summits. The caribou, the
+// taruca and the guemal live above the trees too (EA-0368).
+var oldAlpine=new HashSet<string>{"goat","sheep","hare","fox","wolf","bear","butterfly","deer-caribou","deer-taruca","deer-guemal"};
+double OldMinWarm(string key){string f=key.Split('-')[0]; return f=="goat"?0:oldAlpine.Contains(f)||oldAlpine.Contains(key)?0.5:6;}
 var warmBad=new List<string>();
-foreach(var v in new[]{vNatural,v1318,vEverywhere,vRegions}) foreach(var k in vanillaKeys)
+foreach(var v in new[]{vNatural,v1318,vEverywhere,vRegions}) foreach(var k in vanillaKeys.Where(k=>!k.StartsWith("cat-")))
 { double a=v.MinWarmMonth(k+"-adult-male"), b=OldMinWarm(k); if(!(double.IsNaN(a)&&double.IsNaN(b) || a==b)) warmBad.Add(k+" "+a+" vs "+b); }
+vanillaKeys.RemoveAll(k=>k.StartsWith("cat-") || k.StartsWith("horse-") || k.StartsWith("camel-") || k=="hyena-striped");   // (1.23's, newer than the constants)
 Check(vanillaKeys.Count==48 && warmBad.Count==0,$"altitude limits as data match the old constants for all {vanillaKeys.Count} vanilla types ({string.Join(", ",warmBad.Take(5))})");
-long vBefore=GC.GetAllocatedBytesForCurrentThread();
-for(int i=0;i<10000;i++) v1318.Allows("chicken-hen",52+(i%7),24);
-Check(GC.GetAllocatedBytesForCurrentThread()-vBefore==0,"1318 vanilla range checks allocate nothing");
+Check(EarthMap.Tests.Measure.LeastBytes(()=>{ for(int i=0;i<10000;i++) v1318.Allows("chicken-hen",52+(i%7),24); })==0,"1318 vanilla range checks allocate nothing");
+VanillaAnimals.Run(Check,vanillaJson,plantRegions);
+RiverFishChecks.Run(Check,File.ReadAllText(Path.Combine(root,"assets/earth/config",RiverFish.Asset)));
 
 // ---------------------------------------------------------------- allocation and concurrency of the hot path
 var kenya=S(-2,36);
 RegionalFaunaCatalog.Allows(rhino,kenya,true);
-long before=GC.GetAllocatedBytesForCurrentThread();
-int hits=0; for(int i=0;i<100000;i++) if(RegionalFaunaCatalog.Allows(all.Rules[i%all.Rules.Count],kenya,true)) hits++;
-long allocated=GC.GetAllocatedBytesForCurrentThread()-before;
+int hits=0;
+long allocated=EarthMap.Tests.Measure.LeastBytes(()=>{ for(int i=0;i<100000;i++) if(RegionalFaunaCatalog.Allows(all.Rules[i%all.Rules.Count],kenya,true)) hits++; });
 Check(allocated==0,$"rule evaluation allocates nothing ({allocated} bytes per 100,000 checks)");
 var sw=Stopwatch.StartNew();
 Parallel.For(0,100000,i=>{if(!RegionalFaunaCatalog.Allows(rhino,kenya,true))throw new Exception("Unsafe concurrent lookup");});
@@ -351,7 +382,7 @@ if(terrain)
         for(double lat=-60;lat>-86;lat-=.01)
         {
             geo.FromGeo(lat,lon,out double x,out double z);
-            if(model.GetColumn(x,z).Water!=TerrainModel.WaterNone){px=x;pz=z;continue;}
+            if(model.GetColumn(x,z).Water!=TerrainColumns.WaterNone){px=x;pz=z;continue;}
             coasts++;
             var land=all.SiteAt(model,x,z); var sea=all.SiteAt(model,px,pz);
             if(RegionalFaunaCatalog.Allows(adelie,land,true)||RegionalFaunaCatalog.Allows(adelie,sea,true)) okA++;
@@ -368,7 +399,7 @@ if(terrain)
     void SouthCheck(double lat,double lon)
     {
         geo.FromGeo(lat,lon,out double x,out double z);
-        if(model.GetColumn(x,z).Water!=TerrainModel.WaterNone) return;
+        if(model.GetColumn(x,z).Water!=TerrainColumns.WaterNone) return;
         southLand++;
         var g=geo.ToGeo(x,z);
         foreach(var v in new[]{vRegions,v1318,vEverywhere}) foreach(var k in vanillaKeys)
@@ -376,7 +407,7 @@ if(terrain)
     }
     for(double lon=-179.5;lon<180;lon+=1)
         for(double lat=-60;lat>-86;lat-=.01)
-        { geo.FromGeo(lat,lon,out double x,out double z); if(model.GetColumn(x,z).Water==TerrainModel.WaterNone){SouthCheck(lat,lon);break;} }
+        { geo.FromGeo(lat,lon,out double x,out double z); if(model.GetColumn(x,z).Water==TerrainColumns.WaterNone){SouthCheck(lat,lon);break;} }
     for(double lat=-60.25;lat>-86;lat-=.5) for(double lon=-179.75;lon<180;lon+=.5) SouthCheck(lat,lon);
     Console.WriteLine($"step 2: {southLand} land samples south of 60 S, {southBad.Count} vanilla eligibilities"+(southBad.Count>0?": "+string.Join("; ",southBad.Take(8)):""));
     Check(southLand>10000 && southBad.Count==0,"step 2: no vanilla land animal on any land south of 60 S (ranges, no latitude guard)");
@@ -386,7 +417,7 @@ if(terrain)
     for(double lat=-59.5;lat<84;lat+=1) for(double lon=-179.5;lon<180;lon+=1)
     {
         geo.FromGeo(lat,lon,out double x,out double z);
-        if(model.GetColumn(x,z).Water!=TerrainModel.WaterNone) continue;
+        if(model.GetColumn(x,z).Water!=TerrainColumns.WaterNone) continue;
         northLand++;
         if(!vRegions.Allows("butterfly-x",lat,lon)||!v1318.Allows("butterfly-x",lat,lon)||!vEverywhere.Allows("chicken-hen",lat,lon)) northBad.Add($"{lat},{lon} {plantRegions.Code(plantRegions.FindLand(lat,lon))}");
     }

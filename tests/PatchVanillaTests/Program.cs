@@ -26,7 +26,8 @@ AppDomain.CurrentDomain.AssemblyResolve += (_, e) =>
 Assembly.LoadFrom(Path.Combine(vs, "VintagestoryLib.dll"));
 // WorldEdit's client handler (the creative panel's date rows) is in the creative mod's assembly, loaded when Earth binds
 Assembly.LoadFrom(Path.Combine(vs, "Mods", "VSCreativeMod.dll"));
-Checks.Run();
+// (the guards for busy servers alone: "busy-server")
+if (args.Contains("busy-server")) Checks.BusyServers(); else Checks.Run();
 
 static partial class Checks
 {
@@ -311,7 +312,7 @@ static partial class Checks
         }));
         Console.WriteLine("  second way: " + instead.Lines.Single());
         Check(instead.Pv.On(Feature.UndergroundStructures) && instead.Lines.Single().Contains("it runs before vanilla's own checks instead"), "the up-front guard stands in");
-        Check(Harmony.GetPatchInfo(underground).Prefixes.Single(p => p.owner == instead.Harmony.Id).PatchMethod.Name == nameof(StructurePlacementGuards.UndergroundStructureGuard),
+        Check(Harmony.GetPatchInfo(underground).Prefixes.Single(p => p.owner == instead.Harmony.Id).PatchMethod.Name == nameof(StructurePlacementGuards.UndergroundStructureShim),
             "the up-front guard is the one patched");
         OthersOn(instead.Pv);
         instead.Harmony.UnpatchAll(instead.Harmony.Id);
@@ -337,7 +338,13 @@ static partial class Checks
         DepositDepthChecks();
         VanillaStrataChecks();
         CrystallineGalenaChecks();
+        DepositPruneChecks();
         ForestFloorChecks();
+        ForestLimitsChecks();
+        PoorGroundChecks();
+        AnimalLimitsChecks();
+        ReedsChecks();
+        PlacedGrassChecks();
         Check(EarthFaunaSystem.RuntimeClimateMethod?.Name == "GetSuitableClimateTemperatureRainfall" && EarthFaunaSystem.RuntimeTmpPos?.FieldType == typeof(Vintagestory.API.MathTools.BlockPos),
             "the fauna probe gets the runtime climate helper and its position field");
         Check(EarthMap.DungeonMapSize.GeneratorRef != null && EarthMap.DungeonMapSize.SizeRef != null, "the tiled dungeons' generator and map size are bound");
@@ -379,10 +386,22 @@ static partial class Checks
 
         // the running game's and the client's tables (RuntimeChecks.cs)
         RunRuntime();
-        // the colour map budget (ColorMapChecks.cs, EA-0154)
-        RunColorMaps();
         // a chunk without Earth's terrain: the handoff and the refusal's names (TerrainPassChecks.cs, EA-0162)
         RunTerrainPass();
+        // vanilla's temperature noise and weather rules 11 (ClimateNoiseChecks.cs, EA-0337)
+        RunClimateNoise();
+        // the wind readers Earth hands the vector's length, the boat's on both sides (WindVectorChecks.cs, 1.23 port P3d)
+        RunWindVector();
+        // windmills' own reading of Earth's wind, only the rotor patched (WindmillChecks.cs, EA-0428)
+        RunWindmills();
+        // the prospecting pick's rock in worlds with regional rock (PickRockChecks.cs, EA-0344)
+        RunPickRock(Environment.GetCommandLineArgs().Skip(1).FirstOrDefault() ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../..")));
+        // all ores of a place in one question, with Earth's ore maps (OreReadingChecks.cs, EA-0414)
+        RunOreReadings(Environment.GetCommandLineArgs().Skip(1).FirstOrDefault() ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../..")));
+        // what XSkills gives the game's ores, for Earth's own (XSkillsChecks.cs, EA-0387)
+        RunXSkills(Environment.GetCommandLineArgs().Skip(1).FirstOrDefault() ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../..")));
+        // all of Earth's patches on the game's own files: no variant list holds an entry twice (VariantChecks.cs, EA-0443)
+        RunVariants(Environment.GetCommandLineArgs().Skip(1).FirstOrDefault() ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../..")));
 
         Console.WriteLine($"PatchVanilla checks: {checks} passed ({Enum.GetValues<Feature>().Length} features in {Tables} tables).");
     }

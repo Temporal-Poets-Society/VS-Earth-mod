@@ -17,9 +17,9 @@ var presets = new (string Name, double MetresPerBlock)[]
     ("384 high, log1000", 1 / new VerticalScale(384, 110, 382, 1000, 47, 20).Slope(0)),
 };
 foreach (var (pname, t) in presets)
-    foreach (string choice in GroundColumns.DepthCurve.Choices)
+    foreach (string choice in DepthCurve.Choices)
     {
-        var c = GroundColumns.DepthCurve.For(choice, t, 110);
+        var c = DepthCurve.For(choice, t, 110);
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0}, {1}: {2}; 17 m = {3:0.0} blk, 100 m = {4:0.0}, 300 m = {5:0.0}, 1000 m = {6:0.0}; y = 1 under lowland at {7:0} m",
             pname, choice, c, c.Blocks(17), c.Blocks(100), c.Blocks(300), c.Blocks(1000), c.Metres(114)));
         Check(Math.Abs(c.Blocks(1e-4) / 1e-4 - 1 / c.Top) < 1e-6 && c.Top >= t - 1e-9, $"{pname} {choice}: the top is at the terrain's scale or coarser");
@@ -27,18 +27,34 @@ foreach (var (pname, t) in presets)
         double floor = c.Metres(114);
         Check(choice switch
         {
-            GroundColumns.DepthCurve.Terrain => Math.Abs(floor - 114 * t) < 1e-6,
-            GroundColumns.DepthCurve.Log2000 => Math.Abs(floor - Math.Max(2000, 114 * t)) < 1e-3,
-            GroundColumns.DepthCurve.Log4000 => Math.Abs(floor - Math.Max(4000, 114 * t)) < 1e-3,
+            DepthCurve.Terrain => Math.Abs(floor - 114 * t) < 1e-6,
+            DepthCurve.Log2000 => Math.Abs(floor - Math.Max(2000, 114 * t)) < 1e-3,
+            DepthCurve.Log4000 => Math.Abs(floor - Math.Max(4000, 114 * t)) < 1e-3,
             _ => Math.Abs(floor - Math.Max(2000, 114 * t)) < 1e-6 && c.Linear,
         }, $"{pname} {choice}: bottom of a lowland column at {floor:0} m");
     }
 Check(Math.Abs(presets[0].MetresPerBlock - 8849.0 / 912) < 1e-9, "1:10 terrain is 9.7 m per block");
 
 // the Baltic checks run in the 1:10 baseline world with the default curve (terrain scale at the top, 4000 m at the bottom)
-Check(GroundColumns.DepthCurve.For(null, 9.7, 110).D0 == GroundColumns.DepthCurve.For("log4000", 9.7, 110).D0, "missing choice is log4000");
-var cv = GroundColumns.DepthCurve.For(GroundColumns.DepthCurve.Default, presets[0].MetresPerBlock, 110);
+Check(DepthCurve.For(null, 9.7, 110).D0 == DepthCurve.For("log4000", 9.7, 110).D0, "missing choice is log4000");
+var cv = DepthCurve.For(DepthCurve.Default, presets[0].MetresPerBlock, 110);
 var model = GroundColumns.Load(rules, ReadAsset, cv, 1234);
+
+// WalkCover asks for a frozen material only for frozen cover, once per layer reached below the top
+{
+    var layers = new[]
+    {
+        new GroundLayer { Material = model.Topsoil, Share = 0.25 },
+        new GroundLayer { Material = model.Topsoil, Share = 0.25 },
+        new GroundLayer { Material = model.Topsoil, Share = 0.25 },
+    };
+    int frozenCalls = 0;
+    int FrozenOf(int material) { frozenCalls++; return -1; }
+    model.MaterialTable.WalkCover(layers, 0, 0, 0, 20, 5, 1234, 0, false, FrozenOf, 2, 0, static (_, _, _, _, _) => { });
+    Check(frozenCalls == 0, "WalkCover does not call frozenOf for unfrozen cover");
+    model.MaterialTable.WalkCover(layers, 0, 0, 0, 20, 5, 1234, 0, true, FrozenOf, 2, 0, static (_, _, _, _, _) => { });
+    Check(frozenCalls == 2, "WalkCover calls frozenOf once per layer reached below the top in frozen cover");
+}
 
 // Probe mode (GROUND_PROBE="name:lat:lon;..." or "qc" for the world list; tools/ground/qc-boxes): 100 x 100 km boxes sampled
 // every km with the 30" sets (GROUND_DATA: the folder holding ground/*.egts, default rawdata/ground/baked-30s) and relief from
@@ -82,11 +98,11 @@ if (Environment.GetEnvironmentVariable("GROUND_PROBE") is { Length: > 0 } probeS
         // a local 100 m grid: x east, z south, in units of 100 m from the box centre
         double LatOf(double z) => plat - z * 100 / 111320.0;
         double LonOf(double x) => plon + x * 100 / (111320.0 * cosL);
-        GroundColumns.Sample At(double x, double z)
+        GroundSample At(double x, double z)
         {
             GroundRelief.Field(x, z, 1, (u, v) => Elev(LatOf(v), LonOf(u)), 100, 100, pm.ReliefRadiusMetres, mean1, slope1, pm.ReliefWeight, norm1);
             double e = Elev(LatOf(z), LonOf(x));
-            var place = new GroundColumns.Place { Elevation = e, Surface = GroundColumns.Surface.Land, RegionalRock = true, HasRelief = true, Relief = e - mean1[0], Slope = slope1[0], ReliefNorm = norm1[0] };
+            var place = new GroundPlace { Elevation = e, Surface = GroundSurface.Land, RegionalRock = true, HasRelief = true, Relief = e - mean1[0], Slope = slope1[0], ReliefNorm = norm1[0] };
             return pm.At(LatOf(z), LonOf(x), place);
         }
         var qs = new List<double>(); var recipes = new Dictionary<string, int>(); var units = new Dictionary<string, int>(); var soils = new Dictionary<string, int>();
@@ -156,32 +172,32 @@ Console.WriteLine("tiles: " + string.Join(", ", model.Data.Tiles.Select(t => $"{
 
 // thin layers keep a block: Riga at 9.7 m per block has the same layers, in the same order, as at one block per metre
 {
-    var fine = GroundColumns.Load(rules, ReadAsset, new GroundColumns.DepthCurve(1, double.PositiveInfinity), 1234);
+    var fine = GroundColumns.Load(rules, ReadAsset, new DepthCurve(1, double.PositiveInfinity), 1234);
     var sm = model.At(56.95, 24.10);
-    var a = new GroundColumns.Column(); var b1 = new GroundColumns.Column();
-    model.Build(sm, GroundColumns.Surface.Land, a); fine.Build(sm, GroundColumns.Surface.Land, b1);
+    var a = new GroundColumn(); var b1 = new GroundColumn();
+    model.Build(sm, GroundSurface.Land, a); fine.Build(sm, GroundSurface.Land, b1);
     var seqA = Enumerable.Range(0, a.Count).Select(i => model.Materials[a.Material[i]]).ToArray();
     var seqB = Enumerable.Range(0, b1.Count).Select(i => fine.Materials[b1.Material[i]]).ToArray();
     Console.WriteLine("\nRiga at 1 m per block: " + fine.Describe(b1) + "\nRiga at 9.7 m per block: " + model.Describe(a));
     Check(seqA.SequenceEqual(seqB), "Riga keeps every layer at 9.7 m per block: " + string.Join(", ", seqA) + " vs " + string.Join(", ", seqB));
     Check(Enumerable.Range(0, a.Count).All(i => a.End[i] > (i == 0 ? 0 : a.End[i - 1])), "every layer has at least one block");
     foreach (var (pname, t) in presets)
-        foreach (string choice in GroundColumns.DepthCurve.Choices)
+        foreach (string choice in DepthCurve.Choices)
         {
-            var m = GroundColumns.Load(rules, ReadAsset, GroundColumns.DepthCurve.For(choice, t, 110), 1234);
-            m.Build(sm, GroundColumns.Surface.Land, a);
+            var m = GroundColumns.Load(rules, ReadAsset, DepthCurve.For(choice, t, 110), 1234);
+            m.Build(sm, GroundSurface.Land, a);
             Console.WriteLine($"  {pname}, {choice}: {m.Describe(a)}");
         }
 }
 
 // every legend name in the Baltic tiles has a rule
 foreach (var (tile, _) in model.Data.Tiles)
-    foreach (var f in tile.Fields.Where(f => f.Category && f.Name != GroundColumns.FieldNames.SubcropLith && tile.Name != "global-gum"))
+    foreach (var f in tile.Fields.Where(f => f.Category && f.Name != GroundFields.SubcropLith && tile.Name != "global-gum"))
         foreach (var name in f.Legend)
         {
-            var s = new GroundColumns.Sample { Lat = 57, Lon = 24, Cover = "till", QuaternaryMetres = 10, BasementMetres = 800, Clay = double.NaN, Ph = double.NaN };
-            if (f.Name == GroundColumns.FieldNames.Soil) s.Soil = name; else if (f.Name == GroundColumns.FieldNames.Subcrop) s.Subcrop = name; else if (f.Name == GroundColumns.FieldNames.Seabed) s.Seabed = name;
-            model.Build(s, f.Name == GroundColumns.FieldNames.Seabed ? GroundColumns.Surface.Water : GroundColumns.Surface.Land, new GroundColumns.Column());
+            var s = new GroundSample { Lat = 57, Lon = 24, Cover = "till", QuaternaryMetres = 10, BasementMetres = 800, Clay = double.NaN, Ph = double.NaN };
+            if (f.Name == GroundFields.Soil) s.Soil = name; else if (f.Name == GroundFields.Subcrop) s.Subcrop = name; else if (f.Name == GroundFields.Seabed) s.Seabed = name;
+            model.Build(s, f.Name == GroundFields.Seabed ? GroundSurface.Water : GroundSurface.Land, new GroundColumn());
         }
 Check(unknown.Count == 0, "rules know every name in the Baltic tiles: unknown " + string.Join(", ", unknown));
 unknown.Clear();
@@ -206,11 +222,11 @@ var sites = new (string Name, double Lat, double Lon, double Q, double Basement,
     ("Saldus", 56.67, 22.49, 20, 1300, null, false),
     ("Tallinn", 59.40, 24.75, double.NaN, 150, "limestone", false),
 };
-var col = new GroundColumns.Column();
+var col = new GroundColumn();
 foreach (var s in sites)
 {
     var sm = model.At(s.Lat, s.Lon);
-    model.Build(sm, GroundColumns.Surface.Land, col);
+    model.Build(sm, GroundSurface.Land, col);
     Console.WriteLine($"\n{s.Name}: {sm}");
     Console.WriteLine("  " + model.Describe(col));
     Check(model.Covers(s.Lat, s.Lon), s.Name + " inside the extent");
@@ -237,7 +253,7 @@ foreach (var s in sites)
 // shaft review (6 November): glacial cycles, compaction, Tallinn's shallow blue clay stays clay
 {
     var sm = model.At(56.65, 23.72); sm.Cover = "till"; sm.QuaternaryMetres = 40;
-    model.Build(sm, GroundColumns.Surface.Land, col);
+    model.Build(sm, GroundSurface.Land, col);
     var cover = new List<string>();
     for (int i = 1; i < col.Count && col.EndMetres[i - 1] < 40; i++) cover.Add(model.Materials[col.Material[i]]);
     Console.WriteLine("\n40 m till: " + model.Describe(col));
@@ -245,7 +261,7 @@ foreach (var s in sites)
 }
 {
     var sm = model.At(59.40, 24.75);
-    model.Build(sm, GroundColumns.Surface.Land, col);
+    model.Build(sm, GroundSurface.Land, col);
     Check(Enumerable.Range(0, col.Count).Any(i => col.Material[i] == M("clay-blue")), "Tallinn keeps raw blue clay at about 100 m");
 }
 
@@ -254,114 +270,112 @@ foreach (var s in sites)
 foreach (var (name, lat, lon, mapped) in new[] { ("Gulf of Riga", 57.40, 23.60, true), ("Irbe Strait", 57.75, 22.10, true), ("off Liepaja", 56.50, 20.70, false) })
 {
     var sm = model.At(lat, lon);
-    model.Build(sm, GroundColumns.Surface.Water, col);
+    model.Build(sm, GroundSurface.Water, col);
     Console.WriteLine($"\n{name} (water): {sm}\n  " + model.Describe(col));
     Check(col.Material[0] != model.Topsoil, name + " no topsoil under water");
     Check((sm.Seabed != null) == mapped, name + (mapped ? " has a mapped seabed" : " uses the default seabed"));
     if (!mapped) Check(col.Material[0] == M("mud"), name + " default seabed is mud");
 }
-var b = model.At(56.97, 23.75); model.Build(b, GroundColumns.Surface.Beach, col);
+var b = model.At(56.97, 23.75); model.Build(b, GroundSurface.Beach, col);
 Console.WriteLine($"\nJurmala beach: {b}\n  " + model.Describe(col));
 Check(col.Material[0] == model.BeachSand, "beach starts with sand");
-model.Build(b, GroundColumns.Surface.RiverBed, col);
+model.Build(b, GroundSurface.RiverBed, col);
 Check(col.Material[0] == M("silt"), "river bed starts with silt");
 
 // decision 0070: a shore strip's material, OSM's first, else the coast's ground
 {
-    GroundColumns.Sample Shore(byte cls, string cover, double slope = 0.05, string seabed = null)
+    GroundSample Shore(byte cls, string cover, double slope = 0.05, string seabed = null)
     {
         var x = model.At(56.97, 23.75); x.Shore = cls; x.Cover = cover; x.Slope = slope; x.Seabed = seabed; x.SeabedSource = seabed != null ? "test" : null;
         return x;
     }
-    int Top(GroundColumns.Sample x) { model.Build(x, GroundColumns.Surface.Beach, col); return col.Count > 0 ? col.Material[0] : -1; }
-    Check(Top(Shore(ShoreMaterial.Sand, "till")) == model.BeachSand, "OSM sand on till is sand");
-    Check(Top(Shore(ShoreMaterial.Gravel, "dune")) == M("gravel"), "OSM gravel on dunes is gravel");
-    Check(Top(Shore(ShoreMaterial.Mud, "dune")) == M("mud"), "OSM mud is mud");
-    model.Build(Shore(ShoreMaterial.Rock, "till"), GroundColumns.Surface.Beach, col);
+    int Top(GroundSample x) { model.Build(x, GroundSurface.Beach, col); return col.Count > 0 ? col.Material[0] : -1; }
+    Check(Top(Shore(ShoreMaterialData.Sand, "till")) == model.BeachSand, "OSM sand on till is sand");
+    Check(Top(Shore(ShoreMaterialData.Gravel, "dune")) == M("gravel"), "OSM gravel on dunes is gravel");
+    Check(Top(Shore(ShoreMaterialData.Mud, "dune")) == M("mud"), "OSM mud is mud");
+    model.Build(Shore(ShoreMaterialData.Rock, "till"), GroundSurface.Beach, col);
     Check(col.Count == 0 || (col.Material[0] != M("till-reddish") && col.Material[0] != model.BeachSand && col.Material[0] != model.Topsoil), "OSM rock is bare: no cover, sand or soil on it (" + model.Describe(col) + ")");
-    Check(Top(Shore(ShoreMaterial.Rule, "dune")) == model.BeachSand, "dunes give sand");
-    Check(Top(Shore(ShoreMaterial.Rule, "coastal")) == model.BeachSand, "coastal deposits give sand");
-    int tillTop = Top(Shore(ShoreMaterial.Rule, "till"));
+    Check(Top(Shore(ShoreMaterialData.Rule, "dune")) == model.BeachSand, "dunes give sand");
+    Check(Top(Shore(ShoreMaterialData.Rule, "coastal")) == model.BeachSand, "coastal deposits give sand");
+    int tillTop = Top(Shore(ShoreMaterialData.Rule, "till"));
     Check(tillTop == M("gravel") || tillTop == model.BeachSand, "till gives gravel and sand in patches");
-    Check(Top(Shore(ShoreMaterial.Rule, "peat")) == M("mud"), "peat shores are mud");
-    Check(Top(Shore(ShoreMaterial.Beach, "peat")) == model.BeachSand, "an OSM beach on peat is sand, not mud");
-    Check(Top(Shore(ShoreMaterial.Rule, "dune", seabed: "11. Mud")) == model.BeachSand, "a beach on land ignores the mapped sea floor (no basin mud on islands)");
-    model.Build(Shore(ShoreMaterial.Rule, "dune", seabed: "3. Coarse-grained sediment"), GroundColumns.Surface.Water, col);
+    Check(Top(Shore(ShoreMaterialData.Rule, "peat")) == M("mud"), "peat shores are mud");
+    Check(Top(Shore(ShoreMaterialData.Beach, "peat")) == model.BeachSand, "an OSM beach on peat is sand, not mud");
+    Check(Top(Shore(ShoreMaterialData.Rule, "dune", seabed: "11. Mud")) == model.BeachSand, "a beach on land ignores the mapped sea floor (no basin mud on islands)");
+    model.Build(Shore(ShoreMaterialData.Rule, "dune", seabed: "3. Coarse-grained sediment"), GroundSurface.Water, col);
     Check(col.Count > 0 && col.Material[0] == M("gravel"), "the shallows take a coarse mapped sea floor: gravel");
-    var shieldShore = Shore(ShoreMaterial.Rule, "till"); shieldShore.Province = "shield";
+    var shieldShore = Shore(ShoreMaterialData.Rule, "till"); shieldShore.Province = "shield";
     Check(Top(shieldShore) == M("gravel"), "till on a shield's shore is gravel and stones, not sand");
-    model.Build(Shore(ShoreMaterial.Rule, "thin", slope: 0.5), GroundColumns.Surface.Water, col);
+    model.Build(Shore(ShoreMaterialData.Rule, "thin", slope: 0.5), GroundSurface.Water, col);
     Check(col.Count == 0 || (col.Material[0] != M("mud") && col.Material[0] != model.BeachSand), "a rocky shore's shallows are bare rock, not the floor's default mud");
-    model.Build(Shore(ShoreMaterial.Rule, "dune", slope: 2), GroundColumns.Surface.Beach, col);
+    model.Build(Shore(ShoreMaterialData.Rule, "dune", slope: 2), GroundSurface.Beach, col);
     Check(col.Count == 0 || col.Material[0] != model.BeachSand, "a cliff is bare rock");
-    Check(Top(Shore(ShoreMaterial.Beach, "dune", slope: 2)) == model.BeachSand, "an OSM beach under a steep slope stays sand");
-    model.Build(Shore(ShoreMaterial.Rule, "thin", slope: 0.5), GroundColumns.Surface.Beach, col);
+    Check(Top(Shore(ShoreMaterialData.Beach, "dune", slope: 2)) == model.BeachSand, "an OSM beach under a steep slope stays sand");
+    model.Build(Shore(ShoreMaterialData.Rule, "thin", slope: 0.5), GroundSurface.Beach, col);
     Check(col.Count == 0 || col.Material[0] != model.Topsoil, "thin cover on a slope: bare rock");
-    Check(Top(Shore(ShoreMaterial.Rule, "thin", slope: 0.05)) == M("gravel"), "thin cover on gentle ground: gravel");
+    Check(Top(Shore(ShoreMaterialData.Rule, "thin", slope: 0.05)) == M("gravel"), "thin cover on gentle ground: gravel");
     var noShore = Shore(0, "till"); Check(Top(noShore) == model.BeachSand, "an older world's beach (no shore class) is beach sand as before");
-    // shore rules 3 (EA-0056): thin till over scoured rock is bare rock where OSM maps no beach; shore rules 2 worlds keep
-    // gravel and sand there, and thick till and OSM's beaches are unchanged
-    GroundColumns.Sample Rules(GroundColumns.Sample x, int rules) { x.ShoreRules = rules; return x; }
-    int scoured = Top(Rules(Shore(ShoreMaterial.Rule, "thin-till"), 3));
+    // shore rules 3 (EA-0056, every world this build runs, decision 0122): thin till over scoured rock is bare rock where OSM
+    // maps no beach; thick till and OSM's beaches are unchanged
+    GroundSample Rules(GroundSample x, int rules) { x.ShoreRules = rules; return x; }
+    int scoured = Top(Rules(Shore(ShoreMaterialData.Rule, "thin-till"), 3));
     Check(scoured >= 0 && scoured != model.BeachSand && scoured != M("gravel") && scoured != model.Topsoil && scoured != M("till-reddish"),
         "shore rules 3: thin till at the shore is bare rock (" + model.Describe(col) + ")");
-    model.Build(Rules(Shore(ShoreMaterial.Rule, "thin-till"), 3), GroundColumns.Surface.Water, col);
+    model.Build(Rules(Shore(ShoreMaterialData.Rule, "thin-till"), 3), GroundSurface.Water, col);
     Check(col.Count == 0 || (col.Material[0] != M("mud") && col.Material[0] != model.BeachSand && col.Material[0] != M("gravel")), "shore rules 3: and its shallows are rock too");
-    int knob = Top(Rules(Shore(ShoreMaterial.Rule, "knob-till"), 3));
+    int knob = Top(Rules(Shore(ShoreMaterialData.Rule, "knob-till"), 3));
     Check(knob >= 0 && knob != model.BeachSand && knob != M("gravel") && knob != model.Topsoil, "shore rules 3: knob till at the shore is bare rock too");
-    int pocket = Top(Rules(Shore(ShoreMaterial.Beach, "thin-till"), 3));
+    int pocket = Top(Rules(Shore(ShoreMaterialData.Beach, "thin-till"), 3));
     Check(pocket == M("gravel") || pocket == model.BeachSand, "shore rules 3: an OSM beach on thin till stays gravel or sand");
-    int olderThin = Top(Rules(Shore(ShoreMaterial.Rule, "thin-till"), 2));
-    Check(olderThin == M("gravel") || olderThin == model.BeachSand, "shore rules 2 worlds: thin till keeps gravel and sand");
-    int thick = Top(Rules(Shore(ShoreMaterial.Rule, "till"), 3));
+    int thick = Top(Rules(Shore(ShoreMaterialData.Rule, "till"), 3));
     Check(thick == M("gravel") || thick == model.BeachSand, "shore rules 3: thick till is unchanged");
     // the surface table (OSM's tags)
-    Check(ShoreMaterial.OfSurface("sand", false) == ShoreMaterial.Sand, "surface sand");
-    Check(ShoreMaterial.OfSurface("pebblestone", false) == ShoreMaterial.Gravel, "surface pebblestone");
-    Check(ShoreMaterial.OfSurface("sand;gravel", false) == ShoreMaterial.Mixed, "surface sand;gravel");
-    Check(ShoreMaterial.OfSurface("rock", false) == ShoreMaterial.Rock, "surface rock");
-    Check(ShoreMaterial.OfSurface("mud", false) == ShoreMaterial.Mud, "surface mud");
-    Check(ShoreMaterial.OfSurface(null, false) == ShoreMaterial.Beach, "no surface: a beach");
-    Check(ShoreMaterial.OfSurface(null, true) == ShoreMaterial.Gravel, "natural=shingle: gravel");
-    Check(ShoreMaterial.OfSurface("grass", false) == ShoreMaterial.Beach, "an unknown surface: a beach");
+    Check(ShoreMaterial.OfSurface("sand", false) == ShoreMaterialData.Sand, "surface sand");
+    Check(ShoreMaterial.OfSurface("pebblestone", false) == ShoreMaterialData.Gravel, "surface pebblestone");
+    Check(ShoreMaterial.OfSurface("sand;gravel", false) == ShoreMaterialData.Mixed, "surface sand;gravel");
+    Check(ShoreMaterial.OfSurface("rock", false) == ShoreMaterialData.Rock, "surface rock");
+    Check(ShoreMaterial.OfSurface("mud", false) == ShoreMaterialData.Mud, "surface mud");
+    Check(ShoreMaterial.OfSurface(null, false) == ShoreMaterialData.Beach, "no surface: a beach");
+    Check(ShoreMaterial.OfSurface(null, true) == ShoreMaterialData.Gravel, "natural=shingle: gravel");
+    Check(ShoreMaterial.OfSurface("grass", false) == ShoreMaterialData.Beach, "an unknown surface: a beach");
 }
 
 // chernozem: two blocks of high topsoil (no chernozem on Baltic land, so set the group directly)
 var ch = model.At(56.95, 24.10); ch.Soil = "Chernozems"; ch.Cover = "loess";
-model.Build(ch, GroundColumns.Surface.Land, col);
+model.Build(ch, GroundSurface.Land, col);
 Console.WriteLine("\nchernozem test: " + model.Describe(col));
 Check(col.TopsoilFertility == 3 && col.End[0] == 2, "chernozem is high fertility, two blocks");
-Check(GroundColumns.FertilityBlockCodes[col.TopsoilFertility] == "compost", "natural high fertility is soil-compost, never terra preta (soil-high)");
+Check(GroundSoils.FertilityBlockCodes[col.TopsoilFertility] == "compost", "natural high fertility is soil-compost, never terra preta (soil-high)");
 
 // 0048 soil rules 2: a real desert (Place.Arid) has no topsoil; the cover's own top is the ground
 foreach (var (cover, first) in new[] { ("sand-sheet", "sand"), ("alluvium", "silt"), ("fan", "gravel") })
 {
-    var ds = model.At(56.95, 24.10, new GroundColumns.Place { Elevation = 50, Surface = GroundColumns.Surface.Land, RegionalRock = true, Arid = true });
+    var ds = model.At(56.95, 24.10, new GroundPlace { Elevation = 50, Surface = GroundSurface.Land, RegionalRock = true, Arid = true });
     Check(ds.Arid, "the sample carries the place's aridity");
     ds.Cover = cover; ds.Soil = "Arenosols"; ds.QuaternaryMetres = 12;
-    model.Build(ds, GroundColumns.Surface.Land, col);
+    model.Build(ds, GroundSurface.Land, col);
     Console.WriteLine($"\ndesert on {cover}: " + model.Describe(col));
     Check(col.Material[0] != model.Topsoil && col.TopsoilFertility < 0, $"desert on {cover} has no topsoil");
     Check(col.Material[0] == M(first), $"desert on {cover} starts with {first} (got {model.Materials[col.Material[0]]})");
     ds.Arid = false;
-    model.Build(ds, GroundColumns.Surface.Land, col);
+    model.Build(ds, GroundSurface.Land, col);
     Check(col.Material[0] == model.Topsoil, $"semi-arid land on {cover} keeps its topsoil");
 }
 
 // 0048 soil rules 3: in a river's flood arid ground keeps its topsoil, wind-blown sand excepted
-Check(GroundColumns.WindSand("dune") && GroundColumns.WindSand("dune-on-till") && GroundColumns.WindSand("sand-sheet")
-    && !GroundColumns.WindSand("alluvium") && !GroundColumns.WindSand("delta") && !GroundColumns.WindSand("playa") && !GroundColumns.WindSand(null),
+Check(RecipeCover.WindSand("dune") && RecipeCover.WindSand("dune-on-till") && RecipeCover.WindSand("sand-sheet")
+    && !RecipeCover.WindSand("alluvium") && !RecipeCover.WindSand("delta") && !RecipeCover.WindSand("playa") && !RecipeCover.WindSand(null),
     "Dunes and sand sheets are wind-blown sand; alluvium, delta and playa are not");
 {
     var coverRecipes = System.Text.Json.JsonDocument.Parse(rules).RootElement.GetProperty("cover").GetProperty("recipes");
     Check(new[] { "dune", "dune-on-till", "sand-sheet" }.All(r => coverRecipes.TryGetProperty(r, out _)), "The wind-blown sand recipes exist in the ground rules");
     foreach (var (lat, lon) in new[] { (56.95, 24.10), (25.70, 32.60), (39.20, 63.70), (26.00, 70.30) })
     {
-        var dry = model.At(lat, lon, new GroundColumns.Place { Elevation = 50, Surface = GroundColumns.Surface.Land, RegionalRock = true, Arid = true });
-        var flood = model.At(lat, lon, new GroundColumns.Place { Elevation = 50, Surface = GroundColumns.Surface.Land, RegionalRock = true, Arid = true, Floodplain = true });
-        var notArid = model.At(lat, lon, new GroundColumns.Place { Elevation = 50, Surface = GroundColumns.Surface.Land, RegionalRock = true, Floodplain = true });
+        var dry = model.At(lat, lon, new GroundPlace { Elevation = 50, Surface = GroundSurface.Land, RegionalRock = true, Arid = true });
+        var flood = model.At(lat, lon, new GroundPlace { Elevation = 50, Surface = GroundSurface.Land, RegionalRock = true, Arid = true, Floodplain = true });
+        var notArid = model.At(lat, lon, new GroundPlace { Elevation = 50, Surface = GroundSurface.Land, RegionalRock = true, Floodplain = true });
         Console.WriteLine($"flood at {lat}, {lon}: cover {flood.Cover} ({flood.CoverUnit}), arid {flood.Arid}");
-        Check(dry.Arid && flood.Cover == dry.Cover && flood.Arid == GroundColumns.WindSand(flood.Cover) && !notArid.Arid,
+        Check(dry.Arid && flood.Cover == dry.Cover && flood.Arid == RecipeCover.WindSand(flood.Cover) && !notArid.Arid,
             $"at {lat}, {lon} the flood keeps topsoil on {flood.Cover} only if it is not wind-blown sand, and never makes land arid");
     }
 }
@@ -372,7 +386,7 @@ Check(GroundColumns.WindSand("dune") && GroundColumns.WindSand("dune-on-till") &
 foreach (var (name, lat, lon, global) in new[] { ("central Africa", 5.0, 20.0, true), ("north of GUM", 86.0, 0.0, false), ("Pacific", -10.0, -140.0, false) })
 {
     var sm = model.At(lat, lon);
-    model.Build(sm, GroundColumns.Surface.Land, col);
+    model.Build(sm, GroundSurface.Land, col);
     Console.WriteLine($"\n{name}: {sm}\n  " + model.Describe(col));
     Check(col.Count >= 1 && col.HandOff && col.Depth < 200, name + " hands the rock below to regional geology");
     Check(global ? sm.SoilSource?.StartsWith("global-soilgrids") == true && sm.QSource?.StartsWith("global-shangguan") == true
@@ -395,7 +409,7 @@ foreach (var (name, lat, lon, want) in new[] {
     ("Deccan", 19.0, 76.0, new[] { "residual-mafic", "residual" }) })
 {
     var sm = model.At(lat, lon);
-    model.Build(sm, GroundColumns.Surface.Land, col);
+    model.Build(sm, GroundSurface.Land, col);
     Console.WriteLine($"\n{name}: {sm}\n  " + model.Describe(col));
     Check(want.Contains(sm.Cover), $"{name} cover {sm.Cover} ({sm.CoverUnit}), expected {string.Join("/", want)}");
 }
@@ -405,7 +419,7 @@ for (double la = -55; la < 75; la += 1.5) for (double lo = -179; lo < 180; lo +=
     if (model.Data.TryCategory("glaciation", la, lo, model.Seed, out _, out _)) continue;
     var sm = model.At(la, lo);
     if (sm.CoverUnit == null) continue;
-    model.Build(sm, GroundColumns.Surface.Land, col); landOutside++;
+    model.Build(sm, GroundSurface.Land, col); landOutside++;
     if (sm.Cover is not ("till" or "lakeclay" or "outwash" or "ice") && Enumerable.Range(0, col.Count).Any(i => tills.Contains(col.Material[i]))) tillOutside++;
 }
 Console.WriteLine($"\noutside formerly glaciated ground: {landOutside} mapped cells, {tillOutside} with till under a non-glacial unit; tiles unpacked {GroundTile.Unpacked.Tiles}, {GroundTile.Unpacked.Bytes >> 20} MB");
@@ -416,7 +430,7 @@ Check(!model.Data.TryCategory("glaciation", 48.85, 2.35, model.Seed, out _, out 
 Check(landOutside > 2000 && tillOutside == 0, "no till under non-glacial units outside formerly glaciated ground");
 
 // step 4: the place (elevation, lake or sea, river valley, regional rock) refines the cover, the sea floor and the rock below
-GroundColumns.Sample Site(string name, double lat, double lon, GroundColumns.Place place)
+GroundSample Site(string name, double lat, double lon, GroundPlace place)
 {
     var sm = model.At(lat, lon, place);
     model.Build(sm, place.Surface, col);
@@ -425,8 +439,8 @@ GroundColumns.Sample Site(string name, double lat, double lon, GroundColumns.Pla
 }
 bool Has(params string[] names) => Enumerable.Range(0, col.Count).Any(i => names.Select(M).Contains(col.Material[i]));
 int Basement() => col.Material[col.Count - 1];
-GroundColumns.Place Sea(double elevation) => new() { Elevation = elevation, Surface = GroundColumns.Surface.Water, RegionalRock = false };
-GroundColumns.Place Land(bool regionalRock = true, bool nearRiver = false) => new() { Elevation = 200, Surface = GroundColumns.Surface.Land, RegionalRock = regionalRock, NearRiver = nearRiver };
+GroundPlace Sea(double elevation) => new() { Elevation = elevation, Surface = GroundSurface.Water, RegionalRock = false };
+GroundPlace Land(bool regionalRock = true, bool nearRiver = false) => new() { Elevation = 200, Surface = GroundSurface.Land, RegionalRock = regionalRock, NearRiver = nearRiver };
 
 var deep = Site("deep Pacific", -10.0, -140.0, Sea(-4800));
 Check(deep.Cover == "pelagic-clay" && deep.Seabed == "red clay", "abyssal plain: red clay below the carbonate compensation depth");
@@ -439,18 +453,18 @@ var nsea = Site("North Sea", 56.0, 3.0, Sea(-60));
 Check(nsea.Seabed == "4. Mixed sediment" && nsea.Cover is not ("residual" or "ooze-calcareous"), "formerly glaciated shelf: gravelly floor over glacial or marine cover");
 var bahamas = Site("Bahamas shelf", 24.0, -77.5, Sea(-10));
 Check(bahamas.Seabed == "carbonate sand", "tropical shelf: carbonate sand");
-var lake = Site("Lake Ladoga", 61.0, 31.5, new() { Elevation = -50, Surface = GroundColumns.Surface.Water, Lake = true });
+var lake = Site("Lake Ladoga", 61.0, 31.5, new() { Elevation = -50, Surface = GroundSurface.Water, Lake = true });
 Check(lake.Cover == "lakeclay" && lake.Seabed == null, "lake floor on glaciated ground: lake clay over till");
 var wadi = Site("Sahara river valley", 25.0, 10.0, Land(nearRiver: true));
 Check(wadi.Cover == "alluvium", "river valleys on bare rock take alluvium");
-var seine = Site("Seine bed, Paris", 48.85, 2.35, new() { Elevation = 30, Surface = GroundColumns.Surface.RiverBed, NearRiver = true, RegionalRock = true });
+var seine = Site("Seine bed, Paris", 48.85, 2.35, new() { Elevation = 30, Surface = GroundSurface.RiverBed, NearRiver = true, RegionalRock = true });
 Check(seine.Cover == "alluvium", "a river bed on loess takes alluvium (bench, 7 November)");
-var niger = Site("Niger bed, Niamey", 13.5, 2.1, new() { Elevation = 180, Surface = GroundColumns.Surface.RiverBed, NearRiver = true, RegionalRock = true });
+var niger = Site("Niger bed, Niamey", 13.5, 2.1, new() { Elevation = 180, Surface = GroundSurface.RiverBed, NearRiver = true, RegionalRock = true });
 Check(niger.Cover == "alluvium", "a river through dunes takes alluvium (bench, 7 November)");
 var yakutia = Site("Yakutia", 62.0, 129.7, Land());
 Check(yakutia.Frozen && Has("permafrost-silt") && Has("permafrost-sand") && Has("permafrost-gravel") && Has("permafrost-clay") && !Has("sand", "gravel", "clay-blue"),
     "permafrost: silt, sand, gravel and clay frozen below the active layer");
-var frozenDeep = yakutia; frozenDeep.QuaternaryMetres = 400; model.Build(frozenDeep, GroundColumns.Surface.Land, col);
+var frozenDeep = yakutia; frozenDeep.QuaternaryMetres = 400; model.Build(frozenDeep, GroundSurface.Land, col);
 Check(Enumerable.Range(1, col.Count - 1).All(i => !new[] { M("permafrost-sand"), M("permafrost-gravel") }.Contains(col.Material[i]) || col.EndMetres[i - 1] < 150)
       && Has("sandstone", "conglomerate"), "frozen sand and gravel still turn to rock below 150 m");
 Check(!Site("Paris Basin", 48.85, 2.35, Land()).Frozen, "Paris is not frozen");
@@ -475,7 +489,7 @@ for (double la = 55.70; la < 58.05; la += .02) for (double lo = 21.0; lo < 28.2;
 {
     var sm = model.At(la, lo);
     if (sm.Soil == null) continue;
-    model.Build(sm, GroundColumns.Surface.Land, col);
+    model.Build(sm, GroundSurface.Land, col);
     if (col.TopsoilFertility >= 0) fert[col.TopsoilFertility]++;
     n++; qb.Add((int)Math.Round(cv.Blocks(sm.QuaternaryMetres)));
     if (col.Material[col.Count - 1] == M("gneiss")) gneiss++; else granite++;
@@ -511,6 +525,15 @@ Check(looseDeep == 0, $"no loose sediment below its compaction depth ({looseDeep
     idat.Position = 0; var raw = new MemoryStream(); using (var z = new System.IO.Compression.ZLibStream(idat, System.IO.Compression.CompressionMode.Decompress)) z.CopyTo(raw);
     var rb = raw.ToArray(); int px = img[5 * 32 + 7], at = 5 * (32 * 4 + 1) + 1 + 7 * 4;
     Check(w == 32 && h == 32 && rb.Length == 32 * 129 && rb[at] == (byte)(px >> 16) && rb[at + 3] == (byte)(px >> 24), "stone recolour: PNG round trip");
+
+    // EA-0175: which asset origins are Earth's own, for a folder install and a zip the game unpacks to its cache
+    static bool Own(string origin, string source, string file) => EarthMap.Core.StoneRecolour.OwnAssetFolder(origin, source, file, @"C:\Data\Cache\unpack");
+    Check(Own(@"C:\Mods\Earth\assets", @"C:\Mods\Earth", "Earth"), "stone origin: a folder install's assets are Earth's");
+    Check(!Own(@"C:\Mods\Earth Ruins\assets", @"C:\Mods\Earth", "Earth"), "stone origin: a sibling folder is not Earth's");
+    Check(Own(@"C:\Data\Cache\unpack\earth-2.2.0.zip_9de73f2d46ba\assets", @"C:\Data\Mods\earth-2.2.0.zip", "earth-2.2.0.zip"), "stone origin: a zip's unpack folder is Earth's");
+    Check(!Own(@"C:\Data\Cache\unpack\geologyadditions.zip_0123456789ab\assets", @"C:\Data\Mods\earth-2.2.0.zip", "earth-2.2.0.zip"), "stone origin: another zip's unpack folder is not Earth's");
+    Check(!Own(@"C:\Data\Cache\unpack\earth-2.2.0.zip_9de73f2d46ba-x\assets", @"C:\Data\Mods\earth-2.2.0.zip", "earth-2.2.0.zip"), "stone origin: only the game's <zip>_<12 hex> folder");
+    Check(!Own(@"C:\Games\Vintagestory\assets", @"C:\Data\Mods\earth-2.2.0.zip", "earth-2.2.0.zip") && !Own(null, @"C:\Mods\Earth", "Earth"), "stone origin: vanilla's assets are not Earth's");
 }
 
 // A8: two worlds in one process (single player goes back to the menu and on to another world): the process-wide memory
@@ -528,6 +551,27 @@ Check(looseDeep == 0, $"no loose sediment below its compaction depth ({looseDeep
     Check(bytesNow <= GroundTile.BudgetBytes && tilesNow >= 0, "the budget's count stays consistent once a tile is gone");
     GC.KeepAlive(model);
 }
+// EA-0176: numbers read across a tile's edge (ground rules 3's seamless twin): two neighbouring 1° tiles of one set, 10 and
+// 30 in every cell; the stack holds each tile's edge cell to its edge and steps there, the seamless read leans across it
+{
+    static byte[] Tile(int west, byte cellValue)
+    {
+        byte[] head = System.Text.Encoding.UTF8.GetBytes("{\"name\":\"seam " + west + "\",\"west\":" + west + ",\"north\":1,\"step\":0.5,\"nx\":2,\"ny\":2,\"fields\":[{\"name\":\"x\",\"type\":\"u8\",\"nodata\":255}]}");
+        var body = new MemoryStream();
+        using (var z = new System.IO.Compression.ZLibStream(body, System.IO.Compression.CompressionLevel.Optimal, leaveOpen: true)) z.Write(new byte[] { cellValue, cellValue, cellValue, cellValue });
+        return System.Text.Encoding.ASCII.GetBytes("EGT1").Concat(BitConverter.GetBytes((uint)head.Length)).Concat(head).Concat(body.ToArray()).ToArray();
+    }
+    var stack = new GroundData();
+    stack.Add(GroundTile.ReadAll(Tile(0, 10))[0], 10);
+    stack.Add(GroundTile.ReadAll(Tile(1, 30))[0], 10);
+    double Read(GroundData d, double lon) => d.TryNumber("x", 0.75, lon, out double v, out _) ? v : double.NaN;
+    var seamless = stack.Seamless;
+    Check(Read(stack, 0.999) == 10 && Read(stack, 1.001) == 30, "numbers: the stack holds each tile's edge cell and steps at the edge (rules 1-2, frozen)");
+    Check(Math.Abs(Read(seamless, 0.999) - 20) < 0.1 && Math.Abs(Read(seamless, 1.001) - 20) < 0.1,
+        $"numbers: the seamless read leans across the tile edge ({Read(seamless, 0.999):0.##} and {Read(seamless, 1.001):0.##} beside it)");
+    Check(Read(seamless, 0.6) == Read(stack, 0.6) && Read(seamless, 1.4) == Read(stack, 1.4), "numbers: inside a tile the seamless read of a plain field is the stack's");
+}
+
 [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
 static WeakReference ClosedWorldTile(byte[] file, out double value)
 {
@@ -538,14 +582,14 @@ static WeakReference ClosedWorldTile(byte[] file, out double value)
 
 // ground rules 2 (EA-0062): karst (GUM Rk) keeps terra rossa where it is warm, rendzina where it is cooler than 12 °C;
 // worlds made with rules 1 keep terra rossa everywhere, and an unknown temperature changes nothing
-Check(GroundColumns.RulesVersion == 2, "new worlds get ground rules 2");
+Check(GroundColumns.RulesVersion >= 3, "new worlds get ground rules 3 or later (decision 0121)");
 {
     int karst = 0;
     foreach (var (name, la, lo) in new[] { ("Slovenian Karst", 45.70, 13.90), ("Dalmatia", 43.50, 16.50), ("Velebit", 44.60, 15.20),
         ("Attica", 38.00, 23.80), ("Provence", 43.80, 4.80), ("Apulia", 40.90, 16.60), ("Causses", 44.30, 3.30), ("Jura", 46.90, 6.50),
         ("Northern Calcareous Alps", 47.60, 13.00), ("Yucatan", 20.50, -89.00), ("Guangxi", 24.80, 110.40), ("Jamaica", 18.20, -77.50) })
     {
-        GroundColumns.Place P(int rules, bool known, double t) => new() { Elevation = 400, Surface = GroundColumns.Surface.Land, RegionalRock = true, GroundRules = rules, HasTemperature = known, TMean = t };
+        GroundPlace P(int rules, bool known, double t) => new() { Elevation = 400, Surface = GroundSurface.Land, RegionalRock = true, GroundRules = rules, HasTemperature = known, TMean = t };
         var old = model.At(la, lo, P(1, true, 5));
         if (old.CoverUnit != "Rk" || old.Cover != "residual-karst") { Console.WriteLine($"  {name}: unit {old.CoverUnit}, recipe {old.Cover} (not plain karst)"); continue; }
         karst++;
@@ -566,6 +610,53 @@ Check(GroundColumns.RulesVersion == 2, "new worlds get ground rules 2");
     catch (Exception e) { kind = e.GetType().Name; }
     Check(kind == "FormatException", $"EA-0116 D-L9: a ground set with a count of 4,294,967,295 in 64 bytes is a FormatException ({kind})");
 }
+// EA-0289 point 1: a tile of 50000 x 50000 cells wraps a 32-bit count; refused as a damaged tile, not an overflow
+foreach (var (nx, ny) in new[] { (50000, 50000), (65536, 65536), (46341, 46341) })
+{
+    byte[] head = System.Text.Encoding.UTF8.GetBytes("{\"name\":\"big\",\"west\":0,\"north\":1,\"step\":0.5,\"nx\":" + nx + ",\"ny\":" + ny + ",\"fields\":[{\"name\":\"q\",\"type\":\"u8\",\"nodata\":255}]}");
+    var file = System.Text.Encoding.ASCII.GetBytes("EGT1").Concat(BitConverter.GetBytes((uint)head.Length)).Concat(head).Concat(new byte[8]).ToArray();
+    string kind = "none";
+    try { GroundTile.ReadAll(file); } catch (Exception e) { kind = e.GetType().Name; }
+    Check(kind == "FormatException", $"EA-0289: a tile of {nx} x {ny} cells is a FormatException ({kind})");
+}
+// EA-0289 point 1, the second guard: a count that fits, whose fields add up past the largest byte array
+foreach (string fields in new[] { "{\"name\":\"q\",\"type\":\"f32\",\"nodata\":0}", "{\"name\":\"a\",\"type\":\"u16\",\"nodata\":0},{\"name\":\"b\",\"type\":\"u16\",\"nodata\":0}" })
+{
+    byte[] head = System.Text.Encoding.UTF8.GetBytes("{\"name\":\"wide\",\"west\":0,\"north\":1,\"step\":0.5,\"nx\":30000,\"ny\":30000,\"fields\":[" + fields + "]}");
+    var file = System.Text.Encoding.ASCII.GetBytes("EGT1").Concat(BitConverter.GetBytes((uint)head.Length)).Concat(head).Concat(new byte[8]).ToArray();
+    string kind = "none";
+    try { GroundTile.ReadAll(file); } catch (Exception e) { kind = e.GetType().Name; }
+    Check(kind == "FormatException", $"EA-0289: 30000 x 30000 cells of 4 bytes in all ({fields.Length} chars of fields) is a FormatException ({kind})");
+}
+
+// signed 16-bit fields read signed (ground rules 3's shoreline): the reader once tested the cell array's type, and the runtime
+// lets a short[] pass as a ushort[], so -32768 (nodata) came back as 32768 and -5 as 65531; unsigned fields stay unsigned
+{
+    byte[] Egt1(string type, Array cells, double nodata)
+    {
+        string head = $"{{\"name\":\"t\",\"west\":0,\"north\":2,\"step\":1,\"nx\":2,\"ny\":2,\"fields\":[{{\"name\":\"v\",\"type\":\"{type}\",\"nodata\":{nodata.ToString(CultureInfo.InvariantCulture)}}}]}}";
+        var raw = new byte[Buffer.ByteLength(cells)];
+        Buffer.BlockCopy(cells, 0, raw, 0, raw.Length);
+        using var ms = new MemoryStream();
+        using (var z = new System.IO.Compression.ZLibStream(ms, System.IO.Compression.CompressionLevel.Optimal, true)) z.Write(raw);
+        var h = System.Text.Encoding.UTF8.GetBytes(head);
+        return System.Text.Encoding.ASCII.GetBytes("EGT1").Concat(BitConverter.GetBytes((uint)h.Length)).Concat(h).Concat(ms.ToArray()).ToArray();
+    }
+    double At(byte[] file, int i, int j) => GroundTile.Read(file) is var t ? t.ValueAtCell(t.Fields[0], i, j) : double.NaN;
+    var signed = Egt1("i16", new short[] { -5, 300, short.MinValue, 7 }, -32768);
+    Check(At(signed, 0, 0) == -5 && At(signed, 1, 0) == 300 && double.IsNaN(At(signed, 0, 1)), "i16 fields read signed, their nodata as no value");
+    var unsigned = Egt1("u16", new ushort[] { 65531, 300, 65535, 7 }, 65535);
+    Check(At(unsigned, 0, 0) == 65531 && double.IsNaN(At(unsigned, 0, 1)), "u16 fields read unsigned");
+}
+
+// EA-0166: ground rules 1 and 2 pinned (Golden.cs)
+failures += GroundGolden.Run(root, rules, ReadAsset, out bool partSkipped);
+// ground rules 3 (a draft): rules 2 with its changes off, and its own rules with them on (Rules3.cs)
+failures += Rules3Checks.Run(root, rules, ReadAsset);
+// ground rules 4: the fix window's ground fixes against rules 3 kept as it was (Rules4.cs)
+failures += Rules4Checks.Run(model);
+// ground rules 5 (EA-0167): raw clay under a clayey soil, against rules 4 kept as it was (Rules5.cs)
+failures += Rules5Checks.Run(model, presets.Select(p => GroundColumns.Load(rules, ReadAsset, DepthCurve.For(DepthCurve.Default, p.MetresPerBlock, 110), 1234)).ToArray(), presets.Select(p => p.Name).ToArray());
 
 Console.WriteLine(failures == 0 ? "\nALL PASS" : $"\n{failures} FAILURES");
-return failures == 0 ? 0 : 1;
+return failures > 0 ? 1 : partSkipped ? 3 : 0;

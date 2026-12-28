@@ -10,7 +10,9 @@ using System.Text.Json;
 static class PackageChecks
 {
     /// <summary>The data files inside the mod: what a client reads, and a few small server files.</summary>
-    static readonly string[] InZip = { "earth.json", "climate.bin", "climatefix.bin", "climatefix2.bin", "climatefix3.bin", "climatefix4.bin", "temperature.bin", "rain.bin", "weather.bin", "weatherground.bin", "aridity.bin" };
+    static readonly string[] InZip = { "earth.json", "climate.bin", "climatefix.bin", "climatefix2.bin", "climatefix3.bin", "climatefix4.bin", "temperature-1318.bin", "rain.bin", "weather.bin", "weatherground.bin", "weatherwetdays.bin", "aridity.bin" };
+    /// <summary>The repository's data file of today's temperatures, for bakes and tests only (EA-0384: 5.4 MB of the zip).</summary>
+    const string NotInZip = "temperature.bin";
 
     public static void Run(string root, Action<bool, string> check)
     {
@@ -35,6 +37,12 @@ static class PackageChecks
         check(compared >= 25, "Data store list compared with at least 25 repository files (" + compared + ")");
         check(EarthDataStore.Files.Select(f => f.Name).Distinct().Count() == EarthDataStore.Files.Length, "Data store names are unique");
         check(!EarthDataStore.Files.Any(f => InZip.Contains(f.Name)), "No client file is in the data store");
+        // (EA-0384) the lists the zip is made from: what the build copies, what the packer asks for
+        foreach (string list in new[] { "EarthMap.csproj", "tools/package-earth.py" })
+        {
+            var named = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(Path.Combine(root, list)), @"[\w-]+\.(?:bin|json)\b").Select(m => m.Value).ToHashSet();
+            check(InZip.All(named.Contains) && !named.Contains(NotInZip), "The package's list in " + list + " names every client file and not " + NotInZip);
+        }
 
         // the store: a file comes in from an installed data pack, checked; a wrong copy is refused
         string temp = Path.Combine(Path.GetTempPath(), "earth-store-test-" + Guid.NewGuid().ToString("N"));
@@ -75,7 +83,7 @@ static class PackageChecks
             {
                 using var good = EarthDataStore.Open(store, "lakes.bin");
                 var bytes = EarthBinary.ReadAll(good);
-                check(repaired == "lakes.bin" && DataTransport.HashMatches(bytes, lakes.Sha256) && DataTransport.FileMatches(EarthDataStore.PathOf(store, "lakes.bin"), lakes.Bytes, lakes.Sha256),
+                check(repaired == "lakes.bin" && lakes.Matches(bytes) && DataTransport.FileMatches(EarthDataStore.PathOf(store, "lakes.bin"), lakes.Bytes, lakes.Sha256),
                     "A6: with a repair the damaged file is fetched again and the read gets the release's bytes");
             }
             finally { EarthDataStore.Repair = null; }
@@ -87,7 +95,7 @@ static class PackageChecks
         string main = Path.Combine(Environment.GetEnvironmentVariable("EARTH_RELEASE_DIR") is { Length: > 0 } dir ? dir : Path.Combine(root, "release"), "earth-" + version + ".zip");
         if (!File.Exists(main))
         {
-            Console.WriteLine("Skipping the release-zip checks: no built release zip at " + main + " (tools/package-earth.py makes it after dotnet build EarthMap.csproj -c Release).");
+            Program.Skip(InZip.Length + 11, "release-zip checks; no built archive at " + main);
             return;
         }
         check(new FileInfo(main).Length <= 40_000_000, "Earth's zip within the Mod DB's 40 MB: " + new FileInfo(main).Length.ToString("N0"));
@@ -109,10 +117,11 @@ static class PackageChecks
             var leaked = zip.Entries.Where(e => EarthDataStore.Lists(e.Name)).Select(e => e.FullName).ToList();
             check(leaked.Count == 0, "No data store file in the zip" + (leaked.Count > 0 ? ": " + string.Join(", ", leaked.Take(5)) : ""));
             foreach (string n in InZip) check(zip.GetEntry("earthdata/" + n) != null, "Client data in the zip: " + n);
+            check(zip.GetEntry("earthdata/" + NotInZip) == null, "Not in the zip: " + NotInZip);
         }
         var client = EarthData.Load(name => EarthData.OpenDataFile(main, name), false);
-        client.SetFineTemperature(true); client.SetFineRain(true); client.SetPenmanAridity(true);
-        check(client.FineTemperatures && client.FineRain && client.PenmanAridity, "A client's climate loads from the zip alone");
+        client.SetPaleo1318(true); client.SetFineRain(true); client.SetPenmanAridity(true);
+        check(client.Paleo1318 && client.FineRain && client.PenmanAridity, "A client's climate loads from the zip alone");
         var server = EarthData.Load(name => EarthData.OpenDataFile(main, name) ?? EarthData.OpenDataFile(root, name), true);
         var source = EarthData.LoadFromFolder(root, true);
         foreach (var p in new[] { (56.95, 24.1), (35.36, 138.73), (27.99, 86.93), (-35.39, 149.12), (0.0, 179.99) })

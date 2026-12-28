@@ -1,7 +1,7 @@
 """
 Writes the monthly temperature layer (EA-0144, the weather session's tools/bake_seasons.py bakes the values) into its
-data-release file, seasons-<version>.bin: a TiledGrid (src/Core/TiledGrid.cs) of predicted planes (PlaneCoding,
-tools/planecoding.py) on Earth's 2' terrain grid, read by src/Core/SeasonData.cs.
+data-release file, seasons-<version>.bin: a TiledGrid (src/Data/Core/TiledGrid.cs) of predicted planes (PlaneCoding,
+tools/planecoding.py) on Earth's 2' terrain grid, read by src/Climate/Core/SeasonData.cs.
 
 Planes of a cell, in this order (37):
   - mean[0..11]: int16, the month's mean air temperature in 0.1 C units, reduced to sea level (multiples of 5: 0.5 C);

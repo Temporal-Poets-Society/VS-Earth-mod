@@ -1,0 +1,12 @@
+{
+  "says": "Wide thin seams of black coal, several above each other.",
+  "map": "coal",
+  "kind": "bituminouscoal",
+  "resource": "coal",
+  "ore": "game:ore-bituminouscoal-{rock}",
+  "grades": [],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert"],
+  "scattered": {"long": [40, 72], "broad": [32, 56], "tall": [1, 2], "lean": 0, "filled": 1, "top": [4, 34]},
+  "known": {"long": [160, 190], "broad": [130, 160], "tall": [2, 3], "lean": 0, "filled": 1, "top": [4, 80], "apart": 60},
+  "sources": ["British Geological Survey, Coal: seams mostly up to 3.5 m; Durham's Lower Coal Measures hold 5-6 good seams in 220 m", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

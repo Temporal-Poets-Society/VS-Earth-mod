@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- (SU-0013 plan 7.2, coverage) Level A under Microsoft's code coverage collector: the ruler's LevelA over the matrix
+       rows in the test process (rows on threads of their own, each compared with the baseline), and level B's replay as a
+       child process (checked; its coverage does not reach the collector's file in this set-up). Run by
+       tools/Ruler-Coverage.ps1. No package is restored: xunit, its runner and the test host are referenced from the local
+       NuGet cache as they are (the test SDK's restore wants a package that is not there, and downloads are the author's
+       call), and dotnet test runs on the built DLL. Not in Run-All (it is the coverage tier, not a test). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework><LangVersion>12</LangVersion><Nullable>disable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable><RollForward>LatestMajor</RollForward>
+    <NuGetCache Condition="'$(NuGetCache)' == ''">$(USERPROFILE)\.nuget\packages</NuGetCache>
+    <TestHostLib>$(NuGetCache)\microsoft.testplatform.testhost\17.12.0\lib\netcoreapp3.1</TestHostLib>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+    <RulerBin Condition="'$(RulerBin)' == ''">$(MSBuildThisFileDirectory)..\bin</RulerBin>
+    <EarthDll Condition="'$(EarthDll)' == ''">$(MSBuildThisFileDirectory)..\..\..\bin\Release\mod\EarthMap.dll</EarthDll>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences><NoWarn>CA1416</NoWarn>
+    <NetCoreRuntimeDir>$([System.IO.Directory]::GetDirectories('$(NetCoreRoot)shared\Microsoft.NETCore.App', '10.*')[0])</NetCoreRuntimeDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(NetCoreRuntimeDir)\System.*.dll" Exclude="$(NetCoreRuntimeDir)\System.Private.*.dll;$(NetCoreRuntimeDir)\System.IO.Compression.Native.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.Private.CoreLib.dll;$(NetCoreRuntimeDir)\netstandard.dll;$(NetCoreRuntimeDir)\mscorlib.dll" Private="false" />
+    <Reference Include="xunit.abstractions"><HintPath>$(NuGetCache)\xunit.abstractions\2.0.3\lib\netstandard2.0\xunit.abstractions.dll</HintPath></Reference>
+    <Reference Include="xunit.core"><HintPath>$(NuGetCache)\xunit.extensibility.core\2.9.2\lib\netstandard1.1\xunit.core.dll</HintPath></Reference>
+    <Reference Include="xunit.execution.dotnet"><HintPath>$(NuGetCache)\xunit.extensibility.execution\2.9.2\lib\netstandard1.1\xunit.execution.dotnet.dll</HintPath></Reference>
+    <Reference Include="xunit.assert"><HintPath>$(NuGetCache)\xunit.assert\2.9.2\lib\net6.0\xunit.assert.dll</HintPath></Reference>
+    <!-- the xunit runner (the test adapter), beside the test DLL -->
+    <None Include="$(NuGetCache)\xunit.runner.visualstudio\2.8.2\build\net6.0\*.dll" CopyToOutputDirectory="PreserveNewest" />
+    <!-- the test host and its platform, as references, so the dependency manifest names them (the host loads only what it
+         names, and the xunit adapter reads it to see the xunit reference); its runtime config: .NET 10, as the game's -->
+    <Reference Include="testhost"><HintPath>$(TestHostLib)\testhost.dll</HintPath></Reference>
+    <Reference Include="Microsoft.TestPlatform.CommunicationUtilities"><HintPath>$(TestHostLib)\Microsoft.TestPlatform.CommunicationUtilities.dll</HintPath></Reference>
+    <Reference Include="Microsoft.TestPlatform.CoreUtilities"><HintPath>$(TestHostLib)\Microsoft.TestPlatform.CoreUtilities.dll</HintPath></Reference>
+    <Reference Include="Microsoft.TestPlatform.CrossPlatEngine"><HintPath>$(TestHostLib)\Microsoft.TestPlatform.CrossPlatEngine.dll</HintPath></Reference>
+    <Reference Include="Microsoft.TestPlatform.PlatformAbstractions"><HintPath>$(TestHostLib)\Microsoft.TestPlatform.PlatformAbstractions.dll</HintPath></Reference>
+    <Reference Include="Microsoft.TestPlatform.Utilities"><HintPath>$(TestHostLib)\Microsoft.TestPlatform.Utilities.dll</HintPath></Reference>
+    <Reference Include="Microsoft.VisualStudio.TestPlatform.Common"><HintPath>$(TestHostLib)\Microsoft.VisualStudio.TestPlatform.Common.dll</HintPath></Reference>
+    <Reference Include="Microsoft.VisualStudio.TestPlatform.ObjectModel"><HintPath>$(TestHostLib)\Microsoft.VisualStudio.TestPlatform.ObjectModel.dll</HintPath></Reference>
+    <!-- the ruler and the Earth it measures (the commit's build, its .pdb beside it), with the game's DLLs (Newtonsoft.Json
+         13 is the game's, which the test host's communication layer loads too) -->
+    <Reference Include="EarthRuler"><HintPath>$(RulerBin)\EarthRuler.dll</HintPath></Reference>
+    <Reference Include="EarthMap"><HintPath>$(EarthDll)</HintPath></Reference>
+    <Reference Include="VintagestoryAPI"><HintPath>$(VintageStoryPath)\VintagestoryAPI.dll</HintPath></Reference>
+    <Reference Include="protobuf-net"><HintPath>$(VintageStoryPath)\Lib\protobuf-net.dll</HintPath></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(VintageStoryPath)\Lib\Newtonsoft.Json.dll</HintPath></Reference>
+    <Reference Include="0Harmony"><HintPath>$(VintageStoryPath)\Lib\0Harmony.dll</HintPath></Reference>
+    <None Include="$([System.IO.Path]::ChangeExtension('$(EarthDll)', '.pdb'))" CopyToOutputDirectory="PreserveNewest" Condition="Exists($([System.IO.Path]::ChangeExtension('$(EarthDll)', '.pdb')))" />
+    <None Include="$(MSBuildThisFileDirectory)testhost.runtimeconfig.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

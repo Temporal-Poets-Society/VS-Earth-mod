@@ -1,0 +1,24 @@
+{
+	// EA-0467 (Core.WildFruitTrees; new worlds with regional trees and plants as around 1318): the game's fruit trees that stand wild among
+	// the trees of their own lands, as a share of those trees. The Trees mod plants no olive of its own beside the game's (the author,
+	// 24 December 2026: "why we would have two olives? what is wrong with games?"), so the wild olive is this one.
+	// share: of the trees where the place suits it fully. No published share of the trees was found (25 December 2026), so these are looks:
+	// a normal companion, never the leading tree. Limits ease in over "soft", half of it on each side of the limit.
+	// lands: botanical countries (WGSRPD level 3); coldMonth: °C at the ground; rain: 0-255 as the game counts it; elevation: m.
+	"version": 1,
+	"trees": [
+		// Wild olive (Olea europaea var. sylvestris) with carob, lentisk and pines, from the coast up to where frost ends it: native in the
+		// lands of WCVP, and in Provence, Corsica, Lebanon and Syria. The cold edge is that of its map (Caudullo; placement.json: 3.5 °C).
+		{ "type": "olive", "share": 0.055,
+		  "lands": [ "ALB", "ALG", "BAL", "COR", "CYP", "EAI", "FRA", "GRC", "ITA", "KRI", "LBS", "LBY", "MOR", "PAL", "POR", "SAR", "SIC", "SPA", "TUE", "TUN", "TUR", "YUG" ],
+		  "limits": { "coldMonth": { "min": 5, "soft": 3 }, "drySummer": { "min": 0.35, "soft": 0.2 }, "rain": { "min": 52, "soft": 12 } } },
+		// African wild olive (O. europaea subsp. cuspidata), the same species: dry mountain forest with juniper, 1,250 to 3,100 m in Ethiopia
+		{ "type": "olive", "share": 0.03,
+		  "lands": [ "ERI", "ETH", "KEN", "RWA", "SUD", "TAN", "UGA" ],
+		  "limits": { "elevation": { "min": 1300, "max": 3000, "soft": 300 }, "rain": { "min": 70, "max": 190, "soft": 20 } } },
+		// Wild mango (Mangifera indica): the hill forests from north-east India to Burma; it leads in valleys near Chittagong, so wet ground too
+		{ "type": "mango", "share": 0.04, "wet": true,
+		  "lands": [ "ASS", "BAN", "EHM", "MYA" ],
+		  "limits": { "coldMonth": { "min": 12, "soft": 3 }, "rain": { "min": 130, "soft": 20 }, "elevation": { "max": 1200, "soft": 400 } } }
+	]
+}

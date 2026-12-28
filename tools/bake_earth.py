@@ -1126,7 +1126,7 @@ def build_climate(S1, fill_gaps=False, legacy_udel=True, coast_band=0, desert_co
     coast_band: UDel's precipitation fades into GPCP's over this many cells from the edge of its coverage (climatefix3.bin,
     COAST_BAND); 0 switches within the row where its nodes end (climate.bin to v2). The one-row switch drew rain stripes
     along coasts wherever the two differ in level (GPCP corrects for the gauges' undercatch: about 1.4 times UDel on
-    Arctic coasts), EA-0016. The temperatures keep the one-row switch: worlds take theirs from CHELSA (temperature.bin),
+    Arctic coasts), EA-0016. The temperatures keep the one-row switch: worlds take theirs from CHELSA (temperature-1318.bin),
     and climatefix3.bin then holds only the precipitation planes (size).
     desert_coasts: GPCP's share of the blend (the coast band and the sea) at CHELSA's yearly level where GPCP is much wetter
     than CHELSA on a dry coast (climatefix4.bin, desert_coast_factor, EA-0060): GPCP's 2.5° cells mix the Humboldt and
@@ -2118,9 +2118,9 @@ def main():
         "version": 1,
         "terrain": {"file": "terrain.bin", "cellsPerDegree": RES, "width": 360 * RES, "height": 180 * RES, "tile": TILE,
                     "compression": "brotli per tile",
-                    "planes": ["elevCode:i16 paeth residual (land 50*expm1(q/700) m, sea -50*expm1(-q/150) m)",
+                    "planes": ["elevCode:i16 planar residual (value - west - north + north-west; land 50*expm1(q/700) m, sea -50*expm1(-q/150) m)",
                                "level:i16 m (-32768 none)", "flags:u8 (1 ocean, 2 lake, 4 salt, 8 ice)",
-                               "ice:i16 paeth residual, 4 m units"],
+                               "ice:i16 planar residual, 4 m units"],
                     "landQ": LAND_Q, "seaQ": SEA_Q},
         "climate": {"file": "climate.bin", "cellsPerDegree": CLIM_RES, "width": 360 * CLIM_RES, "height": 180 * CLIM_RES,
                     "compression": "brotli",

@@ -1,0 +1,93 @@
+# The sea-level canals selected by EarthParams.Canals codes (SeaChannels.KnownCanals), and the navigable straits (NavigableStraits.Courses).
+# Rows stay in array order: each canal or strait, its course as point rows, then for a canal its lake discs. A point or lake
+# belongs to the nearest canal or strait row above it. Latitude and longitude are degrees; lake km is the disc radius in kilometres.
+# Written by tests/SpawnDistributionTests write-k3-tables from the compiled-in arrays of Earth 335a2543 (SU-0013 K3-D).
+kind	code	name	lat	lon	km
+canal	suez	Suez Canal			
+point			31.36	32.38	
+point			31.265	32.315	
+point			31	32.315	
+point			30.85	32.32	
+point			30.7	32.33	
+point			30.59	32.28	
+point			30.45	32.35	
+point			30.33	32.4	
+point			30.22	32.49	
+point			30.08	32.56	
+point			29.95	32.565	
+point			29.85	32.56	
+lake			30.57	32.3	2
+lake			30.4	32.36	4.5
+lake			30.34	32.39	5
+lake			30.28	32.43	4
+lake			30.22	32.49	2.5
+lake			30.17	32.52	2.5
+canal	panama	Panama Canal			
+point			9.43	-79.93	
+point			9.38	-79.92	
+point			9.33	-79.915	
+point			9.27	-79.92	
+point			9.2	-79.88	
+point			9.13	-79.79	
+point			9.11	-79.7	
+point			9.05	-79.66	
+point			9.017	-79.613	
+point			8.997	-79.592	
+point			8.95	-79.565	
+point			8.87	-79.52	
+lake			9.22	-79.9	5
+lake			9.17	-79.85	5
+lake			9.15	-79.95	5
+lake			9.12	-79.78	4
+lake			9.18	-80	3.5
+lake			9.1	-79.88	4
+lake			9.12	-79.72	3
+lake			9.005	-79.6	1
+strait		Bosporus			
+point			41.245	29.13	
+point			41.22	29.125	
+point			41.182	29.095	
+point			41.146	29.069	
+point			41.125	29.071	
+point			41.103	29.058	
+point			41.084	29.065	
+point			41.067	29.049	
+point			41.045	29.037	
+point			41.02	29.014	
+point			41	29.005	
+point			40.982	28.982	
+strait		Dardanelles			
+point			40.451	26.743	
+point			40.37	26.6	
+point			40.29	26.55	
+point			40.2	26.4	
+point			40.15	26.4	
+point			40.11	26.39	
+point			40.08	26.35	
+point			40.03	26.23	
+point			39.98	26.18	
+strait		Kerch			
+point			45.4	36.65	
+point			45.35	36.62	
+point			45.3	36.51	
+point			45.25	36.47	
+point			45.2	36.45	
+point			45.15	36.45	
+point			45.1	36.48	
+strait		Messina			
+point			38.29	15.66	
+point			38.25	15.635	
+point			38.2	15.61	
+point			38.15	15.6	
+point			38.1	15.61	
+point			38.05	15.6	
+strait		Menai			
+point			53.25	-4.57	
+point			53.2	-4.43	
+point			53.18	-4.37	
+point			53.2	-4.25	
+point			53.22	-4.17	
+point			53.23	-4.14	
+point			53.25	-4.1	
+point			53.27	-4.08	
+point			53.3	-4.04	

@@ -8,10 +8,10 @@
   "tile": 180,
   "compression": "brotli per tile",
   "planes": [
-   "elevCode:i16 paeth residual (land 50*expm1(q/700) m, sea -50*expm1(-q/150) m)",
+   "elevCode:i16 planar residual (value - west - north + north-west; land 50*expm1(q/700) m, sea -50*expm1(-q/150) m)",
    "level:i16 m (-32768 none)",
    "flags:u8 (1 ocean, 2 lake, 4 salt, 8 ice)",
-   "ice:i16 paeth residual, 4 m units"
+   "ice:i16 planar residual, 4 m units"
   ],
   "landQ": 700.0,
   "seaQ": 150.0

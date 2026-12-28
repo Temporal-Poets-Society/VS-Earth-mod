@@ -1,0 +1,11 @@
+{
+  "says": "Pillars of salt that rose through the beds above.",
+  "map": "salt-domes",
+  "resource": "salt",
+  "ore": "game:rock-halite",
+  "grades": [],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert", "dolostone", "quartzite", "halite", "granite", "gneiss"],
+  "scattered": {"long": [14, 22], "broad": [14, 22], "tall": [50, 75], "lean": 0, "filled": 1, "top": [4, 14]},
+  "known": {"long": [42, 56], "broad": [42, 56], "tall": [88, 98], "lean": 0, "filled": 1, "top": [4, 10], "apart": 75},
+  "sources": ["EBSCO Research Starters, Salt domes: domes 1-3 km across; beds from a metre to some hundred metres thick (seen in a search excerpt, page not opened)", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

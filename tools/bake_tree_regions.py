@@ -40,8 +40,8 @@ def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 manual = json.loads((ROOT/'tools/tree-taxa.json').read_text(encoding='utf-8-sig'))
 inventory_path = ROOT/'docs/research/tree-generator-inventory.json'
 inventory = json.loads(inventory_path.read_text())
-RULE_FIELDS = ('note', 'cultivated', 'water', 'group', 'forestType', 'weightScale', 'minTemperature', 'maxTemperature', 'minRain', 'maxRain',
-               'minColdMonth', 'maxColdMonth', 'minWarmMonth', 'maxWarmMonth', 'minElevation', 'maxElevation', 'envelopes', 'ignoreHeight')
+RULE_FIELDS = ('note', 'cultivated', 'water', 'group', 'forestType', 'weightScale', 'weightWhenOff', 'minTemperature', 'maxTemperature', 'minRain', 'maxRain',
+               'minColdMonth', 'maxColdMonth', 'minWarmMonth', 'maxWarmMonth', 'warmer', 'minElevation', 'maxElevation', 'envelopes', 'ignoreHeight', 'replacedBy')
 entries = []
 for provider in ('vanilla', 'wildcrafttree'):
     for item in manual[provider]:
@@ -90,7 +90,8 @@ for entry in entries:
     t = [taxa[compact(n)] for n in source_names]
     entry['taxa'] = sorted({n['name'] for n in t})
     entry['taxonIds'] = sorted({n['id'] for n in t})
-    entry['regions'] = sorted({r for n in t for r in n['regions']})
+    # 'added': where people had taken it and it grew wild by 1318; its note says on what evidence
+    entry['regions'] = sorted({r for n in t for r in n['regions']} | set(entry.get('added', [])))
     entry['generators'] = ['game:'+g for g in entry['generators']]
     if any(compact(n) in {compact(x) for x in manual['coastalFlora']} for n in source_names): entry['water'] = 'coastal'
     assert entry.get('water') in (None, 'fresh', 'coastal', 'riparian', 'shore'), entry
@@ -135,6 +136,8 @@ def percentile(hist, q, step, origin):
         acc += w
     return origin + (items[-1][0] + 1) * step
 envelopes_made = 0
+# measured over each tree's own range (tools/ranges/tree_limits.py) instead of its countries, where that is known
+own_range = json.loads((ROOT/'tools/tree-range-climate.json').read_text()) if (ROOT/'tools/tree-range-climate.json').exists() else {}
 for entry in entries:
     if climate is None or entry.get('group'): continue
     th = histogram(entry['regions'], 't'); rh = histogram(entry['regions'], 'r')
@@ -147,10 +150,10 @@ for entry in entries:
         if t1 - t0 < width:
             mid = percentile(th, .5, climate['tempStep'], climate['tempMin'])
             t0, t1 = mid - width / 2, mid + width / 2
-        manual_part = 'minTemperature' in entry or 'maxTemperature' in entry
+        by_hand = [k for k in ('minTemperature', 'maxTemperature') if k in entry]
         entry.setdefault('minTemperature', round(math.floor(t0 * 2) / 2, 1))
         entry.setdefault('maxTemperature', round(math.ceil(t1 * 2) / 2, 1))
-        entry['climate'] = 'native-range, manual limit' if manual_part else 'native-range'
+        entry['climate'] = 'native-range' + ''.join(', manual ' + k for k in by_hand)
     else:
         entry['climate'] = 'manual'
     if 'minRain' not in entry:
@@ -161,6 +164,10 @@ for entry in entries:
             mid = percentile(rh, .5, climate['rainStep'], 0)
             r0, r1 = mid - width / 2, mid + width / 2
         entry['minRain'], entry['maxRain'] = max(0, math.floor(r0)), (255 if r1 >= 250 else math.ceil(r1))
+    over = own_range.get(entry['generators'][0])
+    if over:
+        entry.update(over)
+        entry['climate'] = entry['climate'].replace('native-range', 'own range')
     envelopes_made += 1
 
 # ---------------------------------------------------------------- regional analogues
@@ -238,7 +245,6 @@ if chorology and args.chorology and args.chorology.exists():
         for n in names:
             t = by_name[n]
             own = np.isin(label, [index[c] for c in t['regions']])
-            holders |= own
             if n in mapped:
                 key = n
                 if key not in maps:
@@ -249,9 +255,15 @@ if chorology and args.chorology and args.chorology.exists():
                     for s_, n_, w_, e_ in chorology.get('historic', {}).get(n, {}).get('boxes', []):
                         m[int(round((north - n_) / step)):int(round((north - s_) / step)), int(round((w_ + 180) / step)):int(round((e_ + 180) / step))] = True
                     maps[key] = m
+                # in a land added to the list the map says where too, if it shows the tree there and covers that land (it is whole
+                # west of 60 E; eastern Siberia has trees of this name that it leaves out)
+                for c in entry.get('added', []):
+                    there = label == index[c]
+                    if (maps[key] & there).any() and np.nonzero(there)[1].mean() < (60 + 180) / step: own |= there
                 allow |= own & maps[key]
             else:
                 allow |= own
+            holders |= own
         bits = ~holders | allow
         if bits.all(): continue
         raw = np.packbits(bits.ravel(), bitorder='little').tobytes()
@@ -340,10 +352,13 @@ write(output/'treeregions.json', {'version':1, 'regions':regions})
 tree_file = {'version':RULES_VERSION, 'entries':entries, 'analogues':analogues}
 if range_grid: tree_file['rangeGrid'] = range_grid
 write(output/'regionaltrees.json', tree_file)
+sys.path.insert(0, str(ROOT/'tools/ranges'))
+import kinds
+kinds.main()
 write(ROOT/'docs/research/tree-range-provenance.json', {
     'wcvp':{'url':'https://sftp.kew.org/pub/data-repositories/WCVP/wcvp.zip','snapshot':'2026-06-04','sha256':sha(args.sources/'wcvp.zip'), 'license':'CC BY 3.0'},
     'boundaries':{'url':'https://raw.githubusercontent.com/tdwg/wgsrpd/master/geojson/level3.geojson','sha256':sha(args.sources/'tdwg-level3.geojson'), 'simplificationDegrees':0.015,
-                  'license':'open question: no explicit licence on the files (TDWG website content is CC BY 4.0; file metadata retains an ESRI All Rights Reserved credit); see TREE-DATA-ATTRIBUTION.txt'},
+                  'license':'no licence stated; openly published by TDWG, use constraints "None" in the files\' metadata; used with credit (EA-0351); see TREE-DATA-ATTRIBUTION.txt'},
     'regionClimate':None if climate is None else {'file':'tools/tree-region-climate.json','sha256':sha(args.climate),
                     'climateSha256':climate['climateSha256'],'terrainSha256':climate['terrainSha256'],'envelope':settings},
     'inventorySha256':sha(inventory_path),

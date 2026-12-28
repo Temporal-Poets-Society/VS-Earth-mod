@@ -104,7 +104,7 @@ namespace EarthMap.Tests
             var modern = new EarthData.ClimateSample[places.Length];
             for (int i = 0; i < places.Length; i++) modern[i] = data.SampleClimate(places[i].Item2, places[i].Item3);
             data.SetPaleo1318(true);
-            Check(data.Paleo1318, "a world with Climate1318 reads temperature-1318.bin (" + (data.Paleo1318Error ?? "read") + ")");
+            Check(data.Paleo1318, "a world's choice reads temperature-1318.bin (" + (data.Paleo1318Error ?? "read") + ")");
             var past = new EarthData.ClimateSample[places.Length];
             for (int i = 0; i < places.Length; i++)
             {
@@ -119,9 +119,9 @@ namespace EarthMap.Tests
             Check(Math.Abs(past[2].TCold - (-8.5)) < 0.05 && Math.Abs(past[2].TMean - 5.0) < 0.05,
                 $"pinned: Moscow as around 1318 reads 5.0 a year, -8.5 in its coldest month: {past[2].TMean:0.00} / {past[2].TCold:0.00}");
             Check(past[0].TMean < modern[0].TMean && past[2].TCold < modern[2].TCold, "1318 is colder than the modern normals there");
-            data.SetPaleo1318(false);
+            data.SetFineTemperature(true);
             var back = data.SampleClimate(places[0].Item2, places[0].Item3);
-            Check(back.TMean == modern[0].TMean, "turning it off gives the modern temperatures back exactly");
+            Check(back.TMean == modern[0].TMean, "choosing the modern temperatures again gives them back exactly");
             return failures == 0 ? 0 : 1;
         }
 
@@ -224,11 +224,40 @@ namespace EarthMap.Tests
             Check(worstDay < 3, $"day by day at 60-80° through the year, the shape changes with the day's length by at most {worstDay:0.00} of the range an hour (at {atLat:0}°; the sun's own times move it, no jump)");
             // a sun on another clock (AstraTerra's local time): the same shape, moved with the sun
             Check(Math.Abs(DayShape.At(10, 4, 18) - DayShape.At(13, 7, 21)) < 1e-9, "the shape follows the sun's own times");
+            SunTimesOrder();
 
             // with a repo root (tests/Run-All.ps1 passes it): the 1318 climate as world generation reads it, pinned
             if (args.Length >= 1 && System.IO.Directory.Exists(System.IO.Path.Combine(args[0], "earthdata"))) Paleo(args[0]);
+            else Check(false, "required repository earthdata folder is missing: " + (args.Length > 0 ? System.IO.Path.Combine(args[0], "earthdata") : "pass the repo root"));
             Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED");
             return failures == 0 ? 0 : 1;
+        }
+
+        /// <summary>
+        /// (EA-0272) Core.SunTimes keeps one entry per game day and area: from weather rules 10 its value is the same whichever
+        /// reading of the day came first on the thread (the time of year at the day's start); rules 9's took the first
+        /// caller's in-day time of year. A fast-changing made-up sun (a 4-day year) shows it; each model id is a fresh table.
+        /// </summary>
+        static void SunTimesOrder()
+        {
+            const double DaysPerYear = 4;
+            SunTimes.Altitude sun = (x, z, yearRel, dayRel) => -Math.Cos(2 * Math.PI * dayRel) + 0.6 * Math.Sin(2 * Math.PI * yearRel);
+            float YearRel(double totalDays) => (float)(totalDays / DaysPerYear % 1.0);
+            double Rise(long model, bool fromDayStart, params double[] readings)
+            {
+                double rise = double.NaN;
+                foreach (double d in readings) SunTimes.At(model, 1000, 2000, d, DaysPerYear, YearRel(d), fromDayStart, sun, out rise, out _, out _);
+                return rise;
+            }
+            // the same day (game day 10) read in two orders, the last reading's answer each time
+            double early9 = Rise(101, false, 10.05, 10.95), late9 = Rise(102, false, 10.95, 10.05);
+            double early10 = Rise(103, true, 10.05, 10.95), late10 = Rise(104, true, 10.95, 10.05);
+            Console.WriteLine($"  sunrise on day 10 read early first / late first: rules 9 {early9:0.0000} / {late9:0.0000} h, rules 10 {early10:0.0000} / {late10:0.0000} h");
+            Check(early9 != late9, "EA-0272 rules 9 (kept for its worlds): a day's sunrise depends on which reading of the day came first");
+            Check(early10 == late10, "EA-0272 rules 10: a day's sunrise is the same whichever reading of the day came first");
+            Check(Rise(105, false, 10.0) == early10, "rules 10's sunrise is the one a reading at the day's start gets");
+            Check(SunTimes.DayStartYearRel(-3, DaysPerYear) == YearRel(1) && SunTimes.DayStartYearRel(10, DaysPerYear) == YearRel(10),
+                "the day's start's time of year, also before the calendar's year 0");
         }
     }
 }

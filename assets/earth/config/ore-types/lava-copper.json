@@ -1,0 +1,11 @@
+{
+  "says": "Pure copper in the gas holes of thick basalt, and in the gravel beds between the flows.",
+  "map": "nativecopper",
+  "resource": "copper",
+  "ore": "game:ore-*-nativecopper-{rock}",
+  "grades": ["poor", "medium", "rich", "bountiful"],
+  "hosts": ["basalt", "andesite", "conglomerate", "sandstone", "shale"],
+  "scattered": {"long": [18, 32], "broad": [14, 26], "tall": [2, 4], "lean": 0.1, "filled": 0.35, "top": [4, 40]},
+  "known": {"long": [110, 140], "broad": [80, 110], "tall": [4, 7], "lean": 0.1, "filled": 0.35, "top": [4, 70], "apart": 55},
+  "sources": ["shape from general geology; the sizes are Earth's own estimate, no source found", "Michigan Tech, Calumet and Hecla conglomerate: ore up to 7.6 m thick in a gravel bed between lava flows (seen in a search excerpt, page not opened)", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

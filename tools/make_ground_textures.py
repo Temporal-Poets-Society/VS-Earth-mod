@@ -7,7 +7,7 @@ Writes 32x32 tileable PNGs:
 - assets/game/textures/block/stone/**/<rock>*, for dolostone, gneiss, schist, quartzite and gypsum: every texture the vanilla rock-derived
   blocks and items look up for a rock code (rock, gravel, sand, wavy sand, cobble, fanned
   cobble, cobble skull, ashlar, aged/cracked ashlar, dry stone, dry stone fence, polished,
-  aged polished, termite mound). Paths mirror what vanilla 1.22.7 ships for limestone.
+  aged polished, termite mound). Paths mirror what vanilla 1.23.0-pre.4 ships for limestone.
 
 Everything is drawn from noise and geometry here; no game texture is read or copied.
 Deterministic: the same script gives the same files.
@@ -753,6 +753,10 @@ def family(code, rgb_fn, pieces, sand_base, termite_base, g, written):
     r = R("gravel")
     gr = grains(r, pieces_stops, 48, 2.2, 4.0, pieces, gap_rgb=(110, 104, 94), relief=4.0)
     save(gr, g("gravel", f"{code}.png"), written)
+    # 1.23's gravel stones, mixed with the plain gravel block by block: rather larger pieces, at the plain gravel's mean
+    for v in range(4):
+        gs = grains(R(f"gravelstone{v}"), pieces_stops, 34, 2.8, 4.6, pieces, gap_rgb=(110, 104, 94), relief=4.0)
+        save(gs + gr.mean(axis=(0, 1)) - gs.mean(axis=(0, 1)), g("gravel", "gravelstone", f"{code}{v + 1}.png"), written)
     save(sand_rgb(R("sand"), base=sand_base), g("sand", f"{code}.png"), written)
     for i, t in enumerate(wavy_sand(R("sandwavy"), base=sand_base)):
         save(t, g("sand", "wavy", f"{code}{i + 1}.png"), written)
@@ -827,7 +831,7 @@ def family(code, rgb_fn, pieces, sand_base, termite_base, g, written):
         save(polished(R(f"pold-full{v}"), tone=0.72, stain=0.35, tiles=True),
              g("polishedrock-old", "full", f"{code}{v + 1}.png"), written)
         save(polished(R(f"pold-cobbled{v}"), tone=0.66, stain=0.4, tiles=True, chip=0.45),
-             g("polishedrock-old", "cobbled", f"{code}{v + 1}.png"), written)
+             g("polishedrock-old", "tile", f"{code}{v + 1}.png"), written)  # vanilla's "cobbled" before 1.23
     save(polished(R("pold-inside"), tone=0.7, stain=0.3), g("polishedrock-old", "inside", f"{code}.png"), written)
 
     # --- termite mound: cemented sandy earth with grit of the rock

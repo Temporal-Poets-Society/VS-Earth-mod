@@ -11,7 +11,7 @@ using EarthMap.Core;
 namespace EarthMap.Tests
 {
     /// <summary>
-    /// Offline checks of the per-chunk column store (src/Core/ColumnStore.cs, audit B03): a stored column is the model's
+    /// Offline checks of the per-chunk column store (src/Terrain/Core/ColumnStore.cs, audit B03): a stored column is the model's
     /// own, field for field; nothing is stored before Attach or off the block grid; lookups beside a chunk never fill it;
     /// a second world never reads the first's columns; the least recently used chunks go past the capacity; many threads
     /// filling and reading at once get the model's columns; a GLO-90 world's sweep threads and threads that may not fetch
@@ -56,8 +56,8 @@ namespace EarthMap.Tests
             var geo = EarthLayout.Build(new LayoutInput { WorldWidth = 256000, CwRingStart = 25600, CwRingLength = 204800, CwEquatorZ = 51200, CwPoleDistance = 51152, CwBandInner = 608, GutterMargin = 512 }, data, out _);
             var vertical = VerticalScale.ForWorld(384, 165);
             Console.WriteLine("Earth data {0} loaded in {1:0.0} s", dataPath, clock.Elapsed.TotalSeconds);
-            Console.WriteLine("column {0} bytes, chunk {1:n0} bytes, {2} chunks {3:0.0} MB", Unsafe.SizeOf<TerrainModel.Column>(), ColumnStore.ChunkBytes,
-                ColumnStore.DefaultCapacity, ColumnStore.DefaultCapacity * ColumnStore.ChunkBytes / 1e6);
+            Console.WriteLine("column {0} bytes, chunk {1:n0} bytes, at most {2} chunks or {3:0.0} MB packed", Unsafe.SizeOf<TerrainModel.Column>(), ColumnStore.ChunkBytes,
+                ColumnStore.DefaultCapacity, ColumnStore.MaxBytes / 1e6);
 
             // chunks over a delta, the Alps, the Nile, the Amazon, the Greenland ice and a fjord coast
             var chunks = new List<(int X, int Z)>();
@@ -68,14 +68,17 @@ namespace EarthMap.Tests
             }
 
             Unsealed(new TerrainModel(data, geo, vertical, 290142474));
+            Packed();
             Before(Sealed(new TerrainModel(data, geo, vertical, 290142474)), chunks[0]);
             Stored(Sealed(new TerrainModel(data, geo, vertical, 290142474)), chunks);
             NearAndOffGrid(Sealed(new TerrainModel(data, geo, vertical, 290142474)), chunks[1]);
             SecondWorld(Sealed(new TerrainModel(data, geo, vertical, 290142474)), Sealed(new TerrainModel(data, geo, vertical, 12345)), chunks[1]);
             Eviction(Sealed(new TerrainModel(data, geo, vertical, 290142474)), chunks[2]);
+            BytesLimit();
             Threads(Sealed(new TerrainModel(data, geo, vertical, 290142474)), chunks[0]);
             Glo90Threads(Sealed(new TerrainModel(data, geo, vertical, 290142474)), chunks[1]);
             MissedReads();
+            MissingTile(Sealed(new TerrainModel(data, geo, vertical, 290142474)), chunks[1], 45, 6);
             TileCacheGrows();
             // a new world's shore rules (WorldParamsBuilder): beaches of the coast's material
             var shores = new TerrainModel(data, geo, vertical, 290142474)
@@ -86,6 +89,34 @@ namespace EarthMap.Tests
 
             Console.WriteLine("{0} checks, {1}; {2:0.0} s", checks, failures == 0 ? "all passed" : failures + " failed", clock.Elapsed.TotalSeconds);
             return failures == 0 ? 0 : 1;
+        }
+
+        /// <summary>Any bytes of a chunk's columns come back bit for bit: each number of a column the same everywhere, following the
+        /// rows, following the columns or all different, mixed at random; and the plain ones take no room.</summary>
+        static void Packed()
+        {
+            Console.WriteLine("Packed columns");
+            var random = new Random(413);
+            int words = Unsafe.SizeOf<TerrainModel.Column>() / 4, wrong = 0;
+            for (int round = 0; round < 40; round++)
+            {
+                var columns = new TerrainModel.Column[1024];
+                var numbers = System.Runtime.InteropServices.MemoryMarshal.Cast<TerrainModel.Column, int>(columns);
+                for (int w = 0; w < words; w++)
+                {
+                    int kind = round == 0 ? 0 : random.Next(5), seed = random.Next(), odd = random.Next(1024);
+                    for (int i = 0; i < 1024; i++)
+                        numbers[i * words + w] = seed * (kind == 0 ? 1 : kind == 1 ? (i >> 5) + 1 : kind == 2 ? (i & 31) + 1 : kind == 3 ? i * 7919 + 1 : i == odd ? 3 : 1);
+                }
+                var packed = new PackedColumns(columns);
+                for (int i = 0; i < 1024; i++)
+                {
+                    var back = new[] { packed.At(i & 31, i >> 5) };
+                    if (!System.Runtime.InteropServices.MemoryMarshal.Cast<TerrainModel.Column, int>(back).SequenceEqual(numbers.Slice(i * words, words))) wrong++;
+                }
+                if (round == 0) Check(packed.Bytes < 1000, $"a chunk of equal columns takes {packed.Bytes} bytes");
+            }
+            Check(wrong == 0, $"40 chunks of made-up columns come back bit for bit ({wrong} wrong)");
         }
 
         static string FindEarthData()
@@ -147,6 +178,56 @@ namespace EarthMap.Tests
             });
         }
 
+        /// <summary>A chunk whose GLO-90 tile could not be fetched, read outside a chunk pass (the built-in heights for that read, the tile
+        /// still to fetch): its columns are the model's, it is not kept nor built again for each column, and once the tile is
+        /// here the store gives and keeps the columns on it.</summary>
+        static void MissingTile(TerrainModel m, (int X, int Z) chunk, int latS, int lonW)
+        {
+            Console.WriteLine("a GLO-90 tile missing for a while");
+            string folder = Path.Combine(Path.GetTempPath(), "earth-missingtile-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            var list = new byte[360 * 180 / 8];
+            int i = DemTiles.SquareIndex(latS, lonW);
+            list[i >> 3] |= (byte)(0x80 >> (i & 7));
+            bool online = false;
+            m.Fine = new FineElevation(folder, list)
+            {
+                Lacks = (_, _) => false, Unavailable = (_, _) => true,
+                Fetch = (lat, lon) =>
+                {
+                    string file = Path.Combine(folder, DemTiles.ShortName(lat, lon) + FineElevation.FileExtension);
+                    if (!online || File.Exists(file)) return online;
+                    int cols = DemTiles.Glo90Cols(lat), rows = DemTiles.Glo90Rows;
+                    var t = new DemTiles.Tile { LatS = lat, LonW = lon, Cols = cols, Rows = rows, Heights = new short[cols * rows], Min = 1234, Max = 1234 };
+                    Array.Fill(t.Heights, (short)1234);
+                    File.WriteAllBytes(file, DemTiles.Encode(t));
+                    return true;
+                },
+            };
+            m.FineRules = 5;
+            var s = Attach(m);
+            int x = chunk.X * 32, z = chunk.Z * 32;
+            var worker = new Thread(() =>
+            {
+                using var fetch = FineElevation.Generating();
+                int before = FineElevation.MissedReads;
+                var builtIn = Fresh(m, chunk);
+                Check(FineElevation.MissedReads != before, "a failed download counts as a missed read");
+                Check(SameChunk(builtIn, (a, b) => ColumnStore.At(m, a, b), chunk, out string first), "missing: the model's columns " + first);
+                Check(!s.Holds(x, z) && s.Counts.Filled == 0, "missing: the chunk is not kept");
+                Check(s.Counts.Failed == 1, $"missing: tried whole once, not for each column ({s.Counts.Failed})");
+                online = true;
+                var onTile = Fresh(m, chunk);
+                Check(!Same(builtIn[0], onTile[0], out _), "the tile's land differs from the built-in");
+                Check(Same(onTile[0], ColumnStore.At(m, x, z), out first), "here: the column on the tile " + first);
+                ColumnStore.At(m, x + 32, z);
+                Check(SameChunk(onTile, (a, b) => ColumnStore.At(m, a, b), chunk, out first) && s.Holds(x, z), "here: the chunk is kept, on the tile " + first);
+            });
+            worker.Start(); worker.Join();
+            ColumnStore.Detach(m);
+            try { Directory.Delete(folder, true); } catch (IOException) { }
+        }
+
         /// <summary>
         /// EA-0193: the shore strip asked of the store (OnShoreStrip) is the test of the model's own column, from the chunk's
         /// columns while held and from its kept bits once they are dropped (no chunk built again), on sandy coasts with strip
@@ -155,7 +236,7 @@ namespace EarthMap.Tests
         static void ShoreStripBits(TerrainModel m, EarthGeometry geo)
         {
             Console.WriteLine("shore-strip bits");
-            var s = ColumnStore.Attach(m, 1);
+            var s = Attach(m, 1);
             // the Dutch, the Landes and the Gold Coast beaches, then an inland chunk
             var coast = new List<(int X, int Z)>();
             foreach (var (lat, lon) in new[] { (52.37, 4.53), (52.10, 4.27), (44.66, -1.25), (-28.0, 153.43), (48.2, 16.37) })
@@ -251,17 +332,21 @@ namespace EarthMap.Tests
             return m;
         }
 
+        /// <summary>Attaches the store as EarthModelBuilder.Seal attaches it.</summary>
+        static ColumnStore Attach(TerrainModel m, int capacity = ColumnStore.DefaultCapacity) =>
+            ColumnStore.Attach(m, m.PlanSealed, () => m.Fine != null, capacity);
+
         /// <summary>The store refuses a model whose plan is not sealed (its columns could still change), and takes it once sealed.</summary>
         static void Unsealed(TerrainModel m)
         {
             Console.WriteLine("unsealed plan");
             Check(!m.PlanSealed, "a new model's plan is open");
             bool refused = false;
-            try { ColumnStore.Attach(m); }
+            try { Attach(m); }
             catch (InvalidOperationException) { refused = true; }
             Check(refused && ColumnStore.Of(m) == null, "Attach refuses an unsealed model");
             m.SealTerrainReservations();
-            Check(m.PlanSealed && ColumnStore.Attach(m) == ColumnStore.Of(m), "Attach takes it once sealed");
+            Check(m.PlanSealed && Attach(m) == ColumnStore.Of(m), "Attach takes it once sealed");
             ColumnStore.Detach(m);
         }
 
@@ -273,8 +358,8 @@ namespace EarthMap.Tests
             var fresh = Fresh(m, chunk);
             Check(SameChunk(fresh, (x, z) => ColumnStore.At(m, x, z), chunk, out string f), "At without a store is the model's column " + f);
             Check(ColumnStore.Of(m) == null, "At without a store attaches nothing");
-            var s = ColumnStore.Attach(m);
-            Check(ColumnStore.Of(m) == s && s.Model == m, "Attach gives the model's store");
+            var s = Attach(m);
+            Check(ColumnStore.Of(m) == s, "Attach gives the model's store");
             ColumnStore.Detach(m);
             Check(ColumnStore.Of(m) == null, "Detach removes it");
         }
@@ -283,7 +368,7 @@ namespace EarthMap.Tests
         static void Stored(TerrainModel m, List<(int X, int Z)> chunks)
         {
             Console.WriteLine("stored = fresh");
-            var s = ColumnStore.Attach(m);
+            var s = Attach(m);
             foreach (var chunk in chunks)
             {
                 var fresh = Fresh(m, chunk);
@@ -306,7 +391,7 @@ namespace EarthMap.Tests
         static void NearAndOffGrid(TerrainModel m, (int X, int Z) chunk)
         {
             Console.WriteLine("near and off the grid");
-            var s = ColumnStore.Attach(m);
+            var s = Attach(m);
             int x = chunk.X * 32 + 3, z = chunk.Z * 32 + 9;
             Check(Same(m.GetColumn(x, z), ColumnStore.Near(m, x, z), out string f), "Near on a missing chunk is the model's " + f);
             Check(!s.Holds(x, z) && s.Counts.Direct == 1 && s.Counts.Filled == 0, "Near on a missing chunk stores nothing");
@@ -332,10 +417,10 @@ namespace EarthMap.Tests
             int differ = 0;
             for (int i = 0; i < 1024; i++) if (!Same(fa[i], fb[i], out _)) differ++;
             Check(differ > 0, "the two worlds' columns differ here (" + differ + ")");
-            ColumnStore.Attach(a);
+            Attach(a);
             Check(ColumnStore.Of(b) == null, "the second world has no store yet");
             Check(SameChunk(fb, (x, z) => ColumnStore.At(b, x, z), chunk, out string f), "the second world without a store reads its own model " + f);
-            ColumnStore.Attach(b);
+            Attach(b);
             for (int round = 0; round < 3; round++)
             {
                 Check(SameChunk(fa, (x, z) => ColumnStore.At(a, x, z), chunk, out f), "world a reads its own columns " + f);
@@ -350,7 +435,7 @@ namespace EarthMap.Tests
                 Check(ok, "alternating worlds column by column " + f);
             }
             // a new store for the same model (a second start) starts empty and reads right
-            var again = ColumnStore.Attach(a);
+            var again = Attach(a);
             Check(!again.Holds(chunk.X * 32, chunk.Z * 32), "a new store starts empty");
             Check(SameChunk(fa, (x, z) => ColumnStore.At(a, x, z), chunk, out f), "a new store for the same world " + f);
             ColumnStore.Detach(a); ColumnStore.Detach(b);
@@ -360,7 +445,7 @@ namespace EarthMap.Tests
         static void Eviction(TerrainModel m, (int X, int Z) chunk)
         {
             Console.WriteLine("eviction");
-            var s = ColumnStore.Attach(m, 3);
+            var s = Attach(m, 3);
             (int X, int Z) C(int i) => (chunk.X + i, chunk.Z);
             for (int i = 0; i < 3; i++) s.At(C(i).X * 32, C(i).Z * 32);
             Check(s.Counts.Held == 3 && s.Counts.Evicted == 0, "three held");
@@ -375,6 +460,46 @@ namespace EarthMap.Tests
             ColumnStore.Detach(m);
         }
 
+        /// <summary>Columns that can't be packed, each number its own everywhere: a function of the place alone, as the model's.</summary>
+        sealed class Unpackable : IFinalColumns
+        {
+            public EarthGeometry Geometry => null;
+            public VerticalScale Vertical => null;
+            public int SeaLevel => 0;
+            public EarthData Data => null;
+            public bool RockReadsLakeLevel => false;
+            public TerrainModel.Column GetColumn(double x, double z)
+            {
+                var column = new TerrainModel.Column[1];
+                var random = new Random(HashCode.Combine(413 * (int)x, (int)z));
+                random.NextBytes(System.Runtime.InteropServices.MemoryMarshal.AsBytes(column.AsSpan()));
+                return column[0];
+            }
+        }
+
+        /// <summary>Chunks that take their full size go past the bytes long before the count: the store stays within them, and gives
+        /// a kept chunk and a dropped one alike as the model does.</summary>
+        static void BytesLimit()
+        {
+            Console.WriteLine("the limit in bytes");
+            var m = new Unpackable();
+            var s = ColumnStore.Attach(m, true, () => false);
+            int chunks = (int)(ColumnStore.MaxBytes / ColumnStore.ChunkBytes) + 20, wrong = 0, kept = 0;
+            for (int i = 0; i < chunks; i++) s.At(i * 32, 0);
+            for (int i = 0; i < chunks; i++)
+            {
+                if (s.Holds(i * 32, 0)) kept++;
+                int x = i * 32 + i % 32, z = 7 * i % 32;
+                var got = new[] { s.Near(x, z) };
+                var made = new[] { m.GetColumn(x, z) };
+                if (!System.Runtime.InteropServices.MemoryMarshal.AsBytes(got.AsSpan()).SequenceEqual(System.Runtime.InteropServices.MemoryMarshal.AsBytes(made.AsSpan()))) wrong++;
+            }
+            Check(s.Bytes.Held <= ColumnStore.MaxBytes && s.Counts.Evicted > 0 && kept == s.Counts.Held && kept >= chunks - 25,
+                $"{chunks} chunks of full size: {kept} held in {s.Bytes.Held / 1e6:0.0} MB, {s.Counts.Evicted} dropped");
+            Check(wrong == 0, $"held and dropped chunks read as the model has them ({wrong} wrong)");
+            ColumnStore.Detach(m);
+        }
+
         /// <summary>Eight threads read and fill 16 chunks at random through a store of 6: every column the model's.</summary>
         static void Threads(TerrainModel m, (int X, int Z) chunk)
         {
@@ -383,7 +508,7 @@ namespace EarthMap.Tests
             for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) keys.Add((chunk.X - 1 + i, chunk.Z - 1 + j));
             var fresh = new Dictionary<(int, int), TerrainModel.Column[]>();
             foreach (var k in keys) fresh[k] = Fresh(m, k);
-            var s = ColumnStore.Attach(m, 6);
+            var s = Attach(m, 6);
             int wrong = 0;
             long lookups = 0;
             string firstWrong = null;
@@ -419,7 +544,7 @@ namespace EarthMap.Tests
             string folder = Path.Combine(Path.GetTempPath(), "earth-columnstore-" + Guid.NewGuid().ToString("N"));
             m.Fine = new FineElevation(folder, new byte[360 * 180 / 8]);
             m.FineRules = 5;
-            var s = ColumnStore.Attach(m);
+            var s = Attach(m);
             int x = chunk.X * 32 + 4, z = chunk.Z * 32 + 6;
             var fresh = m.GetColumn(x, z);
             void On(Action body) { var t = new Thread(() => body()); t.Start(); t.Join(); }

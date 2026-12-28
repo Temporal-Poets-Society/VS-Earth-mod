@@ -1,0 +1,365 @@
+{
+ "note": "Every bush of our own tree mod (TR-0030) and the species it is drawn for as well, of the same family, look and lands: hub overview/proposals/2026-12-24-own-bushes.md, by hand. bake.py --bushes makes one map of each from them.",
+ "trees": {
+  "Betula nana": {
+   "name": "Dwarf birch",
+   "plays": {
+    "Betula glandulosa": "same look, neighbouring lands"
+   }
+  },
+  "Salix glauca": {
+   "name": "Grey willow",
+   "plays": {
+    "Salix lapponum": "same look, neighbouring lands",
+    "Salix arctica": "same look, neighbouring lands",
+    "Salix cinerea": "same look, neighbouring lands",
+    "Salix acutifolia": "same look, neighbouring lands",
+    "Salix bebbiana": "same look, neighbouring lands"
+   }
+  },
+  "Alnus alnobetula": {
+   "name": "Green alder",
+   "plays": {}
+  },
+  "Juniperus communis": {
+   "name": "Low juniper",
+   "plays": {
+    "Juniperus horizontalis": "same look, neighbouring lands",
+    "Microbiota decussata": "same look, neighbouring lands"
+   }
+  },
+  "Calluna vulgaris": {
+   "name": "Heather",
+   "plays": {
+    "Erica cinerea": "same look, neighbouring lands"
+   }
+  },
+  "Corylus avellana": {
+   "name": "Hazel",
+   "plays": {
+    "Corylus americana": "same look, neighbouring lands",
+    "Corylus heterophylla": "same look, neighbouring lands"
+   }
+  },
+  "Rosa canina": {
+   "name": "Dog rose",
+   "plays": {
+    "Rosa gallica": "same look, neighbouring lands",
+    "Rosa cinnamomea": "same look, neighbouring lands",
+    "Rosa acicularis": "same look, neighbouring lands",
+    "Prunus spinosa": "same look, neighbouring lands"
+   }
+  },
+  "Caragana microphylla": {
+   "name": "Peashrub",
+   "plays": {
+    "Caragana arborescens": "same look, neighbouring lands",
+    "Caragana pygmaea": "same look, neighbouring lands",
+    "Caragana frutex": "same look, neighbouring lands",
+    "Caragana versicolor": "same look, neighbouring lands",
+    "Caragana jubata": "same look, neighbouring lands"
+   }
+  },
+  "Artemisia herba-alba": {
+   "name": "White wormwood",
+   "plays": {
+    "Artemisia terrae-albae": "same look, neighbouring lands",
+    "Artemisia sieberi": "same look, neighbouring lands",
+    "Artemisia frigida": "same look, neighbouring lands"
+   }
+  },
+  "Haloxylon salicornicum": {
+   "name": "Saltwort",
+   "plays": {
+    "Haloxylon persicum": "same look, neighbouring lands",
+    "Halocnemum strobilaceum": "same look, neighbouring lands",
+    "Xylosalsola arbuscula": "same look, neighbouring lands",
+    "Caroxylon orientale": "same look, neighbouring lands",
+    "Caroxylon passerinum": "same look, neighbouring lands",
+    "Caroxylon vermiculatum": "same look, neighbouring lands"
+   }
+  },
+  "Calligonum comosum": {
+   "name": "Calligonum",
+   "plays": {
+    "Calligonum polygonoides": "same look, neighbouring lands",
+    "Calligonum aphyllum": "same look, neighbouring lands",
+    "Calligonum crinitum": "same look, neighbouring lands",
+    "Calligonum mongolicum": "same look, neighbouring lands"
+   }
+  },
+  "Pistacia lentiscus": {
+   "name": "Mastic",
+   "plays": {}
+  },
+  "Cistus monspeliensis": {
+   "name": "Rock rose",
+   "plays": {
+    "Cistus ladanifer": "same look, neighbouring lands",
+    "Cistus creticus": "same look, neighbouring lands",
+    "Cistus salviifolius": "same look, neighbouring lands"
+   }
+  },
+  "Erica arborea": {
+   "name": "Tree heather",
+   "plays": {}
+  },
+  "Spartium junceum": {
+   "name": "Spanish broom",
+   "plays": {}
+  },
+  "Ziziphus lotus": {
+   "name": "Christ's thorn",
+   "plays": {
+    "Paliurus spina-christi": "same look, neighbouring lands",
+    "Ziziphus nummularia": "same look, neighbouring lands",
+    "Ziziphus spina-christi": "same look, neighbouring lands"
+   }
+  },
+  "Senegalia mellifera": {
+   "name": "Blackthorn acacia",
+   "plays": {}
+  },
+  "Commiphora africana": {
+   "name": "Myrrh",
+   "plays": {
+    "Commiphora myrrha": "same look, neighbouring lands"
+   }
+  },
+  "Guiera senegalensis": {
+   "name": "Guiera",
+   "plays": {}
+  },
+  "Grewia flava": {
+   "name": "Raisin bush",
+   "plays": {
+    "Grewia tenax": "same look, neighbouring lands",
+    "Grewia bicolor": "same look, neighbouring lands",
+    "Grewia villosa": "same look, neighbouring lands",
+    "Grewia flavescens": "same look, neighbouring lands"
+   }
+  },
+  "Elytropappus rhinocerotis": {
+   "name": "Renosterbos",
+   "plays": {
+    "Eriocephalus africanus": "same look, neighbouring lands",
+    "Metalasia aurea": "same look, neighbouring lands",
+    "Eriocephalus ericoides": "same look, neighbouring lands",
+    "Pentzia incana": "same look, neighbouring lands"
+   }
+  },
+  "Protea repens": {
+   "name": "Protea",
+   "plays": {
+    "Protea cynaroides": "same look, neighbouring lands",
+    "Leucadendron salignum": "same look, neighbouring lands",
+    "Mimetes fimbriifolius": "same look, neighbouring lands",
+    "Serruria zeyheri": "same look, neighbouring lands",
+    "Leucadendron argenteum": "same look, neighbouring lands",
+    "Protea welwitschii": "same look, neighbouring lands"
+   }
+  },
+  "Artemisia tridentata": {
+   "name": "Sagebrush",
+   "plays": {
+    "Artemisia cana": "same look, neighbouring lands"
+   }
+  },
+  "Larrea tridentata": {
+   "name": "Creosote bush",
+   "plays": {}
+  },
+  "Arctostaphylos glandulosa": {
+   "name": "Manzanita",
+   "plays": {
+    "Arctostaphylos pungens": "same look, neighbouring lands",
+    "Arctostaphylos patula": "same look, neighbouring lands",
+    "Comarostaphylis arbutoides": "same look, neighbouring lands"
+   }
+  },
+  "Quercus gambelii": {
+   "name": "Scrub oak",
+   "plays": {
+    "Quercus berberidifolia": "same look, neighbouring lands",
+    "Quercus havardii": "same look, neighbouring lands",
+    "Quercus turbinella": "same look, neighbouring lands",
+    "Quercus laevis": "same look, neighbouring lands"
+   }
+  },
+  "Rhus glabra": {
+   "name": "Sumac",
+   "plays": {
+    "Rhus aromatica": "same look, neighbouring lands",
+    "Rhus copallinum": "same look, neighbouring lands"
+   }
+  },
+  "Larrea divaricata": {
+   "name": "Jarilla",
+   "plays": {
+    "Larrea cuneifolia": "same look, neighbouring lands",
+    "Larrea nitida": "same look, neighbouring lands"
+   }
+  },
+  "Parastrephia lucida": {
+   "name": "Tola",
+   "plays": {
+    "Parastrephia quadrangularis": "same look, neighbouring lands",
+    "Chuquiraga avellanedae": "same look, neighbouring lands",
+    "Chuquiraga spinosa": "same look, neighbouring lands",
+    "Baccharis tola": "same look, neighbouring lands",
+    "Chuquiraga oppositifolia": "same look, neighbouring lands"
+   }
+  },
+  "Croton blanchetianus": {
+   "name": "Caatinga croton",
+   "plays": {
+    "Croton heliotropiifolius": "same look, neighbouring lands",
+    "Croton gracilipes": "same look, neighbouring lands",
+    "Croton gossypiifolius": "same look, neighbouring lands",
+    "Croton antisyphiliticus": "same look, neighbouring lands"
+   }
+  },
+  "Vitex negundo": {
+   "name": "Chaste tree",
+   "plays": {}
+  },
+  "Atriplex nummularia": {
+   "name": "Saltbush",
+   "plays": {
+    "Maireana sedifolia": "same look, neighbouring lands",
+    "Enchylaena tomentosa": "same look, neighbouring lands",
+    "Tecticornia verrucosa": "same look, neighbouring lands",
+    "Chenopodium auricomum": "same look, neighbouring lands"
+   }
+  },
+  "Eucalyptus socialis": {
+   "name": "Mallee",
+   "plays": {
+    "Eucalyptus dumosa": "same look, neighbouring lands",
+    "Eucalyptus gongylocarpa": "same look, neighbouring lands"
+   }
+  },
+  "Senna artemisioides": {
+   "name": "Desert senna",
+   "plays": {
+    "Senna pleurocarpa": "same look, neighbouring lands"
+   }
+  },
+  "Leptospermum scoparium": {
+   "name": "Tea tree",
+   "plays": {
+    "Calytrix tetragona": "same look, neighbouring lands",
+    "Leptospermum continentale": "same look, neighbouring lands",
+    "Thryptomene micrantha": "same look, neighbouring lands"
+   }
+  },
+  "Rhododendron tomentosum": {
+   "name": "Labrador tea",
+   "plays": {
+    "Rhododendron groenlandicum": "same look, neighbouring lands",
+    "Rhododendron aureum": "same look, neighbouring lands"
+   }
+  },
+  "Rhododendron ponticum": {
+   "name": "Rhododendron",
+   "plays": {}
+  },
+  "Ulex europaeus": {
+   "name": "Gorse",
+   "plays": {}
+  },
+  "Ephedra fragilis": {
+   "name": "Joint pine",
+   "plays": {
+    "Ephedra distachya": "same look, neighbouring lands",
+    "Ephedra intermedia": "same look, neighbouring lands",
+    "Ephedra przewalskii": "same look, neighbouring lands",
+    "Ephedra alata": "same look, neighbouring lands"
+   }
+  },
+  "Capparis spinosa": {
+   "name": "Caper",
+   "plays": {}
+  },
+  "Chamaerops humilis": {
+   "name": "Dwarf fan palm",
+   "plays": {}
+  },
+  "Lycium barbarum": {
+   "name": "Boxthorn",
+   "plays": {
+    "Lycium chinense": "same look, neighbouring lands",
+    "Lycium ruthenicum": "same look, neighbouring lands"
+   }
+  },
+  "Loropetalum chinense": {
+   "name": "Fringe flower",
+   "plays": {}
+  },
+  "Erica ericoides": {
+   "name": "Cape heath",
+   "plays": {
+    "Erica cruenta": "same look, neighbouring lands",
+    "Erica discolor": "same look, neighbouring lands"
+   }
+  },
+  "Diospyros whyteana": {
+   "name": "Cape bladdernut",
+   "plays": {
+    "Euclea undulata": "same look, neighbouring lands",
+    "Euclea crispa": "same look, neighbouring lands"
+   }
+  },
+  "Pterocelastrus tricuspidatus": {
+   "name": "Candlewood",
+   "plays": {}
+  },
+  "Euphorbia mauritanica": {
+   "name": "Milk bush",
+   "plays": {
+    "Euphorbia resinifera": "same look, neighbouring lands",
+    "Euphorbia balsamifera": "same look, neighbouring lands"
+   }
+  },
+  "Uncarina grandidieri": {
+   "name": "Mousetrap tree",
+   "plays": {}
+  },
+  "Serenoa repens": {
+   "name": "Palmetto",
+   "plays": {
+    "Sabal minor": "same look, neighbouring lands",
+    "Sabal etonia": "same look, neighbouring lands",
+    "Sabal miamiensis": "same look, neighbouring lands",
+    "Acoelorraphe wrightii": "same look, neighbouring lands"
+   }
+  },
+  "Suriana maritima": {
+   "name": "Bay cedar",
+   "plays": {}
+  },
+  "Eremophila latrobei": {
+   "name": "Emu bush",
+   "plays": {
+    "Eremophila mitchellii": "same look, neighbouring lands"
+   }
+  },
+  "Hakea rostrata": {
+   "name": "Hakea",
+   "plays": {
+    "Hakea leucoptera": "same look, neighbouring lands",
+    "Banksia attenuata": "same look, neighbouring lands",
+    "Banksia marginata": "same look, neighbouring lands"
+   }
+  },
+  "Podocarpus nivalis": {
+   "name": "Snow totara",
+   "plays": {
+    "Halocarpus bidwillii": "same look, neighbouring lands",
+    "Lepidothamnus laxifolius": "same look, neighbouring lands"
+   }
+  }
+ },
+ "either": {},
+ "nobody": []
+}

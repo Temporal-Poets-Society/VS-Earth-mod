@@ -1,0 +1,12 @@
+{
+  "says": "Lumps of green rock from far below, carried up by basalt.",
+  "map": "peridot",
+  "resource": "peridot",
+  "ore": "game:ore-*-olivine_peridot-peridotite",
+  "rest": "game:rock-peridotite",
+  "grades": ["low", "medium", "high"],
+  "hosts": ["basalt", "peridotite", "andesite", "granite", "gneiss", "schist", "slate", "phyllite"],
+  "scattered": {"long": [6, 12], "broad": [6, 12], "tall": [3, 6], "lean": 0, "filled": 0.12, "top": [3, 40]},
+  "known": {"long": [30, 44], "broad": [30, 44], "tall": [8, 14], "lean": 0, "filled": 0.12, "top": [3, 50], "apart": 40},
+  "sources": ["shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

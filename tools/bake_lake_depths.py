@@ -11,15 +11,23 @@ the closest in area), and writes for every piece of a matched lake:
   transform), with the bed curve the game draws (TerrainModel.LakeDepthAt); smaller lakes as a lake as wide as its size;
 - its size (10 m units): the whole lake's area over its shore's length (tile cuts left out), which the game turns into
   how fast the bed falls away from the shore (TerrainModel.LakeDepthAt);
-- flag 1: ETOPO 2022 holds the lake's bed (its surface grid is below the lake's level at most of the lake's inside
-  points), so the game keeps the 2' grid's bathymetry there (Baikal, the Great Lakes).
+- flag 1: ETOPO 2022 holds the lake's bed (its surface grid is below the lake's level at most of the lake's area, each
+  piece's test points weighted by its area), so the game keeps the 2' grid's bathymetry there (Baikal, the Great Lakes).
 
 Smaller and unmatched lakes are left out: the game gives them a depth by their area (the medians printed at the end).
 
-File: "EMLD", int32 version 1, int32 tiles across and down (360, 180), int64 length and 32-byte SHA-256 of the
-lakes-glo90-5.bin it was made for, then a brotli block: varint tile count; per tile a varint step from the last tile
-index, a varint count, and per entry a varint step from the last lake index, varint depth (dm), varint size (10 m), a
-flags byte.
+lake-depths-2.bin (EA-0228, lake rules 2) differs from lake-depths-1.bin (EA-0184, this script at Earth@e8344b03) in two
+ways. The ETOPO test weighs each piece's points by its area: before, every piece of 1 km2 or more had the same 6 points,
+so a big lake's small pieces along its shore outvoted its open water (Michigan-Huron 58 %, Ontario 39 % against 60 %, so
+neither kept ETOPO's bed). And a natural lake from FALLBACK_KM2 left unmatched (its outlet beyond reach of the drawn lake,
+or the drawn lake claimed by a small lake beside it: Como, Maggiore, Great Slave, Onega) is matched to the whole lake near
+its outlet closest to it in size, at its level (from FALLBACK_BIG_KM2 a close size will do), that has no depth yet.
+
+File: "EMLD", int32 version (1: lake-depths-1.bin; 2), int32 tiles across and down (360, 180), int64 length and 32-byte
+SHA-256 of the lakes-glo90-5.bin it was made for, then a brotli block: varint tile count; per tile a varint step from the
+last tile index, a varint count, and per entry a varint step from the last lake index, varint depth (dm), varint size
+(10 m), a flags byte, and from version 2 a varint outflow (0.1 m3/s: the largest Dis_avg of its HydroLAKES lakes, which
+the game makes the lake deeper than the river that carries it; decision 0111, the author, 24 November 2026).
 
     .venv\\Scripts\\python.exe -I tools\\bake_lake_depths.py <lakes-glo90-5.bin> <HydroLAKES_points_v10.shp> <ETOPO surface tif> <out.bin>
 """
@@ -49,7 +57,14 @@ EDT_CELL = 4800 // 240   # units: 15"
 HIST_M = 50.0         # m: the distance histogram's bin
 SHAPE_MEAN = 0.5677   # the bed curve's mean across a lake as wide as its size (TerrainModel.LakeShapeMean), without a histogram
 M_PER_DEG = 111320.0
-VERSION = 1
+VERSION = 2           # the file's layout: 1 for lake-depths-1.bin; 2 adds each lake's outflow (lake-depths-2.bin)
+FALLBACK_KM2 = 100.0  # natural lakes from this size left unmatched are looked for again by level and size (EA-0228)
+FALLBACK_KM = 150.0   # ... within this distance of their outlet (an inside point of the whole lake), and within
+FALLBACK_ROOT_KM = 2.5    # ... this many times the root of their area (km; a long lake's outlet lies far from most of it)
+FALLBACK_LEVEL_M = 15.0   # ... at a level this close to HydroLAKES' surface elevation (a DEM's: Onega 13 m, really 33)
+FALLBACK_RATIO = 2.0  # ... and an area within this factor of HydroLAKES'
+FALLBACK_BIG_KM2 = 1000.0  # from this size, an area within FALLBACK_BIG_RATIO of HydroLAKES' needs no level
+FALLBACK_BIG_RATIO = 1.25
 
 L = None
 
@@ -286,6 +301,7 @@ def varint(v):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # (HydroLAKES' names)
     lakes_path, hl_path, etopo_path, out_path = sys.argv[1:5]
     workers = min(24, os.cpu_count() or 4)
     base = LakeOutlines(lakes_path)
@@ -344,11 +360,14 @@ def main():
     # 3. HydroLAKES outlets from MIN_AREA, tile by tile
     r = shapefile.Reader(hl_path, encoding="latin-1")
     F = [f[0] for f in r.fields[1:]]
-    I = {k: F.index(k) for k in ("Hylak_id", "Lake_area", "Depth_avg", "Vol_total", "Pour_lat", "Pour_long")}
+    I = {k: F.index(k) for k in ("Hylak_id", "Lake_area", "Depth_avg", "Vol_total", "Pour_lat", "Pour_long", "Lake_type",
+                                 "Elevation", "Lake_name", "Dis_avg")}
     hl = []
+    hl_extra = []   # (Lake_type: 1 lake, 2 reservoir, 3 controlled lake; surface elevation m; name), as hl
     for rec in r.iterRecords():
         if rec[I["Lake_area"]] >= MIN_AREA:
             hl.append((rec[I["Hylak_id"]], rec[I["Lake_area"]], rec[I["Depth_avg"]], rec[I["Vol_total"]], rec[I["Pour_lat"]], rec[I["Pour_long"]]))
+            hl_extra.append((rec[I["Lake_type"]], rec[I["Elevation"]], (rec[I["Lake_name"]] or "").strip(), max(0.0, rec[I["Dis_avg"]] or 0.0)))
     log(f"{len(hl)} HydroLAKES lakes from {MIN_AREA} km2")
     jobs = defaultdict(list)
     for k, (_, a, _, _, la, lo) in enumerate(hl):
@@ -360,6 +379,7 @@ def main():
 
     # 4. each HydroLAKES lake on the whole lake nearest in area
     g_vol = defaultdict(float); g_area = defaultdict(float); g_lakes = defaultdict(int)
+    g_dis = defaultdict(float)   # (version 2) the largest outflow (Dis_avg, m3/s) of the HydroLAKES lakes on each whole lake
     matched = 0
     matched_set = set()
     unmatched_big = []
@@ -382,10 +402,70 @@ def main():
             continue
         g = best[1]
         g_vol[g] += a * d          # (mean depth over area: the volume as Depth_avg x area, km2 m)
+        g_dis[g] = max(g_dis[g], hl_extra[k][3])
         g_area[g] += a
         g_lakes[g] += 1
         matched += 1
         matched_set.add(k)
+    # 4b (EA-0228): a natural lake from FALLBACK_KM2 left unmatched (its outlet beyond reach of the drawn lake: Onega's Svir,
+    # Great Slave's Mackenzie) goes on the whole lake near its outlet at its level and of its size, if no lake has it yet
+    in_g, in_lat, in_lon, in_lv = [], [], [], []
+    for t in tiles:
+        for i, p in enumerate(per_tile[t]):
+            g = root[offset[t] + i]
+            if p[5] and g_km2[g] >= FALLBACK_KM2 / FALLBACK_RATIO:
+                for la, lo in p[5]:
+                    in_g.append(g); in_lat.append(la); in_lon.append(lo); in_lv.append(p[0])
+    in_g, in_lat, in_lon, in_lv = np.array(in_g, np.int64), np.array(in_lat), np.array(in_lon), np.array(in_lv)
+    index_of = {h[0]: j for j, h in enumerate(hl)}
+    fallback = []
+    for a, la, lo, hid in sorted(unmatched_big, reverse=True):
+        k = index_of[hid]
+        ltype, elev, name, _ = hl_extra[k]
+        if a < FALLBACK_KM2 or ltype == 2:
+            continue
+        cosl = max(0.05, math.cos(math.radians(la)))
+        dlon = (in_lon - lo + 180) % 360 - 180
+        near = np.hypot((in_lat - la) * M_PER_DEG, dlon * M_PER_DEG * cosl) / 1000
+        reach_km = min(FALLBACK_KM, max(10.0, FALLBACK_ROOT_KM * math.sqrt(a)))
+        ok = near <= reach_km
+        best = None
+        for g in np.unique(in_g[ok]).tolist():
+            ratio = g_km2[g] / a
+            # (a whole lake a small lake's outlet already claimed, covering under MIN_COVER of it, still has no depth of
+            # its own: Great Slave's and Onega's were taken so)
+            if g in g_vol and g_area[g] >= MIN_COVER * g_km2[g] or not (1 / FALLBACK_RATIO <= ratio <= FALLBACK_RATIO):
+                continue
+            level_ok = abs(float(in_lv[in_g == g][0]) - elev) <= FALLBACK_LEVEL_M
+            if not (level_ok or a >= FALLBACK_BIG_KM2 and 1 / FALLBACK_BIG_RATIO <= ratio <= FALLBACK_BIG_RATIO):
+                continue
+            dist = float(near[ok & (in_g == g)].min())
+            score = dist / FALLBACK_KM + abs(math.log(ratio))
+            if best is None or score < best[0]:
+                best = (score, g, dist)
+        if best is None:
+            if a >= 5000:
+                # (why a large lake stays unmatched: the whole lakes nearest its outlet whatever their level and size)
+                near_g = {}
+                for j in np.flatnonzero(near <= FALLBACK_KM):
+                    g = int(in_g[j])
+                    if g not in near_g or near[j] < near_g[g][0]:
+                        near_g[g] = (float(near[j]), float(in_lv[j]))
+                why = ", ".join(f"{g_km2[g]:.0f} km2 at {lv:.1f} m {d:.0f} km{' (taken)' if g in g_vol else ''}"
+                                for g, (d, lv) in sorted(near_g.items(), key=lambda e: -g_km2[e[0]])[:4])
+                log(f"  still unmatched: Hylak {hid} {name or '?'} {a:.0f} km2 at {elev} m; near: {why or 'no whole lake'}")
+            continue
+        g = best[1]
+        g_vol[g] += a * hl[k][2]
+        g_dis[g] = max(g_dis[g], hl_extra[k][3])
+        g_area[g] += a
+        g_lakes[g] += 1
+        matched += 1
+        matched_set.add(k)
+        fallback.append((hid, name, a, hl[k][2], g_km2[g], float(in_lv[in_g == g][0]), best[2]))
+    unmatched_big = [u for u in unmatched_big if u[3] not in {f[0] for f in fallback}]
+    for hid, name, a, d, gk, lv, near in fallback:
+        log(f"  matched by level and size: Hylak {hid} {name or '?'} {a:.0f} km2, {d:.1f} m deep, on a whole lake of {gk:.0f} km2 at {lv:.1f} m, {near:.0f} km from its outlet")
     thin = [g for g in g_vol if g_area[g] < MIN_COVER * g_km2[g]]
     log(f"{matched} of {len(hl)} HydroLAKES lakes matched to {len(g_vol)} whole lakes; {len(thin)} of those covered under {MIN_COVER:.0%} by them")
     for size_lo, size_hi in ((1, 10), (10, 100), (100, 1000), (1000, 1e9)):
@@ -407,22 +487,33 @@ def main():
         for i, p in enumerate(per_tile[t]):
             g = root[offset[t] + i]
             if p[5] and (g in g_vol or g_km2[g] >= BATHY_KM2):
-                pts_by_group[g].extend((la, lo, p[0]) for la, lo in p[5])
+                # (EA-0228: each point stands for its piece's area over its points, so the open water outweighs the shore's
+                # small pieces; lake-depths-1.bin weighed every point alike)
+                w = p[1] / len(p[5])
+                pts_by_group[g].extend((la, lo, p[0], w) for la, lo in p[5])
+    unweighted = set()
     for g, pts in pts_by_group.items():
         mean = g_vol[g] / g_area[g] if g in g_vol else 0.0
         if g in g_vol and mean < 10 and g_km2[g] < BATHY_KM2 or len(pts) < 3:
             continue
-        depths = []
-        for la, lo, lv in pts:
+        depths, weights = [], []
+        for la, lo, lv, w in pts:
             rr = min(H - 1, max(0, int((90 - la) * H / 180)))
             cc = min(W - 1, max(0, int((lo + 180) * W / 360)))
             depths.append(lv - float(S[rr, cc]))
-        depths = np.array(depths)
+            weights.append(w)
+        depths, weights = np.array(depths), np.array(weights)
         if np.mean(depths >= 3) >= 0.6:
+            unweighted.add(g)
+        if np.sum(weights * (depths >= 3)) >= 0.6 * np.sum(weights):
             bathy.add(g)
-            etopo_mean[g] = float(np.mean(np.maximum(depths, 0)))
+            etopo_mean[g] = float(np.sum(weights * np.maximum(depths, 0)) / np.sum(weights))
     del S
-    log(f"{len(bathy)} whole lakes with ETOPO's bathymetry ({sum(1 for g in bathy if g not in g_vol)} of them not matched in HydroLAKES)")
+    log(f"{len(bathy)} whole lakes with ETOPO's bathymetry ({sum(1 for g in bathy if g not in g_vol)} of them not matched in HydroLAKES);"
+        f" {len(unweighted)} by lake-depths-1.bin's unweighted test")
+    for g in sorted(bathy ^ unweighted, key=lambda g: -g_km2[g]):
+        la, lo, lv, _ = pts_by_group[g][0]
+        log(f"  {'gains' if g in bathy else 'loses'} ETOPO's bed: {g_km2[g]:9.0f} km2 at {lv:.1f} m, near {la:.2f},{lo:.2f}")
     # the depth each whole lake gets: HydroLAKES' where its lakes cover enough of it, else ETOPO's where it has the bed
     final = {}
     for g in set(g_vol) | bathy:
@@ -462,7 +553,7 @@ def main():
                 continue
             depth_dm = int(round(floor_depth[g] * 10))
             size10 = int(round(g_km2[g] * 1e6 / max(g_shore[g], 1.0) / 10))
-            row.append((i, min(depth_dm, 65535), min(max(size10, 1), 65535), 1 if g in bathy else 0))
+            row.append((i, min(depth_dm, 65535), min(max(size10, 1), 65535), 1 if g in bathy else 0, int(round(g_dis.get(g, 0.0) * 10))))
         if row:
             entries.append((t, row))
     body += varint(len(entries))
@@ -472,9 +563,9 @@ def main():
         body += varint(t - last_t); last_t = t
         body += varint(len(row))
         last_i = 0
-        for i, d, s, f in row:
+        for i, d, s, f, q in row:
             body += varint(i - last_i); last_i = i
-            body += varint(d) + varint(s) + bytes([f])
+            body += varint(d) + varint(s) + bytes([f]) + varint(q)
             count += 1
     raw = open(lakes_path, "rb").read()
     head = b"EMLD" + struct.pack("<iiiq", VERSION, base.tx, base.ty, len(raw)) + hashlib.sha256(raw).digest()

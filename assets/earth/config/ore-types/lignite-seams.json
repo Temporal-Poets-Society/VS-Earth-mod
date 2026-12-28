@@ -1,0 +1,12 @@
+{
+  "says": "Thick young seams of brown coal near the surface.",
+  "map": "coal",
+  "kind": "lignite",
+  "resource": "coal",
+  "ore": "game:ore-lignite-{rock}",
+  "grades": [],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert"],
+  "scattered": {"long": [32, 56], "broad": [26, 46], "tall": [2, 3], "lean": 0, "filled": 1, "top": [3, 20]},
+  "known": {"long": [150, 190], "broad": [120, 150], "tall": [4, 9], "lean": 0, "filled": 1, "top": [3, 60], "apart": 75},
+  "sources": ["USGS open-file reports on North Dakota's and Montana's Fort Union lignite: beds 0.4-18 m, 9-34 m apart (seen in a search excerpt, page not opened)", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

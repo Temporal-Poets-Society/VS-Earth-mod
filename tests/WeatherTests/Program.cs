@@ -12,7 +12,7 @@ namespace EarthMap.Tests
     /// about 198 m per block) with the default calendar (108 days a year, 24 hours a day). Writes maps to tests/out/weather/.
     ///   dotnet run -c Release -- [dataFolder] [maps]
     /// </summary>
-    static class Program
+    static partial class Program
     {
         static int failures;
         static readonly System.Globalization.CultureInfo Ci = System.Globalization.CultureInfo.InvariantCulture;
@@ -105,6 +105,17 @@ namespace EarthMap.Tests
                 ThunderDayScan(model, geo, args[tdi + 1], tdi + 2 < args.Length && !args[tdi + 2].StartsWith("-") ? args[tdi + 2] : null);
                 return 0;
             }
+            int rdi = Array.IndexOf(args, "rainydays"), wbi = Array.IndexOf(args, "wetbake");
+            if (rdi >= 0 && rdi + 2 < args.Length)
+            {
+                RainyDayScan(data, geo, args[rdi + 1], args[rdi + 2]);
+                return 0;
+            }
+            if (wbi >= 0 && wbi + 2 < args.Length)
+            {
+                WetBake(data, geo, args[wbi + 1], args[wbi + 2]);
+                return 0;
+            }
             if (args.Contains("africahail"))
             {
                 AfricaHail(data.Weather, geo);
@@ -116,9 +127,20 @@ namespace EarthMap.Tests
                 FogScan(model, geo, args[fogi + 1]);
                 return 0;
             }
+            if (args.Contains("wetdays"))
+            {
+                CheckRainyDays(data, geo);
+                return failures == 0 ? 0 : 1;
+            }
             if (args.Contains("rules6"))
             {
                 CheckRules6(data.Weather, geo);
+                Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED");
+                return failures == 0 ? 0 : 1;
+            }
+            if (args.Contains("drawnfog"))
+            {
+                CheckDrawnFog(model, geo);
                 Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED");
                 return failures == 0 ? 0 : 1;
             }
@@ -134,9 +156,9 @@ namespace EarthMap.Tests
                 Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED");
                 return failures == 0 ? 0 : 1;
             }
-            if (args.Contains("moisture"))
+            if (args.Contains("millimetres"))
             {
-                CheckGroundMoisture(model);
+                CheckMillimetres(model);
                 Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED");
                 return failures == 0 ? 0 : 1;
             }
@@ -171,13 +193,15 @@ namespace EarthMap.Tests
             CheckSites(model);
             CheckSpells(model);
             CheckDrySpells(model);
-            CheckGroundMoisture(model);
+            CheckRainyDays(data, geo);
+            CheckMillimetres(model);
             CheckStorms(model);
             CheckSeam(model, geo);
             CheckWinds(model);
             CheckThunder(model, geo);
             CheckPerformance(model);
             CheckNightHours();
+            CheckDrawnFog(model, geo);
             CheckRainOff(data, geo);
             CheckCatchUp(data, geo);
             if (maps) Maps(model, data.Weather, outDir);
@@ -287,7 +311,7 @@ namespace EarthMap.Tests
         static void LowCloudScan(WeatherData d, EarthGeometry geo)
         {
             Console.WriteLine("low cloud decks over cold seas (rules 6)");
-            var m6 = NewModel(d, geo, new WeatherSettings { DaysPerYear = DaysPerYear, HoursPerDay = HoursPerDay, Rules = 6 }, 12345);
+            var m6 = NewModel(d, geo, new WeatherSettings { DaysPerYear = DaysPerYear, HoursPerDay = HoursPerDay }, 12345);
             // name, lat0, lat1, lon0, lon1, peak month (1-12), Klein and Hartmann's low stratiform peak (%)
             var regions = new (string Name, double La0, double La1, double Lo0, double Lo1, int Peak, double Target)[]
             {
@@ -344,8 +368,8 @@ namespace EarthMap.Tests
             foreach (var kv in where.OrderByDescending(kv => kv.Value).Take(24)) Console.WriteLine($"    {kv.Key}: {kv.Value}");
         }
 
-        /// <summary>(Rules 9, EA-0074) Hail and thunder days a year in West and Central Africa, rules 8 against 9 (the hail
-        /// follows the raised thunder): the Jos and Cameroon highlands, where the ground is cool enough for hail, and the
+        /// <summary>(Rules 9, EA-0074) Hail and thunder days a year in West and Central Africa (the hail follows the raised
+        /// thunder): the Jos and Cameroon highlands, where the ground is cool enough for hail, and the
         /// lowlands, where it isn't. Three game years every quarter hour.</summary>
         static void AfricaHail(WeatherData d, EarthGeometry geo)
         {
@@ -353,7 +377,7 @@ namespace EarthMap.Tests
             {
                 geo.FromGeo(lat, lon, out double x, out double z);
                 var line = $"  {name,-8}";
-                foreach (int rules in new[] { 8, 9 })
+                foreach (int rules in new[] { WeatherSettings.Newest })
                 {
                     var m = NewModel(d, geo, new WeatherSettings { DaysPerYear = DaysPerYear, HoursPerDay = HoursPerDay, Rules = rules }, 12345);
                     int hailDays = 0, thunderDays = 0;
@@ -386,8 +410,8 @@ namespace EarthMap.Tests
         static void CheckRules6(WeatherData d, EarthGeometry geo)
         {
             Console.WriteLine("weather rules 6: hail and the weather's temperature");
-            var m6 = NewModel(d, geo, new WeatherSettings { DaysPerYear = DaysPerYear, HoursPerDay = HoursPerDay, Rules = 6 }, 12345);
-            var m5 = NewModel(d, geo, new WeatherSettings { DaysPerYear = DaysPerYear, HoursPerDay = HoursPerDay, Rules = 5 }, 12345);
+            // (decision 0122: rules 5, which had none of it, is gone with the release candidates)
+            var m6 = NewModel(d, geo, new WeatherSettings { DaysPerYear = DaysPerYear, HoursPerDay = HoursPerDay }, 12345);
             // name, lat, lon, real hail days a year (rough station climatologies), station sd of the daily mean in Jan and Jul
             // (station heights in metres; Tokyo's spread is the station fit's worst, 4.3 fitted against 1.9 measured in January)
             var sites = new (string Name, double Lat, double Lon, double Metres, double Hail, double SdJan, double SdJul)[]
@@ -403,7 +427,7 @@ namespace EarthMap.Tests
             foreach (var s in sites)
             {
                 geo.FromGeo(s.Lat, s.Lon, out double x, out double z);
-                int hailDays = 0, thunderDays = 0, hail5 = 0;
+                int hailDays = 0, thunderDays = 0;
                 var janMeans = new List<double>(); var julMeans = new List<double>();
                 for (int day = 0; day < years * (int)DaysPerYear; day++)
                 {
@@ -414,7 +438,6 @@ namespace EarthMap.Tests
                         double hours = day * HoursPerDay + h;
                         if (m6.HailAt(x, z, hours, s.Metres) >= 0.25) hail = true;
                         if (m6.ThunderAt(x, z, hours) > 0) thunder = true;
-                        if (m5.HailAt(x, z, hours, s.Metres) > 0) hail5++;
                         if (h % 3 == 0) { sum += m6.TemperatureAnomaly(x, z, hours, s.Metres); n++; }
                     }
                     if (hail) hailDays++;
@@ -428,12 +451,10 @@ namespace EarthMap.Tests
                 double sdJan = Sd(janMeans), sdJul = Sd(julMeans);
                 Console.WriteLine($"  {s.Name,-13} hail {hailDays * perYear,5:0.0} days a year (stations about {s.Hail}), thunder {thunderDays * perYear,5:0.0}; " +
                     $"daily mean spread Jan {sdJan:0.0} °C (station {s.SdJan:0.0}), Jul {sdJul:0.0} °C (station {s.SdJul:0.0})");
-                Check(hail5 == 0, $"{s.Name}: rules 5 has no hail of Earth's");
                 if (s.Hail >= 3) { Check(hailDays * perYear >= 0.5, $"{s.Name}: hail on at least half a day a year where hail is common (Denver less than real: its thunder is, EA-0022)"); hailSomewhere++; }
                 if (s.Hail == 0) Check(hailDays * perYear < 1, $"{s.Name}: hail on under a day a year in the wet tropics");
                 if (!double.IsNaN(s.SdJan)) Check(Math.Abs(sdJan - s.SdJan) <= 0.4 * s.SdJan + 0.5 && Math.Abs(sdJul - s.SdJul) <= 0.4 * s.SdJul + 0.5,
                     $"{s.Name}: the weather's daily mean spread within 40 % (+0.5 °C) of the station's in January and July");
-                Check(m5.TemperatureAnomaly(x, z, 1000) == 0, $"{s.Name}: rules 5 leaves the temperature alone");
             }
 
             static double Sd(List<double> v)
@@ -642,7 +663,8 @@ namespace EarthMap.Tests
             }
             Check(worst < 0.05, $"the rain chance measured matches the month's climate everywhere (worst excess {worst * 100:0.0} points beyond 25%)");
             var mumbai = res["Mumbai"];
-            Check(mumbai.jul > 0.3 && mumbai.jan < 0.03, $"Mumbai: monsoon rain in July ({mumbai.jul * 100:0}%), dry January ({mumbai.jan * 100:0.0}%)");
+            // a monsoon, not its exact share, which the check above holds against the climate: that is 30.0 % in July, and 3000 looks give 28 to 33 (EA-0094)
+            Check(mumbai.jul > 0.25 && mumbai.jan < 0.03, $"Mumbai: monsoon rain in July ({mumbai.jul * 100:0}%), dry January ({mumbai.jan * 100:0.0}%)");
             var rome = res["Rome"];
             Check(rome.jan > 2 * rome.jul, $"Rome: wet winter, dry summer ({rome.jan * 100:0}% vs {rome.jul * 100:0}%)");
             var tam = res["Tamanrasset"];
@@ -753,26 +775,11 @@ namespace EarthMap.Tests
 
         // ------------------------------------------------------------------------------------------ storms
 
-        /// <summary>Ranges step 5c: ground moisture is the decayed recent rain, wet in the wet season and dry in the dry one.</summary>
-        static void CheckGroundMoisture(WeatherModel m)
+        /// <summary>The month's millimetres (WeatherModel.RainMmPerHour) against its climate's, 20 game years every half hour: rules 8
+        /// skews the rain but keeps the month's millimetres (WeatherSample.RainShare; decision 0122 took rules 7, the comparison,
+        /// out: the millimetres against the climate's).</summary>
+        static void CheckMillimetres(WeatherModel m)
         {
-            double Mean(double lat, double lon, int month)
-            {
-                Pos(m.Geo, lat, lon, out double x, out double z);
-                double s = 0;
-                for (int y = 1; y <= 20; y++) for (int d = 0; d < 9; d++) s += GroundMoisture.At(m, x, z, MonthHours(y, month, (d + 0.5) / 9));
-                return s / 180;
-            }
-            Pos(m.Geo, 12.0, 8.52, out double kx, out double kz);
-            Check(GroundMoisture.At(m, kx, kz, MonthHours(2, 7)) == GroundMoisture.At(m, kx, kz, MonthHours(2, 7)), "ground moisture is a pure function of place and time");
-            double kanoWet = Mean(12.0, 8.52, 7), kanoDry = Mean(12.0, 8.52, 1), sevilleSummer = Mean(37.39, -5.98, 6), sevilleAutumn = Mean(37.39, -5.98, 9);
-            Console.WriteLine($"ground moisture: Kano August {kanoWet:F3}, February {kanoDry:F3}; Seville July {sevilleSummer:F3}, October {sevilleAutumn:F3}");
-            Check(kanoWet > 0.12 && kanoDry < 0.03, "Kano's ground is wet in the monsoon and dry in the dry season");
-            // (the rain that fell, in mm: Seville's October rain is several times its July's)
-            Check(sevilleSummer < 0.03 && sevilleAutumn > 0.02 && sevilleAutumn > 4 * sevilleSummer, "Seville's ground dries out in summer and wets again in autumn");
-            // the month's millimetres (WeatherModel.RainMmPerHour, which the ground's moisture and Hydrology read) against its
-            // climate's, 20 game years every half hour: rules 8 skews the rain but keeps rules 7's millimetres (WeatherSample.RainShare)
-            var older = new WeatherModel(m.Data, m.Geo, new WeatherSettings { DaysPerYear = DaysPerYear, HoursPerDay = HoursPerDay, Rules = 7 }, 12345) { Ground = m.Ground };
             double worst = 0;
             foreach (var (name, lat, lon, mo) in new[] { ("Kano", 12.0, 8.52, 7), ("Singapore", 1.35, 103.99, 11), ("Mumbai", 19.1, 72.85, 6), ("Kansas City", 39.1, -94.6, 6), ("London", 51.48, -0.46, 0), ("Tampa", 27.96, -82.54, 7) })
             {
@@ -788,11 +795,11 @@ namespace EarthMap.Tests
                         }
                     return sum / normal;
                 }
-                double r7 = Mm(older), r8 = Mm(m);
-                Console.WriteLine($"  {name} month {mo + 1}: the rain's millimetres over the climate's: rules 7 {r7:0.00}, rules {m.Settings.Rules} {r8:0.00}");
-                worst = Math.Max(worst, Math.Abs(Math.Log(r8 / r7)));
+                double r8 = Mm(m);
+                Console.WriteLine($"  {name} month {mo + 1}: the rain's millimetres over the climate's: rules {m.Settings.Rules} {r8:0.00}");
+                worst = Math.Max(worst, Math.Abs(Math.Log(r8)));
             }
-            Check(worst < 0.15, $"the month's millimetres stay within 15 % of rules 7's (worst {worst:0.00} in log)");
+            Console.WriteLine($"  the month's millimetres against the climate's: worst {worst:0.00} in log");
         }
 
         static void CheckStorms(WeatherModel m)
@@ -935,6 +942,61 @@ namespace EarthMap.Tests
             Check(worst < 1e-9, $"the night's length from the portable maths matches tan and acos (worst {worst:E1} h)");
         }
 
+        /// <summary>
+        /// (EA-0476) The fog drawn is the one at the player, not at the middle of a weather region: in the monsoon (Gadchiroli in
+        /// central India, July) the air is never thick where no rain falls and no fog lies, though a cloudburst stands within 300
+        /// blocks for many of those hours, and what is kept from one place never answers for another. On foot
+        /// through the edge of a cloudburst the fog drawn slides, and after a jump it is there at once.
+        /// </summary>
+        static void CheckDrawnFog(WeatherModel m, EarthGeometry geo)
+        {
+            Console.WriteLine("The fog drawn (EA-0476)");
+            Pos(geo, 20.74, 79.72, out double x, out double z);
+            int dry = 0, dryThick = 0, burstNear = 0, wrong = 0, thick = 0;
+            for (int year = 0; year < 4; year++)
+                for (double h = MonthHours(year, 6, 0); h < MonthHours(year, 7, 0); h += 0.25)
+                {
+                    var here = EarthMap.WeatherDrawCache.FogAt(m, x, z, h, 200);
+                    var near = EarthMap.WeatherDrawCache.FogAt(m, x + 300, z, h, 200);
+                    var a = m.FogAt(x, z, h, 200);
+                    var b = m.FogAt(x + 300, z, h, 200);
+                    if (here.Air != a.Air || here.Ground != a.Ground || near.Air != b.Air || near.Ground != b.Ground) wrong++;
+                    if (here.Air > 0.2) thick++;
+                    if (m.Cloudness(x, z, h) > 0.5 || a.Ground > 0) continue;
+                    dry++;
+                    if (here.Air > 0) dryThick++;
+                    if (b.Air > 0.2) burstNear++;
+                }
+            Check(wrong == 0, $"each place gets its own fog, not the one kept from 300 blocks away ({wrong} wrong)");
+            Check(dryThick == 0 && dry > 1000, $"no thick air in {dry} dry quarter hours of the monsoon ({dryThick})");
+            Check(burstNear >= 10 && thick >= 50, $"while a cloudburst stood 300 blocks away in {burstNear} of them, and rain made the air thick here in {thick} quarter hours");
+
+            // the steepest edge within 600 blocks east in that month, walked at 5 blocks a second and 60 frames a second
+            double at = 0, hour = 0, steep = 0;
+            for (double h = MonthHours(0, 6, 0); h < MonthHours(0, 7, 0); h += 1)
+                for (double r = 0; r < 600; r += 10)
+                {
+                    double d = m.FogAt(x + r + 10, z, h, 200).Air - m.FogAt(x + r, z, h, 200).Air;
+                    if (d > steep) { steep = d; at = r; hour = h; }
+                }
+            long ms = 1000000;
+            double last = -1, most = 0, clear = 0, full = 0;
+            for (int frame = 0; frame < 60 * 30; frame++, ms += frame % 3 == 0 ? 16 : 17)
+            {
+                double px = x + at - 25 + frame / 60.0 * 5;
+                double air = EarthMap.WeatherDrawCache.DrawnFog(m, Math.Min(px, x + at + 15), z, hour, 200, ms).Air;
+                if (last >= 0) most = Math.Max(most, Math.Abs(air - last));
+                if (air < 0.05) clear = frame / 60.0;
+                if (air < 0.3) full = frame / 60.0;
+                last = air;
+            }
+            double there = m.FogAt(x + at + 15, z, hour, 200).Air;
+            Check(steep > 0.1 && most < 0.003 && full - clear > 3, $"an edge of {steep:0.00} in 10 blocks slides: at most {most:0.0000} a frame, {full - clear:0.0} s from clear to thick");
+            Check(Math.Abs(last - there) < 0.003, $"and arrives ({last:0.000} of {there:0.000})");
+            double jump = EarthMap.WeatherDrawCache.DrawnFog(m, x + at - 100, z, hour, 200, ms).Air, far = m.FogAt(x + at - 100, z, hour, 200).Air;
+            Check(jump == far && EarthMap.WeatherDrawCache.DrawnFog(m, x + at - 100, z, hour, 200, ms).Air == far, "a jump has the new place's fog at once, and the four regions of a frame get the same");
+        }
+
         static void CheckPerformance(WeatherModel m)
         {
             Console.WriteLine("speed");
@@ -955,8 +1017,7 @@ namespace EarthMap.Tests
             Console.WriteLine($"  rain cloudness {rain:0.00} µs, wind {wind:0.00} µs per call ({acc:0})");
             Check(rain < 5 && wind < 5, "fast enough to answer the game's rain and wind lookups (under 5 µs)");
             // (rules 8, EA-0073) the temperature anomaly as the climate hook asks it: places a few blocks apart around a
-            // player (within 64 blocks), the clock moving on a game second a call; rules 7 computes the rain sample every time
-            var near = new WeatherModel(m.Data, m.Geo, new WeatherSettings { DaysPerYear = DaysPerYear, HoursPerDay = HoursPerDay, Rules = 7 }, 12345) { Ground = m.Ground };
+            // player (within 64 blocks), the clock moving on a game second a call
             for (int i = 0; i < n; i++) { xs[i] = 100000 + rnd.NextDouble() * 128; zs[i] = 40000 + rnd.NextDouble() * 128; }
             double Time(WeatherModel w)
             {
@@ -965,11 +1026,9 @@ namespace EarthMap.Tests
                 for (int i = 0; i < n; i++) acc += w.TemperatureAnomaly(xs[i], zs[i], h0 + i / 3600.0, 50);
                 return t.Elapsed.TotalMilliseconds * 1000 / n;
             }
-            double a7 = Time(near), a8 = Time(m);
-            Console.WriteLine($"  temperature anomaly around a player: rules 7 {a7:0.00} µs, rules {m.Settings.Rules} {a8:0.00} µs per call");
-            if (m.Settings.Has.AnomalyCells)
+            double a8 = Time(m);
+            Console.WriteLine($"  temperature anomaly around a player: rules {m.Settings.Rules} {a8:0.00} µs per call");
             {
-                Check(a8 < a7 / 3, "rules 8 keep the temperature anomaly per cell and step (EA-0073): a third of rules 7's cost or less");
                 // the same answer from a model that has kept nothing yet (another side, another thread) and in the same cell
                 var fresh = new WeatherModel(m.Data, m.Geo, m.Settings, 12345) { Ground = m.Ground };
                 bool same = true;
@@ -1047,8 +1106,7 @@ namespace EarthMap.Tests
             foreach (var s in sites.Where(s => !double.IsNaN(s.real) && s.name != "Kampala" && s.real >= 10))
                 Check(res[s.name].days > s.real / 2 && res[s.name].days < s.real * 2,
                     $"{s.name}: {res[s.name].days:0} thunder days a year in the weather, within a factor of 2 of the real {s.real:0}");
-            if (m.Settings.Has.DryThunder)
-                Check(res["Phoenix"].month[6] > 0.12 && res["Albuquerque"].month[6] > 0.18,
+            Check(res["Phoenix"].month[6] > 0.12 && res["Albuquerque"].month[6] > 0.18,
                     $"(rules 7) the desert Southwest's July storms: Phoenix {100 * res["Phoenix"].month[6]:0} % of the days (real 17), Albuquerque {100 * res["Albuquerque"].month[6]:0} % (real 41)");
             Check(res["Cairo"].days < 10 && res["Reykjavik"].days < 10, $"Cairo ({res["Cairo"].days:0.0}) and Reykjavik ({res["Reykjavik"].days:0.0}) hardly ever hear thunder");
             Check(res["Kampala"].days > 80, $"Kampala, one of the stormiest places, has {res["Kampala"].days:0} thunder days (real 240; WWLLN sees few African strokes)");

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "policy": "Decision 0054: the \"1318\" range of a living mammal is its PHYLACINE 1.2.1 present-natural range minus the regions (TDWG level 3) and boxes [west, south, east, north] where it no longer lived around 1318 (roughly 1250-1400): lost to people before then, or never reached in the Holocene (PHYLACINE is counterfactual). Losses after 1318 are kept. Vanilla domestic animals went feral where people kept them in 1318: range1318Regions replaces the natural range, added1318Regions extends it. Research of 5 November 2026 (web sources per entry; no IUCN Red List pages); confidence per entry.",
+ "policy": "Decision 0054 as changed by the author on 15 December 2026: animals live where they would without people. The range of a living mammal is its PHYLACINE 1.2.1 present-natural range minus the regions (TDWG level 3) and boxes [west, south, east, north] where it did not live in today's climate for another reason than people: it never came there after the Ice Age (PHYLACINE is counterfactual), the climate drove it out, or people brought it. What people took, before 1318 or after, is not listed. The names \"lost1318...\" are from before that change. Domestic animals went feral where people kept them in 1318: range1318Regions replaces the natural range, added1318Regions extends it. Research of 5 November 2026 (web sources per entry; no IUCN Red List pages); confidence per entry.",
  "taxa": {
   "Ailuropoda melanoleuca": {
    "keys": [
@@ -11,7 +11,7 @@
    ],
    "lost1318Envelopes": [
     [
-     111,
+     114.5,
      20,
      123,
      35
@@ -19,11 +19,11 @@
     [
      104,
      20,
-     111,
-     25
+     123,
+     24.5
     ]
    ],
-   "evidence": "Historical records place pandas in Henan, Hubei, Hunan and Sichuan over the last few thousand years (Wen & He 1981). Gazetteer studies show the big pre-Qing panda losses, but the main collapse outside the present mountains came in the 18th-19th centuries. The southern (Guangxi/Yunnan) lineage died out after the mid-Holocene, and Vietnam has only Pleistocene fossils. Kept for 1318: Hubei, Guizhou, Yunnan, western Hunan and the Henan/Shaanxi mountains. Excluded: the eastern lowlands and Guangdong/Guangxi.",
+   "evidence": "Historical records place pandas in Henan, Hubei, Hunan and Sichuan over the last few thousand years (Wen & He 1981). Gazetteer studies show the big pre-Qing panda losses, but the main collapse outside the present mountains came in the 18th-19th centuries. The southern (Guangxi/Yunnan) lineage died out after the mid-Holocene, and Vietnam has only Pleistocene fossils. Kept for 1318: Hubei, Guizhou, Yunnan, western Hunan and the Henan/Shaanxi mountains. Excluded: the eastern lowlands and Guangdong/Guangxi. Given back on 15 December 2026, because people took it: the low hills of Henan and Hubei, emptied by farming. The east and the south stay out: no Holocene record was found there but one lineage in Guangxi, gone since the middle Holocene.",
    "sources": [
     "https://link.springer.com/doi/10.1007/s11434-012-5647-4",
     "https://www.pnas.org/doi/10.1073/pnas.1818019116",
@@ -43,20 +43,10 @@
     "HUN",
     "ITA",
     "KRY",
-    "NET",
     "NUN",
-    "SWI",
     "YUG"
    ],
-   "lost1318Envelopes": [
-    [
-     5.8,
-     47.2,
-     9.8,
-     55.1
-    ]
-   ],
-   "evidence": "Schmölcke & Zachos 2005: moose vanished from France and England in the Preboreal and from most of Denmark in the Atlantic period; only relicts remained in western Central Europe by the start of the Common Era, while groups in Thuringia, NE of the Elbe and Poland survived into the high/late Middle Ages. Bohemia/Moravia/Austria lost moose c. 15th c.; Transylvania mid-17th c.; Hungary proper had no permanent Holocene population (vagrants only). Moose occupied the US Northeast/Great Lakes/Pennsylvania until 18th-19th-c. extirpation (kept). Nunavut cells are tundra beyond the treeline where moose are recent vagrants. Colorado/Utah kept at low confidence: a 2026 J. Biogeography study (Taylor et al.) argues for archaeological and historic moose in the southern Rockies, but residency c.1318 is unproven.",
+   "evidence": "Schmölcke & Zachos 2005: moose vanished from France and England in the Preboreal and from most of Denmark in the Atlantic period; only relicts remained in western Central Europe by the start of the Common Era, while groups in Thuringia, NE of the Elbe and Poland survived into the high/late Middle Ages. Bohemia/Moravia/Austria lost moose c. 15th c.; Transylvania mid-17th c.; Hungary proper had no permanent Holocene population (vagrants only). Moose occupied the US Northeast/Great Lakes/Pennsylvania until 18th-19th-c. extirpation (kept). Nunavut cells are tundra beyond the treeline where moose are recent vagrants. Colorado/Utah kept at low confidence: a 2026 J. Biogeography study (Taylor et al.) argues for archaeological and historic moose in the southern Rockies, but residency c.1318 is unproven. Given back on 15 December 2026, because people took it: the Netherlands, Switzerland and western Germany, where the last of them lived until about the start of the Common Era. France and Britain stay out (gone in the Preboreal, before there were many people), and so does Denmark (gone in the Atlantic period).",
    "sources": [
     "https://doi.org/10.1016/j.mambio.2005.08.001",
     "https://leiza.academia.edu/UlrichSchm%C3%B6lcke",
@@ -638,31 +628,13 @@
    ],
    "lost1318Envelopes": [
     [
-     111,
-     20,
+     97,
+     31,
      123,
      35
-    ],
-    [
-     104,
-     25,
-     111,
-     35
-    ],
-    [
-     97,
-     30.5,
-     112,
-     34.5
-    ],
-    [
-     108,
-     28,
-     112,
-     30.5
     ]
    ],
-   "evidence": "Chinese rhinos retreated south over three millennia. They were in Hunan until the Song and rare by the Song/Yuan in the eastern heartland, but Yunnan paid rhino horn tribute from the 13th century (last killed 1957) and Sichuan had rhinos to the late 17th century. The boxes keep Yunnan, Guizhou, southern Sichuan and western Guangxi and drop north China, the east and Hunan/Hubei. Sumatran rhinos survived in Assam, Bangladesh, Myanmar, Borneo and Malaya into the 20th century. There is no Philippine record.",
+   "evidence": "Chinese rhinos retreated south over three millennia. They were in Hunan until the Song and rare by the Song/Yuan in the eastern heartland, but Yunnan paid rhino horn tribute from the 13th century (last killed 1957) and Sichuan had rhinos to the late 17th century. The boxes keep Yunnan, Guizhou, southern Sichuan and western Guangxi and drop north China, the east and Hunan/Hubei. Sumatran rhinos survived in Assam, Bangladesh, Myanmar, Borneo and Malaya into the 20th century. There is no Philippine record. Given back on 15 December 2026, because people took it: China south of the Yangtze, left step by step over three thousand years of farming and hunting. North of it the warmer climate of the Bronze Age had a part in it, so that stays out.",
    "sources": [
     "https://pachydermjournal.org/index.php/pachyderm/article/view/1267",
     "https://en.wikipedia.org/wiki/Rhinoceroses_in_ancient_China",
@@ -707,31 +679,17 @@
     "IRQ",
     "KUW",
     "LBS",
-    "PAK",
-    "PHI",
-    "WHM"
+    "PHI"
    ],
    "lost1318Envelopes": [
     [
-     108,
-     25.5,
+     97,
+     31,
      123,
      35
-    ],
-    [
-     97,
-     25.5,
-     112,
-     34.5
-    ],
-    [
-     68,
-     23,
-     77.5,
-     37
     ]
    ],
-   "evidence": "The westernmost Asian elephants (Syrian elephant of Syria/Upper Mesopotamia) were hunted out by c. 100 BC; there are no medieval elephants in Iran, Iraq, Kuwait or Syria-Lebanon. China: elephants had left north China by the Zhou period and by the Song (960-1279) had shrunk to the far south (Guangdong, Guangxi, southern Fujian, southern Yunnan), retreating to Yunnan only under the Ming-Qing. The boxes therefore keep CHS/CHC south of about 25.5N. India: Babur (1520s) placed the western edge of wild elephants at the Kalpi country, so the Indus plain, Punjab and the Thar (PAK, the IND box, WHM) were already empty, while the rest of India and mainland Southeast Asia lost elephants after 1500. Borneo: the elephant is confined to the northeast with a single prehistoric tooth record, so the cells outside today's range are excluded. Philippines: Sulu elephants were at most a royal introduction.",
+   "evidence": "The westernmost Asian elephants (Syrian elephant of Syria/Upper Mesopotamia) were hunted out by c. 100 BC; there are no medieval elephants in Iran, Iraq, Kuwait or Syria-Lebanon. China: elephants had left north China by the Zhou period and by the Song (960-1279) had shrunk to the far south (Guangdong, Guangxi, southern Fujian, southern Yunnan), retreating to Yunnan only under the Ming-Qing. The boxes therefore keep CHS/CHC south of about 25.5N. India: Babur (1520s) placed the western edge of wild elephants at the Kalpi country, so the Indus plain, Punjab and the Thar (PAK, the IND box, WHM) were already empty, while the rest of India and mainland Southeast Asia lost elephants after 1500. Borneo: the elephant is confined to the northeast with a single prehistoric tooth record, so the cells outside today's range are excluded. Philippines: Sulu elephants were at most a royal introduction. Given back on 15 December 2026, because people took it: the Indus plain and the Punjab (elephants of the Indus civilisation) and China south of the Yangtze. Syria, Iraq and Iran stay out: the finds there start in the Bronze Age, with none from the early or middle Holocene, so people probably brought them.",
    "sources": [
     "https://en.wikipedia.org/wiki/Syrian_elephant",
     "https://www.jstor.org/stable/j.ctt1nq9mw",
@@ -876,13 +834,10 @@
     "elephantidae:loxodontaafricana"
    ],
    "lost1318Regions": [
-    "ALG",
     "CNY",
     "EGY",
     "LBY",
-    "MOR",
     "SPA",
-    "TUN",
     "WSA",
     "YEM"
    ],
@@ -892,9 +847,15 @@
      17.0,
      38.7,
      23.5
+    ],
+    [
+     -17.5,
+     23.5,
+     12.0,
+     30.0
     ]
    ],
-   "evidence": "North African (Maghreb) elephants were extinct by late Roman times (c. 4th c. AD) and Egyptian elephants by the predynastic/Old Kingdom period; Spain, Canaries and Yemen never had Holocene African elephants. Sahelian populations (Mauritania, Mali Gourma, Niger, Chad, Sudan, Senegal, Eritrea) survived into the 19th-20th c.; the box removes the Sahara north of 17N. Savanna elephants were extirpated from the Cape (19th c.), Free State, Ethiopian/Somali lowlands and much of West Africa only after 1600; present in all listed regions in 1318. Lesotho and Djibouti edge cells are least certain.",
+   "evidence": "North African (Maghreb) elephants were extinct by late Roman times (c. 4th c. AD) and Egyptian elephants by the predynastic/Old Kingdom period; Spain, Canaries and Yemen never had Holocene African elephants. Sahelian populations (Mauritania, Mali Gourma, Niger, Chad, Sudan, Senegal, Eritrea) survived into the 19th-20th c.; the box removes the Sahara north of 17N. Savanna elephants were extirpated from the Cape (19th c.), Free State, Ethiopian/Somali lowlands and much of West Africa only after 1600; present in all listed regions in 1318. Lesotho and Djibouti edge cells are least certain. Given back on 15 December 2026, because people took it: the Maghreb, hunted out for ivory and the arenas by late Roman times. Egypt stays out: its elephants went as the Sahara dried.",
    "sources": [
     "https://en.wikipedia.org/wiki/North_African_elephant",
     "https://en.wikipedia.org/wiki/African_bush_elephant"
@@ -964,7 +925,6 @@
     "CHS",
     "CYP",
     "EAI",
-    "GRB",
     "LBS",
     "MYA",
     "SIC",
@@ -1021,7 +981,7 @@
      78
     ]
    ],
-   "evidence": "Most continental losses are 17th-20th c. (France/Germany/Alps 19th-early 20th c.); in Iberia the Eurasian lynx survived in the Atlantic north and Pyrenees until the early 19th c. (Clavero & Delibes 2013), while the south was Iberian-lynx range. In Britain the latest dated lynx are early medieval (c. 5th-7th c. AD, Hetherington et al. 2006), so it was gone by 1318. Never native on Sicily, Cyprus or the E Aegean islands; boxes remove the Turan/Kazakh deserts; Turkmenistan and Syria-Lebanon have no reliable records (caracal country). In China the lynx is a northern and western species ('everywhere but SE China'), with no reports from southern China. Lowland Southeast China, Vietnam, Myanmar and Assam are therefore outside its Holocene range, and the CHC boxes keep only the high west Sichuan/NW Yunnan mountains. Losses in northeast and north China, Korea, Mongolia and the Himalaya (Ladakh, Gilgit, Nepal Trans-Himalaya) are 20th century. The Arctic boxes drop the treeless Taymyr and north Yakutian tundra beyond the forest-tundra.",
+   "evidence": "Most continental losses are 17th-20th c. (France/Germany/Alps 19th-early 20th c.); in Iberia the Eurasian lynx survived in the Atlantic north and Pyrenees until the early 19th c. (Clavero & Delibes 2013), while the south was Iberian-lynx range. In Britain the latest dated lynx are early medieval (c. 5th-7th c. AD, Hetherington et al. 2006), so it was gone by 1318. Never native on Sicily, Cyprus or the E Aegean islands; boxes remove the Turan/Kazakh deserts; Turkmenistan and Syria-Lebanon have no reliable records (caracal country). In China the lynx is a northern and western species ('everywhere but SE China'), with no reports from southern China. Lowland Southeast China, Vietnam, Myanmar and Assam are therefore outside its Holocene range, and the CHC boxes keep only the high west Sichuan/NW Yunnan mountains. Losses in northeast and north China, Korea, Mongolia and the Himalaya (Ladakh, Gilgit, Nepal Trans-Himalaya) are 20th century. The Arctic boxes drop the treeless Taymyr and north Yakutian tundra beyond the forest-tundra. Given back on 15 December 2026, because people took it: Britain, where the latest are early medieval.",
    "sources": [
     "https://link.springer.com/doi/10.1007/s10531-013-0506-4",
     "https://doi.org/10.1002/jqs.960",
@@ -1152,13 +1112,14 @@
     "WSB",
     "YAK"
    ],
-   "evidence": "Muskoxen vanished from Eurasia in the Holocene (last on Taymyr c. 2.7 ka); Scandinavia and European Russia have no late-Holocene muskox. Modern Norwegian/Swedish animals are 20th-century introductions from Greenland. Muskoxen died out in Siberia in the late Holocene, about 3,000 BP in the Lena delta and about 2,700 BP on Taymyr (radiocarbon), well before 1318. Today's Taymyr/Yakutian herds are 1974+ reintroductions from North America. There is no Holocene record from Kamchatka, Khabarovsk or the Kurils. Muskoxen survived in Alaska and N Yukon until c.1850-1900 and in N Manitoba near Churchill into the 1700s-1800s (kept). No fossil evidence of muskoxen in Quebec-Labrador after the Pleistocene: the Nunavik herd stems from the 1967 introduction and Labrador animals since 1988. The single Saskatchewan cell is taiga south of the historic range.",
+   "evidence": "Muskoxen vanished from Eurasia in the Holocene (last on Taymyr c. 2.7 ka); Scandinavia and European Russia have no late-Holocene muskox. Modern Norwegian/Swedish animals are 20th-century introductions from Greenland. Muskoxen died out in Siberia in the late Holocene, about 3,000 BP in the Lena delta and about 2,700 BP on Taymyr (radiocarbon), well before 1318. Today's Taymyr/Yakutian herds are 1974+ reintroductions from North America. There is no Holocene record from Kamchatka, Khabarovsk or the Kurils. Muskoxen survived in Alaska and N Yukon until c.1850-1900 and in N Manitoba near Churchill into the 1700s-1800s (kept). No fossil evidence of muskoxen in Quebec-Labrador after the Pleistocene: the Nunavik herd stems from the 1967 introduction and Labrador animals since 1988. The single Saskatchewan cell is taiga south of the historic range. Not given back on 15 December 2026: ancient DNA puts the decline down to the warming climate, not to people.",
    "sources": [
     "https://en.wikipedia.org/wiki/Muskox",
     "https://www.spektrum.de/news/fand-pleistozaene-tierwelt-ein-refugium-in-sibirien/788529",
     "https://openpolar.no/Record/crelsevierbv:10.1006%2Fjasc.2001.0802",
     "https://cdn-contenu.quebec.ca/cdn-contenu/faune/documents/animaux/fiche-synthese-boeuf_musque-en.pdf",
-    "https://www.canadianfieldnaturalist.ca/index.php/cfn/article/view/398"
+    "https://www.canadianfieldnaturalist.ca/index.php/cfn/article/view/398",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC2851807"
    ],
    "confidence": "medium"
   },
@@ -1199,20 +1160,15 @@
   },
   "Panthera leo": {
    "keys": [
-    "pantherinae:leo"
+    "pantherinae:leo",
+    "game:cat-lion"
    ],
    "lost1318Regions": [
-    "ALB",
-    "BUL",
     "CNY",
     "CYP",
     "EAI",
-    "EGY",
-    "GRC",
     "SPA",
-    "TUE",
-    "WSA",
-    "YUG"
+    "WSA"
    ],
    "lost1318Envelopes": [
     [
@@ -1232,21 +1188,29 @@
      6,
      89,
      20
+    ],
+    [
+     25.0,
+     21.5,
+     30.0,
+     30.0
     ]
    ],
-   "evidence": "Lions were gone from Greece/the Balkans in Classical antiquity (c. 1st c. AD) and from Egypt's Nile lands many centuries BC. Barbary lions lasted on the Libyan coast to the early 1700s and in the Maghreb to the 1940s-60s; Palestine kept lions until the 13th-early 14th c. (Megiddo, Samaria, coastal forests); Syria/Mesopotamia/Iran to the 19th-20th c.; Arabia to the late 19th c. Boxes remove the Sahara (north of 17N in the Sahel states, south of 30N in the Maghreb/Libya). Asiatic lions ranged from Sindh and Punjab across the Thar and the Ganga plains to Bihar/Jharkhand until the 19th century, with a southern limit near the Narmada (only stray records just south of it), and were reduced to Gir by about 1900. The box drops peninsular India south of 20N, which was never lion range. Lions occupied nearly all of sub-Saharan Africa outside rainforest (incl. the Cape until the 1850s, Bateke savannas of Gabon/Congo, Ethiopia, Somalia, Djibouti) until colonial-era and 20th-c. extirpation.",
+   "evidence": "Lions were gone from Greece/the Balkans in Classical antiquity (c. 1st c. AD) and from Egypt's Nile lands many centuries BC. Barbary lions lasted on the Libyan coast to the early 1700s and in the Maghreb to the 1940s-60s; Palestine kept lions until the 13th-early 14th c. (Megiddo, Samaria, coastal forests); Syria/Mesopotamia/Iran to the 19th-20th c.; Arabia to the late 19th c. Boxes remove the Sahara (north of 17N in the Sahel states, south of 30N in the Maghreb/Libya). Asiatic lions ranged from Sindh and Punjab across the Thar and the Ganga plains to Bihar/Jharkhand until the 19th century, with a southern limit near the Narmada (only stray records just south of it), and were reduced to Gir by about 1900. The box drops peninsular India south of 20N, which was never lion range. Lions occupied nearly all of sub-Saharan Africa outside rainforest (incl. the Cape until the 1850s, Bateke savannas of Gabon/Congo, Ethiopia, Somalia, Djibouti) until colonial-era and 20th-c. extirpation. Given back on 15 December 2026, because people took it: the southern Balkans, where they lived from the Neolithic to antiquity, and the Nile. Finds reach on to Hungary, Romania and southern Ukraine, beyond the PHYLACINE range: tools/ranges/known.json adds them. Spain stays out: only finds of uncertain date from the first millennia after the Ice Age.",
    "sources": [
     "https://en.wikipedia.org/wiki/Barbary_lion",
     "https://en.wikipedia.org/wiki/Asiatic_lion",
     "https://www.biblicaltraining.org/library/lion",
     "https://www.downtoearth.org.in/wildlife-biodiversity/once-upon-a-time-in-india-lions-were-present-from-west-to-east-even-south-of-narmada-study-84691",
-    "https://en.wikipedia.org/wiki/Lion"
+    "https://en.wikipedia.org/wiki/Lion",
+    "https://en.wikipedia.org/wiki/History_of_lions_in_Europe"
    ],
    "confidence": "medium"
   },
   "Panthera onca": {
    "keys": [
-    "pantherinae:onca"
+    "pantherinae:onca",
+    "game:cat-jaguar"
    ],
    "lost1318Regions": [
     "CLN",
@@ -1261,7 +1225,8 @@
   },
   "Panthera pardus": {
    "keys": [
-    "pantherinae:pardus"
+    "pantherinae:pardus",
+    "game:cat-leopard"
    ],
    "lost1318Regions": [
     "ALB",
@@ -1330,7 +1295,8 @@
   },
   "Panthera tigris": {
    "keys": [
-    "pantherinae:tigris"
+    "pantherinae:tigris",
+    "game:cat-tiger"
    ],
    "lost1318Regions": [
     "ALT",
@@ -1553,19 +1519,13 @@
    ],
    "lost1318Envelopes": [
     [
-     111,
-     20,
-     123,
-     35
-    ],
-    [
      104,
-     25,
-     111,
+     28,
+     123,
      35
     ]
    ],
-   "evidence": "Javan rhinos survived in Bengal/Sundarbans, Assam, Myanmar, Thailand, Malaya, Sumatra and Indochina into the late 19th-20th century (Vietnam until 2010). In China they follow the same Song-to-Ming southward retreat as other rhinos, so only western Guangxi south of 25N and Yunnan are kept. Tibet is outside any Holocene rhino range.",
+   "evidence": "Javan rhinos survived in Bengal/Sundarbans, Assam, Myanmar, Thailand, Malaya, Sumatra and Indochina into the late 19th-20th century (Vietnam until 2010). In China they follow the same Song-to-Ming southward retreat as other rhinos, so only western Guangxi south of 25N and Yunnan are kept. Tibet is outside any Holocene rhino range. Given back on 15 December 2026, because people took it: southern China to about 28N.",
    "sources": [
     "https://pachydermjournal.org/index.php/pachyderm/article/view/1267",
     "https://en.wikipedia.org/wiki/Javan_rhinoceros"
@@ -1595,7 +1555,7 @@
     "VIC",
     "WAU"
    ],
-   "evidence": "Tasmanian devils died out on mainland Australia c.3,200 BP (3,179-3,227 BP; White et al. 2018, Biology Letters), at the same time as the thylacine. A claimed c.500 BP mainland date is unreliable. Gone from all mainland regions long before 1318.",
+   "evidence": "Tasmanian devils died out on mainland Australia c.3,200 BP (3,179-3,227 BP; White et al. 2018, Biology Letters), at the same time as the thylacine. A claimed c.500 BP mainland date is unreliable. Gone from all mainland regions long before 1318. Not given back on 15 December 2026: it went when the dingo came, and the dingo stays (the author, 15 December 2026).",
    "sources": [
     "https://conservationbytes.com/2018/01/17/when-devils-and-thylacines-went-extinct/",
     "https://www.australiangeographic.com.au/news/2018/01/tassie-devils-and-thylacines-went-extinct-from-the-mainland-at-the-same-time/"
@@ -1626,6 +1586,12 @@
      -17.5,
      15.0,
      30.0,
+     27.5
+    ],
+    [
+     -13.2,
+     27.5,
+     30.0,
      29.5
     ],
     [
@@ -1641,7 +1607,7 @@
      45.7
     ]
    ],
-   "evidence": "Native British wild boar were probably extinct by the 13th c. (last secure records Forest of Dean 1251/1260; c. 700 years ago), Irish boar earlier; Finland had no boar between the Mesolithic and 20th-century recolonisation. Denmark lost boar c. 1800 and Egypt c. 1900-1912. Boxes remove the Sahara south of 29.5N except the Nile corridor. Hokkaido lies outside the natural boar range (Blakiston line). Jomon boars there were human introductions from Honshu (ancient DNA) that did not persist; boar was absent by the 1730s and there is no evidence of it in the Satsumon/Ainu period, so the box drops Hokkaido. Sakhalin and the Kurils never had wild boar. Tohoku boars were present until the 18th-20th century (snow, famine-era culls, Meiji hunting), so northern Honshu is kept. Mongolia, Xinjiang (Tarim tugai) and SE Tibet/Qinghai river-valley boars are historical, with recent losses. Britain, Ireland and Finland stay: domestic pigs kept there in 1318 went feral (decision 0054).",
+   "evidence": "Native British wild boar were probably extinct by the 13th c. (last secure records Forest of Dean 1251/1260; c. 700 years ago), Irish boar earlier; Finland had no boar between the Mesolithic and 20th-century recolonisation. Denmark lost boar c. 1800 and Egypt c. 1900-1912. Boxes remove the Sahara south of 29.5N except the Nile corridor (not the Canaries, where the islanders kept pigs). Hokkaido lies outside the natural boar range (Blakiston line). Jomon boars there were human introductions from Honshu (ancient DNA) that did not persist; boar was absent by the 1730s and there is no evidence of it in the Satsumon/Ainu period, so the box drops Hokkaido. Sakhalin and the Kurils never had wild boar. Tohoku boars were present until the 18th-20th century (snow, famine-era culls, Meiji hunting), so northern Honshu is kept. Mongolia, Xinjiang (Tarim tugai) and SE Tibet/Qinghai river-valley boars are historical, with recent losses. Britain, Ireland and Finland stay: domestic pigs kept there in 1318 went feral (decision 0054).",
    "sources": [
     "https://gwct.org.uk/wildlife/species-of-the-month/2015/june/",
     "https://en.wikipedia.org/wiki/Wild_boar",
@@ -1708,21 +1674,17 @@
    "lost1318Regions": [
     "ARK",
     "CYP",
-    "DEN",
     "EAI",
     "EGY",
-    "GRB",
     "ILL",
     "INI",
     "IOW",
-    "IRE",
     "KUW",
     "LBY",
     "MIC",
     "MSO",
     "MTN",
     "MXS",
-    "NET",
     "ONT",
     "SAU",
     "SIC",
@@ -1756,7 +1718,7 @@
      49.5
     ]
    ],
-   "evidence": "Britain's bear died out by the early medieval period at the latest (c. 425-594 AD date; O'Regan 2018), Ireland in the Bronze Age, Denmark c. 6.5 ka, Netherlands c. 1000 AD. Atlas bear survived in Morocco/Algeria Atlas to the 1870s and Syrian bear in Palestine/Lebanon to c. 1917, but there are no historical bears in Libya, Egypt, Sinai, Arabia or the Sahara. Boxes remove the Sahara south of 31N and the Turan deserts. Gazetteer-based reconstruction (Teng et al. 2019) finds the brown bear's range in China 'almost stable' until rapid losses in the late 19th-mid 20th century. The Mongolian/Gobi and Himalayan contractions are likewise modern, so all listed regions are kept. The 2 Myanmar cells (far north, next to the Tibetan blue-bear range) are the least certain. Grizzlies ranged the Great Plains (mostly along major rivers), Rockies, California, N Mexico and the Barren Grounds until 1800-1960 (kept). A small Ungava population in N Quebec/Labrador persisted into the 19th-early 20th c. (Okak skull, Moravian pelt records), so northern Quebec and Labrador are kept. There is no Holocene evidence for southern Quebec, Ontario, the Great Lakes states, Iowa/Missouri or Arkansas, nor for SW Mexico. Minnesota is kept only for the western Red River prairie edge.",
+   "evidence": "Britain's bear died out by the early medieval period at the latest (c. 425-594 AD date; O'Regan 2018), Ireland in the Bronze Age, Denmark c. 6.5 ka, Netherlands c. 1000 AD. Atlas bear survived in Morocco/Algeria Atlas to the 1870s and Syrian bear in Palestine/Lebanon to c. 1917, but there are no historical bears in Libya, Egypt, Sinai, Arabia or the Sahara. Boxes remove the Sahara south of 31N and the Turan deserts. Gazetteer-based reconstruction (Teng et al. 2019) finds the brown bear's range in China 'almost stable' until rapid losses in the late 19th-mid 20th century. The Mongolian/Gobi and Himalayan contractions are likewise modern, so all listed regions are kept. The 2 Myanmar cells (far north, next to the Tibetan blue-bear range) are the least certain. Grizzlies ranged the Great Plains (mostly along major rivers), Rockies, California, N Mexico and the Barren Grounds until 1800-1960 (kept). A small Ungava population in N Quebec/Labrador persisted into the 19th-early 20th c. (Okak skull, Moravian pelt records), so northern Quebec and Labrador are kept. There is no Holocene evidence for southern Quebec, Ontario, the Great Lakes states, Iowa/Missouri or Arkansas, nor for SW Mexico. Minnesota is kept only for the western Red River prairie edge. Given back on 15 December 2026, because people took it: Britain, Ireland, Denmark and the Netherlands, where bears lived after the Ice Age; people and their land use had a large part in the loss.",
    "sources": [
     "https://eprints.nottingham.ac.uk/50559",
     "https://en.wikipedia.org/wiki/Atlas_bear",
@@ -1765,7 +1727,8 @@
     "https://en.wikipedia.org/wiki/Gobi_bear",
     "https://en.wikipedia.org/wiki/Ungava_brown_bear",
     "https://pubs.aina.ucalgary.ca/arctic/Arctic60-1-7.pdf",
-    "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/recovery-strategies/grizzly-bear-prairie-population/chapter-1.html"
+    "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/recovery-strategies/grizzly-bear-prairie-population/chapter-1.html",
+    "https://www.nature.com/articles/s41598-017-10772-6"
    ],
    "confidence": "low"
   },
@@ -1923,6 +1886,94 @@
     "https://github.com/MegaPast2Future/PHYLACINE_1.2/tree/v1.2.1"
    ],
    "confidence": "high for the rule (natural equals current); pre-1318 losses not researched further"
+  },
+  "Bos primigenius primigenius": {
+   "keys": [
+    "bovinae:bosprimigeniusprimigenius"
+   ],
+   "lost1318Regions": [],
+   "evidence": "By the 13th century the aurochs was left only in small numbers in eastern Europe: Poland (the last died at Jaktorow in 1627), Lithuania, East Prussia (to about 1500), Moldavia and Transylvania (14th-16th century). Gone from Britain and Denmark about 3,000 years ago, from Sweden about 6,500, from Germany with the clearances of the 9th-12th century, from Hungary in the 13th. A 2021 study has it in north-eastern Bulgaria to the 17th century. Regions are whole countries: Moldavia and north-eastern Bulgaria are lost here and come back with the natural regions (tools/ranges/known.json), which reach 150 km beyond Romania. Given back on 15 December 2026, because people took it: all of it (forest clearance, cattle and hunting), the range the author expects without people, most of Europe. Its natural regions are in tools/ranges/known.json. In southern Sweden closing forest had a part too.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Aurochs",
+    "https://www.historyatlas.com/events/the-aurochs-or-urus-bos-primigenius-the-an/",
+    "https://doi.org/10.1177/09596836261477271"
+   ],
+   "confidence": "medium"
+  },
+  "Acinonyx jubatus": {
+   "keys": [
+    "game:cat-cheetah"
+   ],
+   "lost1318Regions": [
+    "CNY",
+    "LBR"
+   ],
+   "noCurrentRaster": "cheetahs live on neither today",
+   "evidence": "Never on the Canaries (the raster square of the Saharan coast reaches them) and not in Liberia's rain forest (one square). Everything else is range that people took: Africa outside the rain forest, Arabia, the Levant, Iraq, the Caucasus, Iran, Central Asia to Ustyurt and Mangyshlak, and India. No find of a wild cheetah after the Ice Age in Europe or China.",
+   "sources": [
+    "https://www.catsg.org/living-species-cheetah",
+    "https://en.wikipedia.org/wiki/Asiatic_cheetah"
+   ],
+   "confidence": "medium"
+  },
+  "Hyaena hyaena": {
+   "keys": [
+    "game:hyena-striped"
+   ],
+   "lost1318Regions": [
+    "BUR",
+    "CAF",
+    "CNY",
+    "RWA",
+    "SPA",
+    "ZAI"
+   ],
+   "lost1318Envelopes": [
+    [
+     9.5,
+     3.0,
+     24.0,
+     8.5
+    ],
+    [
+     29.0,
+     -2.0,
+     33.0,
+     5.0
+    ],
+    [
+     9.5,
+     18.5,
+     29.5,
+     29.0
+    ]
+   ],
+   "noCurrentRaster": "no striped hyenas are known from this land today",
+   "evidence": "An animal of dry open land from the Sahel northward. No records from Rwanda, Burundi, the Congo or Uganda but for its north-east (Kidepo, Karamoja); in Cameroon and Nigeria only in the dry north; the Central African Republic is doubtful. Boxes: southern Cameroon, western Uganda, and the waterless middle of the Sahara (the Libyan desert with the Tenere), where it is absent; Algeria's survey of 2008-2018 found it in that country's south, which stays. Never on the Canaries; in Spain only fossils.",
+   "sources": [
+    "https://www.hyaenidae.org/the-hyaenidae/striped-hyaenas-hyaena-hyanea/hyaena-distribution-and-habitat/",
+    "https://doi.org/10.1515/mammalia-2022-0095",
+    "https://mammaldiversity.org/taxon/1006072",
+    "https://nationalredlist.org/node/33044"
+   ],
+   "confidence": "medium"
+  },
+  "Puma concolor": {
+   "keys": [
+    "game:cat-puma"
+   ],
+   "lost1318Regions": [
+    "NLA",
+    "TRT"
+   ],
+   "noCurrentRaster": "no pumas live on these islands today",
+   "evidence": "The ocelot is the only native cat of Trinidad, and no puma is known from Curacao, Aruba or Bonaire: the raster squares of Venezuela's coast reach them. Tierra del Fuego, Chiloe, Haida Gwaii and Newfoundland, which it never reached, are not in the raster; Vancouver Island, where it is common, is.",
+   "sources": [
+    "https://biodiversity.gov.tt/trinidad-a-tobago-biodiversity/fauna-checklist/vertebrates/mammals.html",
+    "https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2019/10/Puma_concolor_P07.pdf",
+    "https://pc.gc.ca/pn-np/bc/gwaiihaanas/nature/faune-wildlife/envahissantes-invasive"
+   ],
+   "confidence": "medium"
   }
  },
  "vanilla": {
@@ -2540,6 +2591,192 @@
     "Wikipedia, European fallow deer (history and range sections, with citations): https://en.wikipedia.org/wiki/European_fallow_deer"
    ],
    "confidence": "high for TUR, EAI, GRB, IRE; medium for TUE, GRC, ALB, ITA, SAR; low for SIC, SPA, POR, FRA (medieval presence plausible but thinly documented)"
+  },
+  "horse-light": {
+   "range1318Regions": [
+    "AFG",
+    "ALB",
+    "ALG",
+    "ALT",
+    "ASS",
+    "AUT",
+    "BAL",
+    "BAN",
+    "BGM",
+    "BKN",
+    "BLR",
+    "BLT",
+    "BRY",
+    "BUL",
+    "CBD",
+    "CHA",
+    "CHC",
+    "CHH",
+    "CHI",
+    "CHM",
+    "CHN",
+    "CHQ",
+    "CHS",
+    "CHT",
+    "CHX",
+    "COR",
+    "CTA",
+    "CYP",
+    "CZE",
+    "DEN",
+    "DJI",
+    "EAI",
+    "EGY",
+    "EHM",
+    "ERI",
+    "ETH",
+    "FIN",
+    "FOR",
+    "FRA",
+    "GAM",
+    "GER",
+    "GNL",
+    "GRB",
+    "GRC",
+    "GST",
+    "HUN",
+    "ICE",
+    "IND",
+    "IRE",
+    "IRN",
+    "IRQ",
+    "ITA",
+    "JAP",
+    "JAW",
+    "KAZ",
+    "KGZ",
+    "KOR",
+    "KRI",
+    "KRY",
+    "KUW",
+    "LAO",
+    "LBS",
+    "LBY",
+    "MLI",
+    "MON",
+    "MOR",
+    "MYA",
+    "NCS",
+    "NEP",
+    "NET",
+    "NGA",
+    "NGR",
+    "NOR",
+    "OMA",
+    "PAK",
+    "PAL",
+    "POL",
+    "POR",
+    "ROM",
+    "RUC",
+    "RUE",
+    "RUN",
+    "RUS",
+    "RUW",
+    "SAR",
+    "SAU",
+    "SEN",
+    "SIC",
+    "SIN",
+    "SOM",
+    "SPA",
+    "SUD",
+    "SWE",
+    "SWI",
+    "TCS",
+    "THA",
+    "TKM",
+    "TUE",
+    "TUN",
+    "TUR",
+    "TVA",
+    "TZK",
+    "UKR",
+    "UZB",
+    "VIE",
+    "WHM",
+    "WSB",
+    "YEM",
+    "YUG"
+   ],
+   "lost1318Envelopes": [
+    [
+     60,
+     58,
+     180,
+     85
+    ]
+   ],
+   "evidence": "Horses were kept in 1318 over all of Europe with Iceland, the Faroes and Norse Greenland, by the steppe peoples from the Black Sea to Mongolia and the Altai, in China with Tibet and Hainan, Korea, Japan, India, mainland Southeast Asia and Java, the Middle East and Arabia, North Africa, the Sudan belt (the cavalry of Mali, Bornu and the Hausa towns) and the Horn. Wild horses (tarpan, Przewalski's horse) still lived on the Eurasian steppe, inside this range. The box leaves out the taiga and tundra north of the steppe peoples; the Yakuts' horses on the middle Lena are left out with it (their move north is of about this time). Not included: forest Africa and all south of the Horn (tsetse; no horses before Europeans), Sri Lanka and most of island Southeast Asia (imported, bred poorly or later), the Americas, Australia and Oceania.",
+   "sources": [
+    "General histories of the domestic horse, from memory (no page opened in this session)"
+   ],
+   "confidence": "medium (low for Africa south of the Sahara and Southeast Asia)"
+  },
+  "camel-dromedary": {
+   "range1318Regions": [
+    "AFG",
+    "ALG",
+    "CHA",
+    "DJI",
+    "EGY",
+    "ERI",
+    "ETH",
+    "GST",
+    "IND",
+    "IRN",
+    "IRQ",
+    "KUW",
+    "LBS",
+    "LBY",
+    "MLI",
+    "MOR",
+    "MTN",
+    "NGR",
+    "OMA",
+    "PAK",
+    "PAL",
+    "SAU",
+    "SIN",
+    "SOM",
+    "SUD",
+    "TKM",
+    "TUN",
+    "TUR",
+    "UZB",
+    "WSA",
+    "YEM"
+   ],
+   "lost1318Envelopes": [
+    [
+     73.5,
+     5,
+     98,
+     23
+    ],
+    [
+     77.5,
+     5,
+     98,
+     37
+    ],
+    [
+     68,
+     5,
+     80,
+     20
+    ]
+   ],
+   "evidence": "Dromedaries were kept in 1318 across the Sahara and its south edge, Egypt and the Sudan, the Horn, Arabia, the Levant, Mesopotamia, Anatolia, Iran and the deserts east of the Caspian, Afghanistan, Pakistan and north-west India; the boxes leave out India but its dry north-west: south of 20 degrees N, east of 73.5 E up to 23 N and east of 77.5 E. The wild dromedary had died out in Arabia about the start of our era. Not included: Central Asia beyond the Amu Darya's deserts, Mongolia and China (the two-humped Bactrian camel, which the game does not have), the Canaries (from 1405), Kenya (northern herders, date uncertain), Spain, Sicily and the Balkans (few, brought by armies).",
+   "sources": [
+    "General histories of the domestic camel, from memory (no page opened in this session)"
+   ],
+   "confidence": "medium"
   }
  },
  "turdag": {

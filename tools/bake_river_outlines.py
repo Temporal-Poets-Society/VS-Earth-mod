@@ -41,7 +41,7 @@ Version 3 (Earth 0063 rule 2, rivers-outline-glo90-3.bin). The mask's rivers are
    pixel) goes with the wide water; a wide piece under WIDE_MIN pixels that runs on as narrow water (a pool of 3 x 3 to
    3 x 6 pixels in a narrow river: the Tigris below Amarah, the Gauja) is narrow, unless it reaches the tile's edge,
    beyond which it may go on. Narrow pieces are written as before (marching squares, simplified by half a pixel)
-   with flag 16 (RiverOutlineData.FlagNarrow): the courses draw those rivers at fine scales, coarse worlds draw them. A
+   with flag 16 (LakeOutlineData.FlagNarrow): the courses draw those rivers at fine scales, coarse worlds draw them. A
    narrow piece reaches a pixel into the wide water it runs into, cut back to OVERLAP inside the wide water's outline,
    so the two meet with no land between them.
 3. Wide water is contoured smooth: the 0.5 contour of its pixels (with a pixel of the lakes and sea it touches) blurred by
@@ -95,7 +95,7 @@ WIDE_TOL = 0.1                      # its outlines simplified by this many pixel
 EDGE_TAPER = 3                      # the blur fades in over this many pixels from a tile's edge
 OVERLAP = 0.3                       # narrow pieces reach this many pixels inside the wide water's outline
 JOIN_PASSES = 8                     # corner contacts joined in up to this many passes
-FLAG_NARROW = 16                    # RiverOutlineData.FlagNarrow
+FLAG_NARROW = 16                    # LakeOutlineData.FlagNarrow
 EIGHT = np.ones((3, 3), bool)
 BRIDGE_GAP = 1                      # version 2: a closing by this many pixels finds bridges (decks up to 2 pixels wide)
 BRIDGE_LINE = 3                     # in lines at least this many pixels long

@@ -8,16 +8,21 @@ using Vintagestory.API.Common;
 int checks=0;
 void Check(bool ok,string message){checks++;if(!ok)throw new Exception(message);}
 string root=Path.GetFullPath(args.Length>0?args[0]:".");
+// Repository inputs are required even when this machine has no optional data store.
+foreach(string file in new[]{Path.Combine(root,"earthdata",StreamHeads.FileName),Path.Combine(root,"tests","EarthWorldOptionsTests","new-world-params.txt")})
+    if(!File.Exists(file) && !(file.EndsWith("new-world-params.txt") && Environment.GetEnvironmentVariable("EARTH_PARAMS_GOLDEN")=="write")){
+        Console.WriteLine("FAIL required repository input is missing: "+file);return 1;
+    }
 var cfg=new EarthMapConfig();
 // (EA-0089 C) a new world's params from the tab and earth.json, as WorldParamsBuilder makes them
 EarthParams Freeze(ITreeAttribute wc,EarthMapConfig c,EarthData d=null,int height=384)=>ParamsBuilderChecks.NewParams(wc,c,d,height);
 EarthParams RoundTrip(EarthParams p){using var s=new MemoryStream();Serializer.Serialize(s,p);s.Position=0;return Serializer.Deserialize<EarthParams>(s);}
 foreach(string style in new[]{"surviveandbuild","exploration","wildernesssurvival","homosapiens","creativebuilding","earthmap","",null})
-    Check(!EarthWorldOptions.CreatesEarth(true,"standard",style,true),"Foreign/missing style must stay vanilla: "+style);
-Check(EarthWorldOptions.CreatesEarth(true,"standard","earth",true),"Earth style creates Earth");
-Check(!EarthWorldOptions.CreatesEarth(false,"standard","earth",true),"Adding mod to an existing world never creates Earth");
-Check(!EarthWorldOptions.CreatesEarth(true,"superflat","earth",true),"Superflat remains vanilla");
-Check(!EarthWorldOptions.CreatesEarth(true,"standard","earth",false),"Config kill switch remains");
+    Check(!WorldOptions.CreatesEarth(true,"standard",style,true),"Foreign/missing style must stay vanilla: "+style);
+Check(WorldOptions.CreatesEarth(true,"standard","earth",true),"Earth style creates Earth");
+Check(!WorldOptions.CreatesEarth(false,"standard","earth",true),"Adding mod to an existing world never creates Earth");
+Check(!WorldOptions.CreatesEarth(true,"superflat","earth",true),"Superflat remains vanilla");
+Check(!WorldOptions.CreatesEarth(true,"standard","earth",false),"Config kill switch remains");
 var wc=new TreeAttribute();
 wc.SetString("earthRocks","vanilla");wc.SetString("earthOreDeposits","vanilla");wc.SetString("earthAnimals","vanilla");wc.SetBool("earthIncludeExtinctAnimals",false);
 wc.SetString("earthWeather","vanilla");wc.SetString("earthRainFrequency","0.5");wc.SetString("earthStormFrequency","0");
@@ -35,29 +40,63 @@ foreach(var maps in new[]{true,false})
     var g=new TreeAttribute();g.SetString("earthRocks",choice);g.SetString("earthOreDeposits",maps?"maps":"vanilla");
     var pg=Freeze(g,new EarthMapConfig {ExperimentalGroundColumns=columns,ExperimentalOreMaps=maps,GroundColumnsPrototype=!columns,RegionalOres=!maps});pg=RoundTrip(pg);
     Check(pg.RegionalGeology && pg.RegionalOres==maps && (pg.OreRulesVersion>0)==maps,choice+" keeps regional geology; ExperimentalOreMaps alone decides the ore maps");
+    // (EA-0135) the catalogue's ore rules on regional rock too, not rules v3
+    Check(pg.OreRules==(maps?EarthMap.Core.OreBackground.CurrentRules:0),choice+": ore rules "+pg.OreRules);
     Check(pg.GroundColumns==(columns?EarthMap.Core.GroundColumns.RulesVersion:0),choice+": ExperimentalGroundColumns, not GroundColumnsPrototype, decides ground columns");
     Check(pg.DepositSet==EarthMap.Core.EarthDepositSet.Version,choice+": a new world saves Earth's deposit set (D2)");
     Check(pg.VanillaStrataRules==0,choice+": Earth's regional rock lays its own layers, not vanilla's (decision 0099)");
     Check(pg.DepositDepthRules==(maps?0:EarthParams.DepositDepthRulesVersion),choice+(maps?" with the ore maps: vanilla's deposit heights (the maps place their own)":" with vanilla ores: deposits at their depth below the local ground")+" (decision 0097)");
-    Check(pg.CraftingRules==(columns||maps?EarthCrafting.RulesVersion:0),choice+(maps?" with the ore maps":" with vanilla ores")+": Earth's crafting rules where Earth decides bauxite (decision 0077)");
-}{
+    Check(pg.CraftingRules==(columns||maps?EarthParams.CraftingRulesVersion:0),choice+(maps?" with the ore maps":" with vanilla ores")+": Earth's crafting rules where Earth decides bauxite (decision 0077)");
+    // (decision 0119) the bauxite choice is saved wherever it acts (regional rock and ground columns without the ore maps)
+    Check(pg.BauxiteRules==(maps?0:EarthMap.Core.RealBauxite.RulesVersion) && !pg.RealBauxite,choice+(maps?" with the ore maps: no bauxite rules (the maps place their own)":" with vanilla's bauxite: bauxite rules 1, vanilla's chosen")+" (decision 0119)");
+}
+// (decision 0119, EA-0244) Ores with real bauxite: the catalogue's bauxite bodies in regional rock and under ground columns,
+// not with the ore maps (they place their own bauxite); vanilla rock keeps vanilla's. Without ground columns the depth curve
+// the bodies read is saved (the default)
+foreach(var (rocks,columns,maps,real) in new[]{("regional",false,false,true),("vanilla",false,false,false),("regional",true,false,true),("regional",false,true,false),("vanilla",false,true,false)})
+{
+    var g=new TreeAttribute();g.SetString("earthRocks",rocks);g.SetString("earthOreDeposits","realbauxite");
+    var pg=RoundTrip(Freeze(g,new EarthMapConfig {ExperimentalGroundColumns=columns,ExperimentalOreMaps=maps}));
+    string name="rocks "+rocks+(columns?" with ground columns":"")+(maps?" with the ore maps":"")+", Ores real bauxite";
+    // (EA-0135) no ore maps on vanilla rock
+    bool gets=maps && rocks!="vanilla";
+    Check(pg.BauxiteRules==(real?EarthMap.Core.RealBauxite.RulesVersion:0) && pg.RealBauxite==real,name+": bauxite rules "+(real?"1, real bauxite":"0"));
+    Check(pg.CraftingRules==(real||columns||gets?EarthParams.CraftingRulesVersion:0),name+": Earth's crafting rules "+(real||columns||gets?"on":"off"));
+    Check(pg.RegionalGeology==(rocks=="regional") && pg.RegionalOres==gets,name+": the rock and ore choices are as without it");
+    // the ore catalogue reads the depth curve as real bauxite does
+    Check(pg.GroundDepth==(columns||real||gets?EarthMap.Core.DepthCurve.Default:null),name+": ground depth "+(pg.GroundDepth??"(none)"));
+}
+// (the author, 26 November 2026: real bauxite the default) only "vanilla" keeps vanilla's bauxite; no key, the old "maps" or
+// another value mean the default, as Soil's do (0105)
+foreach(var ores in new[]{"vanilla","maps","bad",null})
+{
+    var g=new TreeAttribute();g.SetString("earthRocks","regional");if(ores!=null)g.SetString("earthOreDeposits",ores);
+    var pg=RoundTrip(Freeze(g,new EarthMapConfig()));
+    bool real=ores!="vanilla";
+    Check(pg.BauxiteRules==EarthMap.Core.RealBauxite.RulesVersion && pg.RealBauxite==real && pg.CraftingRules==(real?EarthParams.CraftingRulesVersion:0),
+        "rocks regional, Ores "+(ores??"(no key)")+": "+(real?"real bauxite, the default":"vanilla's bauxite and recipes")+" (decisions 0114, 0119)");
+}
+{
     var g=new TreeAttribute();g.SetString("earthRocks","vanilla");g.SetString("earthOreDeposits","maps");
     var pg=Freeze(g,new EarthMapConfig {GroundColumnsPrototype=true,ExperimentalGroundColumns=true,ExperimentalOreMaps=true});pg=RoundTrip(pg);
-    Check(!pg.RegionalGeology && pg.GroundColumns==0 && pg.RegionalOres,"Vanilla rocks with the Earth ore maps (no ground columns on vanilla rock, even with ExperimentalGroundColumns)");
-    Check(pg.CraftingRules==EarthCrafting.RulesVersion,"Vanilla rocks with the Earth ore maps get Earth's crafting rules");
-    Check(pg.DepositDepthRules==0,"Vanilla rocks with the Earth ore maps keep vanilla's deposit heights (decision 0097)");
-    Check(pg.VanillaStrataRules==EarthParams.VanillaStrataRulesVersion,"Vanilla rocks with the Earth ore maps: vanilla's rock layers under the local ground (decision 0099)");
+    // (EA-0135, the author, 10 December 2026) the ore maps are not offered on vanilla rock: vanilla's deposits there
+    Check(!pg.RegionalGeology && pg.GroundColumns==0 && !pg.RegionalOres && pg.OreRules==0 && pg.OreRulesVersion==0,"Vanilla rocks get no Earth ore maps, even with ExperimentalOreMaps (and no ground columns, even with ExperimentalGroundColumns)");
+    Check(pg.CraftingRules==0,"Vanilla rocks with vanilla's deposits keep vanilla's crafting rules");
+    Check(pg.DepositDepthRules==EarthParams.DepositDepthRulesVersion,"Vanilla rocks with vanilla's deposits: deposits at their depth below the local ground (decision 0097)");
+    Check(pg.VanillaStrataRules==EarthParams.VanillaStrataRulesVersion,"Vanilla rocks: vanilla's rock layers under the local ground (decision 0099)");
 }
+RealOresChecks.Run(root, Check);
+RealOreWorldChecks.Run(root, Check);
 // The earlier single "Rocks and ores" key (earthOres) still means the same where the two new keys are missing
 foreach(var (legacyChoice,geology,columns,maps) in new[]{("vanilla",false,false,false),("regional",true,false,true),("groundcolumns",true,true,true)})
 {
     var g=new TreeAttribute();g.SetString("earthOres",legacyChoice);
     var pg=Freeze(g,new EarthMapConfig {RegionalOres=!maps,RegionalGeology=!geology,GroundColumnsPrototype=!columns,ExperimentalGroundColumns=columns,ExperimentalOreMaps=maps});
     Check(pg.RegionalGeology==geology && (pg.GroundColumns>0)==columns && pg.RegionalOres==maps,"Old Rocks and ores key "+legacyChoice+" keeps its meaning under the experimental switches");
-    // (decision 0104) without them, only its rock choice: no ground columns, vanilla's deposits
+    // (decisions 0104, 0116) without them, its rock choice with ground columns as on the tab, and vanilla's deposits
     var off=Freeze(g,new EarthMapConfig {RegionalOres=true,GroundColumnsPrototype=true});
-    Check(off.RegionalGeology==geology && off.GroundColumns==0 && !off.RegionalOres && off.DepositDepthRules==EarthParams.DepositDepthRulesVersion,
-        "Old Rocks and ores key "+legacyChoice+" without the experimental switches: its rock choice, no ground columns, vanilla's deposits (decision 0104)");
+    Check(off.RegionalGeology==geology && (off.GroundColumns>0)==columns && !off.RegionalOres && off.DepositDepthRules==EarthParams.DepositDepthRulesVersion,
+        "Old Rocks and ores key "+legacyChoice+" without the experimental switches: its rock choice (ground columns too, decision 0116), vanilla's deposits (decision 0104)");
 }
 {
     var g=new TreeAttribute();g.SetString("earthOres","regional");g.SetString("earthRocks","vanilla");g.SetString("earthOreDeposits","vanilla");
@@ -71,23 +110,29 @@ foreach (var (value,expect) in new[]{("terrain","terrain"),("linear2000","linear
     var pg=Freeze(g,new EarthMapConfig {ExperimentalGroundColumns=true});
     Check(RoundTrip(pg).GroundDepth==expect,"Ground depth "+(value??"missing")+" saves as "+expect);
 }
+foreach(var ores in new[]{"vanilla","realbauxite"})
 {
-    var g=new TreeAttribute();g.SetString("earthRocks","regional");g.SetString("earthGroundDepth","log2000");
+    var g=new TreeAttribute();g.SetString("earthRocks","regional");g.SetString("earthGroundDepth","log2000");g.SetString("earthOreDeposits",ores);
     var pg=Freeze(g,new EarthMapConfig());
-    Check(pg.GroundDepth==null,"No ground depth without ground columns");
+    // (decision 0119) real bauxite's bodies read the depth curve: without ground columns the default, never the tab's choice
+    Check(pg.GroundDepth==(ores=="vanilla"?null:EarthMap.Core.DepthCurve.Default),"Without ground columns, Ores "+ores+": ground depth "+(pg.GroundDepth??"none")+", not the tab's log2000");
 }
 var noKey=Freeze(new TreeAttribute(),new EarthMapConfig {GroundColumnsPrototype=true});
 Check(noKey.GroundColumns==0 && noKey.RegionalGeology,"Without the tab key a stale GroundColumnsPrototype gives no ground columns (decision 0104)");
 noKey=Freeze(new TreeAttribute(),new EarthMapConfig {ExperimentalGroundColumns=true});
 Check(noKey.GroundColumns==EarthMap.Core.GroundColumns.RulesVersion,"Without the tab key ExperimentalGroundColumns gives them where the rock is regional");
-// (EA-0197, decision 0104) ground columns and Earth's ore maps are off the Earth tab in 2.2: a world config's values from before,
-// or typed in, give regional rock and vanilla's deposits, whatever a stale earth.json says; earth.json's experimental switches give them
+// (EA-0197, decision 0104) Earth's ore maps are off the Earth tab: a world config's "maps" from before, or typed in, gives
+// vanilla's deposits, whatever a stale earth.json says; (decision 0116) ground columns are back on the tab: "groundcolumns"
+// gives them with its Ground depth, without any switch
 foreach(var (rocks,ores) in new[]{("groundcolumns","maps"),("groundcolumns",null),("regional","maps"),("vanilla","maps"),((string)null,(string)null)})
 {
     var g=new TreeAttribute();if(rocks!=null)g.SetString("earthRocks",rocks);if(ores!=null)g.SetString("earthOreDeposits",ores);g.SetString("earthGroundDepth","terrain");
     var pg=RoundTrip(Freeze(g,new EarthMapConfig {GroundColumnsPrototype=true,RegionalOres=true}));
-    Check(pg.GroundColumns==0 && pg.GroundDepth==null && !pg.RegionalOres && pg.OreRulesVersion==0 && pg.DepositDepthRules==EarthParams.DepositDepthRulesVersion
-        && pg.RegionalGeology==(rocks!="vanilla"),$"rocks {rocks??"(none)"}, ores {ores??"(none)"} with the switches off: no ground columns, vanilla's deposits (decision 0104)");
+    bool columns=rocks=="groundcolumns";
+    // (decision 0119) without ground columns real bauxite (the default) saves the default depth curve
+    Check(pg.GroundColumns==(columns?EarthMap.Core.GroundColumns.RulesVersion:0) && pg.GroundDepth==(columns?"terrain":rocks!="vanilla"?EarthMap.Core.DepthCurve.Default:null) && !pg.RegionalOres && pg.OreRulesVersion==0
+        && pg.DepositDepthRules==EarthParams.DepositDepthRulesVersion && pg.RegionalGeology==(rocks!="vanilla"),
+        $"rocks {rocks??"(none)"}, ores {ores??"(none)"} with the switches off: {(columns?"ground columns (decision 0116)":"no ground columns")}, vanilla's deposits (decision 0104)");
 }
 {
     var g=new TreeAttribute();g.SetString("earthRocks","regional");
@@ -96,6 +141,8 @@ foreach(var (rocks,ores) in new[]{("groundcolumns","maps"),("groundcolumns",null
     g.SetString("earthOreDeposits","vanilla");
     pg=Freeze(g,new EarthMapConfig {ExperimentalOreMaps=true});
     Check(pg.GroundColumns==0 && pg.RegionalOres,"Under ExperimentalOreMaps the tab's one Ores value, vanilla, in every new world's config, still gives the ore maps");
+    Check(pg.OreRules==EarthMap.Core.OreBackground.CurrentRules && pg.OreLayers==0 && pg.GroundDepth==EarthMap.Core.DepthCurve.Default,
+        "EA-0135: the ore maps on regional rock alone take the current ore rules (the catalogue in its host rock), not rules v3, with the default depth curve");
 }
 Check(!p.RegionalFauna && p.VanillaFaunaRanges==0 && !p.IncludeExtinctAnimals,"Vanilla animals disable both range systems");
 Check(!p.Weather && p.RainFrequency==.5 && p.StormFrequency==0,"Weather choices serialize, including zero");
@@ -111,33 +158,34 @@ foreach(var (value,scale,expect) in new (string,string,double)[]{(null,"10",0),(
     ("100","10",0),("250","25",0),("200","25",2),("500","100",5),("300","50",3),("700","200",7),("50","100",0.5),("200","100",2),("1000","10",10),
     ("5000","100",0),("5000","200",10),("10","100",0.5),("lots","100",5),("150 %","25",1.5),("100","100",1),("50","10",0.5)})
 {
-    var rw=new TreeAttribute();if(value!=null)rw.SetString(EarthWorldOptions.RiverWidthKey,value);
+    var rw=new TreeAttribute();if(value!=null)rw.SetString(WorldOptions.RiverWidthKey,value);
     var prw=ParamsBuilderChecks.NewParams(rw,cfg,null,384,scale);
     Check(prw.RiverWidthMultiplier==expect&&RoundTrip(prw).RiverWidthMultiplier==expect,"River width "+(value??"(no key)")+" at 1:"+scale+" saves "+expect+" (got "+prw.RiverWidthMultiplier+")");
 }
-{var ri=new TreeAttribute();ri.SetInt(EarthWorldOptions.RiverWidthKey,500);Check(ParamsBuilderChecks.NewParams(ri,cfg,null,384,"100").RiverWidthMultiplier==5,"River width as the slider's int (500) saves ×5");}
+{var ri=new TreeAttribute();ri.SetInt(WorldOptions.RiverWidthKey,500);Check(ParamsBuilderChecks.NewParams(ri,cfg,null,384,"100").RiverWidthMultiplier==5,"River width as the slider's int (500) saves ×5");}
 foreach(var (scale,pct) in new[]{(5.0,100),(10.0,100),(25.0,200),(50.0,300),(100.0,500),(200.0,700),(400.0,1000),(70.0,400),(35.0,250)})
-    Check(EarthWorldOptions.RecommendedRiverWidthPercent(scale)==pct,"the recommended River width at 1:"+scale+" is "+pct+" % (got "+EarthWorldOptions.RecommendedRiverWidthPercent(scale)+")");
+    Check(WorldOptions.RecommendedRiverWidthPercent(scale)==pct,"the recommended River width at 1:"+scale+" is "+pct+" % (got "+WorldOptions.RecommendedRiverWidthPercent(scale)+")");
 Check(RoundTrip(new EarthParams {Enabled=true}).RiverWidthMultiplier==0,"Older saves keep 2.1's river widths");
-{var rr=new TreeAttribute();rr.SetString(EarthWorldOptions.RiverWidthKey,"200");Check(ParamsBuilderChecks.NewParams(rr,new EarthMapConfig{Rivers=false},null,384,"100").RiverWidthMultiplier==0,"Rivers off: River width saves 0");}
+{var rr=new TreeAttribute();rr.SetString(WorldOptions.RiverWidthKey,"200");Check(ParamsBuilderChecks.NewParams(rr,new EarthMapConfig{Rivers=false},null,384,"100").RiverWidthMultiplier==0,"Rivers off: River width saves 0");}
 // EA-0179 (decision 0098): Smallest stream, the recommended at each scale; at 1:50 and coarser the tab's value within 20-100.
 // EA-0200 (decision 0098): 1 at 1:25 and finer, the streams layer's every stream; the slider runs from 1
 foreach(var (scale,q) in new[]{(5.0,1),(10.0,1),(25.0,1),(50.0,40),(70.0,75),(100.0,100),(200.0,100)})
-    Check(EarthWorldOptions.RecommendedSmallestStream(scale)==q,"the recommended Smallest stream at 1:"+scale+" is "+q+" (got "+EarthWorldOptions.RecommendedSmallestStream(scale)+")");
+    Check(WorldOptions.RecommendedSmallestStream(scale)==q,"the recommended Smallest stream at 1:"+scale+" is "+q+" (got "+WorldOptions.RecommendedSmallestStream(scale)+")");
+// (EA-0222) Road density: percent over 100, the slider's range, 100 % without a value
+Check(WorldOptions.RoadDensity("50")==0.5&&WorldOptions.RoadDensity("")==1&&WorldOptions.RoadDensity(null)==1&&WorldOptions.RoadDensity("10")==0.25&&WorldOptions.RoadDensity("200")==1&&WorldOptions.RoadDensity("75 %")==0.75,"Road density: 50 % places twice as far apart, the default 100 % the most (the author: \"Maybe max density should be 1000 blocks\"), held to 25-100 %");
 foreach(var (value,scale,expect) in new (string,string,double)[]{(null,"50",40),(null,"100",100),("60","50",60),("5","50",20),("500","50",100),("lots","200",100),("30","100",30),("60","10",20)})
 {
-    var ss=new TreeAttribute();if(value!=null)ss.SetString(EarthWorldOptions.SmallestStreamKey,value);
+    var ss=new TreeAttribute();if(value!=null)ss.SetString(WorldOptions.SmallestStreamKey,value);
     var ps=ParamsBuilderChecks.NewParams(ss,cfg,null,384,scale);
     Check(ps.StreamMinDischarge==expect,"Smallest stream "+(value??"(no key)")+" at 1:"+scale+" saves "+expect+" (got "+ps.StreamMinDischarge+")");
 }
-// every play style's River width is the recommended one for its Earth size
+// (SU-0025) every play style leaves River width and Small streams to its Earth size (SettingsScreenChecks: they make the worlds they made before)
 {
     using var wcDoc=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"worldconfig.json")));
     foreach(var st in wcDoc.RootElement.GetProperty("playStyles").EnumerateArray()){
         var wcs=st.GetProperty("worldConfig");
-        double sc=double.Parse(wcs.GetProperty("earthWorldSize").GetString(),System.Globalization.CultureInfo.InvariantCulture);
-        Check(wcs.GetProperty("earthRiverWidth").GetInt32()==EarthWorldOptions.RecommendedRiverWidthPercent(sc),"play style "+st.GetProperty("code").GetString()+" sets the recommended River width for 1:"+sc);
-        Check(wcs.GetProperty("earthSmallestStream").GetInt32()==EarthWorldOptions.RecommendedSmallestStream(sc),"play style "+st.GetProperty("code").GetString()+" sets the recommended Smallest stream for 1:"+sc);
+        Check(wcs.GetProperty(WorldOptions.RiverWidthFitKey).GetInt32()==100 && wcs.GetProperty(WorldOptions.StreamsFitKey).GetString()==WorldOptions.Fits
+            && !wcs.TryGetProperty(WorldOptions.RiverWidthKey,out _) && !wcs.TryGetProperty(WorldOptions.SmallestStreamKey,out _),"play style "+st.GetProperty("code").GetString()+": rivers and streams fit the size");
     }
 }
 Check(noKey.SpringRules==EarthParams.SpringRulesCaves,"Mountain springs default to cave springs only");
@@ -178,18 +226,16 @@ if(File.Exists(Path.Combine(root,"earthdata",StreamHeads.FileName)))
     var wrapped=new List<StreamHeads.Head>();sh.Find(46.45,46.80,7.55+360,8.25+360,wrapped);
     Check(wrapped.Count==near.Count && wrapped.All(h=>h.Lon>=367.55),"Stream heads: a box past 180 E finds the same heads at its own longitudes");
 }
+// (decision 0122: every world this build runs froze its choices at creation; earth.json no longer reaches them at a start)
 cfg.Weather=true;cfg.RainFrequency=3;cfg.StormFrequency=5;cfg.IncludeExtinctAnimals=true;
-EarthWorldOptions.Runtime(cfg,p);
-Check(!p.Weather && p.RainFrequency==.5 && p.StormFrequency==0 && !p.IncludeExtinctAnimals,"Restart config cannot change frozen choices");
+Check(!p.Weather && p.RainFrequency==.5 && p.StormFrequency==0 && !p.IncludeExtinctAnimals,"Frozen choices are the tab's");
 Check(p.Enabled,"Saved enabled EarthParams stay enabled regardless of current style/config");
 var old=RoundTrip(new EarthParams {Enabled=true,DetailScale=.5,LocalAlpineEcology=false,PhysicalRockExposure=true,
     TopY=480,LandH0=200,SeaD0=20,SeaLevel=220,MapHeight=512,MaxDepth=220});
-EarthWorldOptions.Runtime(cfg,old);
-Check(old.CreationOptionsVersion==0 && old.Weather && old.RainFrequency==3,"Missing marker keeps older restart weather behaviour");
 Check(old.DetailScale==.5 && !old.LocalAlpineEcology && old.PhysicalRockExposure && old.LandH0==200,"Hidden legacy/test fields survive protobuf unchanged");
 var hidden=new TreeAttribute();hidden.SetString("earthVerticalBudget","legacy");hidden.SetString("earthHeightCurve","legacy");
 hidden.SetString("earthTerrainDetail","half");hidden.SetString("earthAlpineEcology","legacy");hidden.SetString("earthRockExposure","physical");
-var terrain=EarthWorldOptions.Terrain(hidden);
+var terrain=WorldOptions.Terrain(hidden);
 Check(terrain.Budget=="legacy" && terrain.Curve=="legacy" && terrain.DetailMultiplier==.5 && !terrain.LocalEcology && terrain.PhysicalRock,"Hidden old world options still parse");
 var bad=new TreeAttribute();bad.SetString("earthRainFrequency","NaN");bad.SetString("earthStormFrequency","-1");bad.SetString("earthOres","bad");bad.SetString("earthRocks","bad");bad.SetString("earthOreDeposits","bad");
 p=Freeze(bad,cfg);
@@ -204,7 +250,7 @@ Check(n1318.PlacementRules==EarthMap.Core.PlacementCatalogue.RulesVersion && n13
     "1318 saves placement rules and regional fauna; the old Animals key no longer decides");
 Check(n1318.FaunaRangeProfile=="1318","Decision 0054: 1318 worlds save the 1318 animal ranges");
 Check(!n1318.ChickensByRange && !new EarthParams().ChickensByRange,"Chickens everywhere is on by default and in older saves");
-var limited=new TreeAttribute();limited.SetString("earthNature","1318");limited.SetBool(EarthWorldOptions.ChickensEverywhereKey,false);
+var limited=new TreeAttribute();limited.SetString("earthNature","1318");limited.SetBool(WorldOptions.ChickensEverywhereKey,false);
 var nLimited=Freeze(limited,new EarthMapConfig());nLimited=RoundTrip(nLimited);
 Check(nLimited.ChickensByRange,"Chickens everywhere turned off is saved");
 var cfgCurrent=new EarthMapConfig {FaunaRangeProfile="current"};
@@ -218,6 +264,18 @@ var oldPreset=new TreeAttribute();oldPreset.SetString("earthAnimals","vanilla");
 var nOld=Freeze(oldPreset,new EarthMapConfig());
 Check(nOld.PlacementRules==0 && !nOld.RegionalFauna && nOld.RegionalTrees,"Without earthNature the old Animals key decides and trees stay");
 Check(RoundTrip(new EarthParams {Enabled=true}).PlacementRules==0,"Older saves (no field) keep vanilla placement");
+// EA-0381: plants, animals and the seeds in loot vessels, each a choice of its own
+EarthParams Living(string plants,string animals,string vessels){var t=new TreeAttribute();if(plants!=null)t.SetString("earthNature",plants);if(animals!=null)t.SetString("earthAnimalRanges",animals);
+    if(vessels!=null)t.SetString("earthVesselSeeds",vessels);return RoundTrip(Freeze(t,new EarthMapConfig()));}
+foreach(string plants in new[]{"1318","vanilla"})foreach(string animals in new[]{"1318","vanilla",null})foreach(string vessels in new[]{"1318","vanilla",null})
+{
+    var l=Living(plants,animals,vessels);bool wild=(animals??plants)=="1318";
+    Check((l.PlacementRules>0)==(plants=="1318") && l.RegionalTrees==(plants=="1318"),$"plants {plants}, animals {animals??"not said"}: plants and trees by the plants' choice");
+    Check(l.RegionalFauna==wild && (l.VanillaFaunaRanges>0)==wild && (!wild || l.Fauna1318),$"plants {plants}, animals {animals??"not said"}: animals by their own choice, else the plants'");
+    Check(l.VanillaVesselSeeds==(vessels=="vanilla"),$"vessels {vessels??"not said"}: the land's seeds unless vanilla is chosen");
+}
+Check(new EarthParams{PlacementRules=1,FaunaRangeProfile="natural"}.Fauna1318 && !new EarthParams{FaunaRangeProfile="natural"}.Fauna1318 && !new EarthParams().VanillaVesselSeeds,
+    "Worlds saved before EA-0381: animals of 1318 with the plants, and the land's seeds");
 // EA-0061, decision 0075: Biomes (earth / vanilla), independent of Nature
 // Decision 0059 (the author, 15 November 2026): Earth writes Hydrate or Diedrate's aquifer data only with its own rock and
 // ground and its own biomes; with vanilla rock and ground or vanilla biomes, HoD's own defaults
@@ -232,7 +290,7 @@ Check(!oldWorld.WritesHodAquifers(),"a world made before the water table writes 
 EarthParams Biomes(string nature,string biomes){var t=new TreeAttribute();if(nature!=null)t.SetString("earthNature",nature);if(biomes!=null)t.SetString("earthBiomes",biomes);
     return RoundTrip(Freeze(t,new EarthMapConfig()));}
 bool EarthBiomes(EarthParams b)=>b.VanillaBiomes==0 && b.SiteRules==SiteNiche.RulesVersion && b.ZoneRules==ClimateZones.RulesVersion && b.FireRules==FireRegime.RulesVersion
-    && b.WetlandRules==WetlandGrid.RulesVersion && b.GroundCoverRules==GroundCover.RulesVersion && b.MoistureRules==GroundMoisture.RulesVersion && b.GrassWinterRules==GrassWinter.RulesVersion
+    && b.WetlandRules==WetlandGrid.RulesVersion && b.GroundCoverRules==GroundCover.RulesVersion && b.MoistureRules==0 && b.GrassWinterRules==0
     && b.AlpineSurfaceRules==MountainEcology.SurfaceVersion;
 bool VanillaBiomes(EarthParams b)=>b.VanillaBiomes==EarthParams.VanillaBiomesVersion && b.SiteRules==0 && b.ZoneRules==0 && b.FireRules==0 && b.WetlandRules==0 && b.GroundCoverRules==0 && b.MoistureRules==0 && b.GrassWinterRules==0 && b.AlpineSurfaceRules==0;
 bool KeepsTheRest(EarthParams b,EarthParams e)=>b.SoilRules==e.SoilRules && b.Topsoil==e.Topsoil && b.AridityRules==e.AridityRules && b.PondRules==e.PondRules && b.ShoreZoneRules==e.ShoreZoneRules && b.ShoreRules==e.ShoreRules && b.SpringRules==e.SpringRules && b.LocalAlpineEcology;
@@ -258,7 +316,7 @@ Check(RoundTrip(new EarthParams {Enabled=true}).SiteRules==0 && RoundTrip(new Ea
     Check(first=="{\"a\":1}" && asset.IsLoaded() && asset.ToText()==first,"A packed asset unpacks again after its bytes are dropped (0081)");
 }
 // Tall worlds: the Earth tab's height slider (the menu stores an int) and the rock floor.
-int Height(Action<TreeAttribute> set,out string badHeight){var t=new TreeAttribute();set(t);return EarthWorldOptions.Height(t,out badHeight);}
+int Height(Action<TreeAttribute> set,out string badHeight){var t=new TreeAttribute();set(t);return WorldOptions.Height(t,out badHeight);}
 Check(Height(t=>{},out var hb)==0 && hb==null,"No height key keeps the World generation tab's height");
 Check(Height(t=>t.SetInt("earthWorldHeight",0),out hb)==0 && hb==null,"A config's 0 keeps the World generation tab's height");
 Check(Height(t=>t.SetInt("earthWorldHeight",1024),out hb)==1024 && hb==null,"Slider int 1024");
@@ -273,21 +331,25 @@ Check(Floor("7",1024)==160 && Floor("9999",512)==0,"Invalid rock floor falls bac
 Check(RoundTrip(new EarthParams {Enabled=true,MapHeight=1024}).RockFloorDepth==0,"Older saves (no field) have no rock floor");
 // 0053, author 5 November: Automatic mountain heights are linear only in worlds 512 and more blocks high.
 string AutoCurve(string size,int slider,int mapHeight){var t=new TreeAttribute();t.SetString("earthHeightCurve","auto");t.SetString("earthWorldSize",size);
-    t.SetInt("earthWorldHeight",slider);return EarthWorldOptions.Terrain(t,mapHeight).Curve;}
+    t.SetInt("earthWorldHeight",slider);return WorldOptions.Terrain(t,mapHeight).Curve;}
 Check(AutoCurve("5009920",64,0)=="linear" && AutoCurve("2002944",64,0)=="linear","Automatic curve: linear at 1:10 and 1:25 (automatic heights 1024, 512)");
 Check(AutoCurve("1002496",64,0)=="log1000" && AutoCurve("500736",64,0)=="log1000" && AutoCurve("125440",64,0)=="log1000","Automatic curve: log 1000 at 1:50 and smaller (automatic height 384)");
 // 0068 (2.0.0-rc.5): the size is a scale; a width from before (above) still reads as the same scale
 Check(AutoCurve("10",64,0)=="linear" && AutoCurve("25",64,0)=="linear" && AutoCurve("5",64,0)=="linear" && AutoCurve("50",64,0)=="log1000" && AutoCurve("100",64,0)=="log1000" && AutoCurve("400",64,0)=="log1000","Automatic curve by scale: linear at 1:5 to 1:25, log 1000 from 1:50");
 TreeAttribute SizeTree(string size){var t=new TreeAttribute();t.SetString("earthWorldSize",size);return t;}
-Check(Math.Abs(EarthWorldOptions.MetresPerBlock(SizeTree("10"))-EarthWorldOptions.MetresPerBlock(SizeTree("5009920")))<1e-9 && Math.Abs(EarthWorldOptions.MetresPerBlock(SizeTree("100"))-EarthWorldOptions.MetresPerBlock(SizeTree("500736")))<1e-9,"A scale and the width it had before rc.5 give the same metres per block");
-Check(Math.Abs(EarthWorldOptions.MetresPerBlock(SizeTree("5"))-5.0)<0.01 && Math.Abs(EarthWorldOptions.MetresPerBlock(SizeTree("1:10"))-10.0)<0.02,"1:5 is 5 m per block, 1:10 (typed as 1:10) 10 m");
+Check(Math.Abs(WorldOptions.MetresPerBlock(SizeTree("10"))-WorldOptions.MetresPerBlock(SizeTree("5009920")))<1e-9 && Math.Abs(WorldOptions.MetresPerBlock(SizeTree("100"))-WorldOptions.MetresPerBlock(SizeTree("500736")))<1e-9,"A scale and the width it had before rc.5 give the same metres per block");
+Check(Math.Abs(WorldOptions.MetresPerBlock(SizeTree("5"))-5.0)<0.01 && Math.Abs(WorldOptions.MetresPerBlock(SizeTree("1:10"))-10.0)<0.02,"1:5 is 5 m per block, 1:10 (typed as 1:10) 10 m");
 Check(AutoCurve("500736",512,0)=="linear" && AutoCurve("5009920",384,0)=="log1000","Automatic curve follows a height chosen by hand");
 Check(AutoCurve("500736",0,512)=="linear" && AutoCurve("5009920",0,384)=="log1000" && AutoCurve("5009920",0,0)=="log1000","Automatic curve follows the map's height when known; the World generation tab's unknown counts as low");
 // 0061's quick step: Streams "auto" (the default) draws every stream at 1:25 and finer (rings of the 1:10, 1:25, 1:50 and 1:100 sizes)
+// EA-0231: the meadows' fill height (m) and range (blocks, or unlimited) as a world keeps them
+Check(WorldOptions.MeadowFill("")==OpenLandRules.FillDefault && WorldOptions.MeadowFill("0")==-1 && WorldOptions.MeadowFill("15")==15 && WorldOptions.MeadowFill("99")==OpenLandRules.FillMax && OpenLandRules.FillSetting(WorldOptions.MeadowFill("0"))==0,"Meadow fill height: 10 m unset, 0 m kept as none, at most 20 m");
+Check(WorldOptions.MeadowRange("unlimited")==OpenLandRules.RangeUnlimited && OpenLandRules.RangeSetting(WorldOptions.MeadowRange("unlimited"))==0 && WorldOptions.MeadowRange("160")==160 && WorldOptions.MeadowRange("")==OpenLandRules.RangeDefault && OpenLandRules.RangeSetting(0)==OpenLandRules.RangeDefault,"Meadow range: blocks, unlimited kept as no limit, 80 unset");
+Check(WorldOptions.ForestPattern("vanilla")==OpenLandRules.PatternVanilla && WorldOptions.ForestPattern(" Vanilla ")==OpenLandRules.PatternVanilla && WorldOptions.ForestPattern("nature")==OpenLandRules.PatternNature && WorldOptions.ForestPattern("")==OpenLandRules.PatternNature,"Forest pattern: vanilla when chosen, nature otherwise (and unset)");
 Check(new EarthMapConfig().Streams=="auto","Streams defaults to auto");
-Check(EarthWorldOptions.StreamsFor("auto",4007936)=="all" && EarthWorldOptions.StreamsFor("Auto",1602560)=="all","Automatic streams: all at 1:10 and 1:25");
-Check(EarthWorldOptions.StreamsFor("auto",801792)=="ends" && EarthWorldOptions.StreamsFor("auto",400384)=="ends" && EarthWorldOptions.StreamsFor("auto",0)=="ends","Automatic streams: ends at 1:50 and smaller");
-Check(EarthWorldOptions.StreamsFor("ends",4007936)=="ends" && EarthWorldOptions.StreamsFor("none",4007936)=="none" && EarthWorldOptions.StreamsFor("all",400384)=="all","A chosen Streams value is kept at any scale");
+Check(WorldOptions.StreamsFor("auto",4007936)=="all" && WorldOptions.StreamsFor("Auto",1602560)=="all","Automatic streams: all at 1:10 and 1:25");
+Check(WorldOptions.StreamsFor("auto",801792)=="ends" && WorldOptions.StreamsFor("auto",400384)=="ends" && WorldOptions.StreamsFor("auto",0)=="ends","Automatic streams: ends at 1:50 and smaller");
+Check(WorldOptions.StreamsFor("ends",4007936)=="ends" && WorldOptions.StreamsFor("none",4007936)=="none" && WorldOptions.StreamsFor("all",400384)=="all","A chosen Streams value is kept at any scale");
 using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"worldconfig.json")));
 var styleConfig=doc.RootElement.GetProperty("playStyles").EnumerateArray().Single(p=>p.GetProperty("code").GetString()=="earth");
 Check(styleConfig.GetProperty("worldType").GetString()=="standard" && doc.RootElement.GetProperty("playStyles").EnumerateArray().All(p=>p.GetProperty("worldType").GetString()=="standard"),"Standard-world play styles (\"earth\" is 1:100)");
@@ -299,27 +361,40 @@ string langCode=styleConfig.GetProperty("langCode").GetString();
 Check(lang.RootElement.TryGetProperty("playstyle-"+langCode,out _),"Missing play style name");
 Check(lang.RootElement.TryGetProperty("playstyle-desc-"+langCode,out _),"Missing play style description (game's actual lang key)");
 var gameConfig=Newtonsoft.Json.JsonConvert.DeserializeObject<ModWorldConfiguration>(File.ReadAllText(Path.Combine(root,"worldconfig.json")));
-Check(gameConfig.PlayStyles?.Length==EarthWorldOptions.PlayStyleCodes.Length && gameConfig.PlayStyles.All(p=>EarthWorldOptions.IsEarthStyle(p.Code) && p.WorldConfig["gameMode"].AsString()=="survival"),
+Check(gameConfig.PlayStyles?.Length==WorldOptions.PlayStyleCodes.Length && gameConfig.PlayStyles.All(p=>WorldOptions.IsEarthStyle(p.Code) && p.WorldConfig["gameMode"].AsString()=="survival"),
     "Game API must deserialize a non-null play style and its Standard settings");
 foreach(var attr in doc.RootElement.GetProperty("worldConfigAttributes").EnumerateArray())
 {
     string code=attr.GetProperty("code").GetString();
     Check(code.StartsWith("earth"),"Only Earth-owned keys");
     Check(!new[]{"earthTerrainDetail","earthAlpineEcology","earthRockExposure"}.Contains(code),"Test option still in menu");
-    Check(attr.GetProperty("onlyDuringWorldCreate").GetBoolean(),"Creation only");
+    // (EA-0428) the windmills' wind is read live by the weather, not frozen into the world's params: changeable on a running world
+    Check(attr.GetProperty("onlyDuringWorldCreate").GetBoolean()==(code!="earthWindmillWind"),
+        code+": creation only, except the windmills' wind, which a running world may change");
     Check(lang.RootElement.TryGetProperty("worldattribute-"+code+"-desc",out _),"Missing option description");
     if(attr.TryGetProperty("values",out var options))foreach(var option in options.EnumerateArray())
         Check(option.GetString()!="legacy" && lang.RootElement.TryGetProperty("worldconfig-"+code+"-"+option.GetString(),out _),"Missing/legacy menu value");
+    // (EA-0361) the screen shows a choice by its name, not its value (GuiScreenWorldCustomize: "worldconfig-<code>-<name>")
+    if(attr.GetProperty("dataType").GetString()=="dropdown")
+    {
+        var names=attr.GetProperty("names").EnumerateArray().Select(n=>n.GetString()).ToList();
+        Check(names.Count==attr.GetProperty("values").GetArrayLength(),code+": every choice has a name");
+        foreach(var name in names)
+            Check(lang.RootElement.TryGetProperty("worldconfig-"+code+"-"+name,out var text) && !string.IsNullOrWhiteSpace(text.GetString()),
+                "The screen would show worldconfig-"+code+"-"+name+" as raw text");
+    }
 }
+// The menu runs no mod code, so the Start dropdown and its labels repeat WorldOptions.Capitals by hand.
+var spawnOption=doc.RootElement.GetProperty("worldConfigAttributes").EnumerateArray().Single(a=>a.GetProperty("code").GetString()==WorldOptions.SpawnKey);
+var spawnValues=spawnOption.GetProperty("values").EnumerateArray().Select(v=>v.GetString()).ToList();
+Check(spawnValues.SequenceEqual(new[]{WorldOptions.RandomSpawn}.Concat(WorldOptions.Capitals.Select(c=>c.code)).Append(WorldOptions.CustomSpawn)),
+    "Start: the dropdown's values are random, the capitals in WorldOptions.Capitals' order, then custom");
+Check(spawnOption.GetProperty("names").EnumerateArray().Select(v=>v.GetString()).SequenceEqual(spawnValues),"Start: the dropdown's names are its values");
 // 2.0.0-rc.6: the game's text field (GuiElementTextInput.RenderInteractiveElements) turns GL clipping off after it draws,
 // so in a scrolling option list everything drawn after it ran over the screen's edges on a small window (the author: "on
 // smaller resolution in Earth setting GUI if scroll up then text goes over window limit"). No mod code runs on that screen,
-// so the field is the last option of a tab short enough never to scroll, and every tab of Earth's own has a name. Since
-// 2.0.3 (decision 0085, the author's choice) Start and Start coordinates are the last options of vanilla's Player spawn and
-// death tab ("spawnndeath", named by the game; mods' options follow the game's own there), after Starting climate, which
-// the random start uses. On the scrolling Earth tab even the best place (right before World height, the only slider:
-// a slider's resting text pushes and pops the list's clip) left the typed coordinates and that slider's bar drawn above
-// the list whenever the tab was scrolled.
+// so the field is its tab's last row: nothing is drawn after it. Every tab of Earth's own has a name. From 2.0.3 to SU-0025 (decision
+// 0085) Start and Start coordinates were on vanilla's Player spawn and death tab; they are back on the Earth tab, now nine rows (decision 0161).
 var vanillaTabs=new HashSet<string>{"gamemode","spawnndeath","survivalchallenges","temporalstability","worldgen","multiplayer"};
 var onScreen=doc.RootElement.GetProperty("worldConfigAttributes").EnumerateArray().Where(a=>!a.TryGetProperty("onCustomizeScreen",out var s)||s.GetBoolean()).ToList();
 foreach(var tab in onScreen.GroupBy(a=>a.GetProperty("category").GetString()))
@@ -330,13 +405,11 @@ foreach(var tab in onScreen.GroupBy(a=>a.GetProperty("category").GetString()))
     {
         string type=list[i].GetProperty("dataType").GetString().ToLowerInvariant();
         if(type is "string" or "intinput" or "doubleinput")
-            Check(i==list.Count-1 && list.Count<=4,$"text field {list[i].GetProperty("code").GetString()} is the last option of a tab that never scrolls ({tab.Key}: {i+1} of {list.Count})");
+            Check(i==list.Count-1 && list.Count<=9,$"text field {list[i].GetProperty("code").GetString()} is the last of a tab of at most nine rows, which does not scroll at 1080p and scale 1.5 ({tab.Key}: {i+1} of {list.Count})");
     }
 }
 {
-    var spawnTab=onScreen.Where(a=>a.GetProperty("category").GetString()=="spawnndeath").Select(a=>a.GetProperty("code").GetString()).ToList();
-    Check(spawnTab.SequenceEqual(new[]{"earthSpawn","earthSpawnCoordinates"}),
-        "Start, then Start coordinates, are Earth's only options on the Player spawn and death tab (2.0.3): "+string.Join(", ",spawnTab));
+    Check(!onScreen.Any(a=>vanillaTabs.Contains(a.GetProperty("category").GetString())),"no option of Earth's stands on a tab of the game (SU-0025)");
     Check(!onScreen.Any(a=>a.GetProperty("category").GetString()=="earthstart") && !lang.RootElement.TryGetProperty("worldconfig-category-earthstart",out _),
         "No Earth start tab any more (2.0.3)");
     foreach(var tabTextKey in new[]{"worldattribute-earthSpawn-desc","playstyle-desc-preset-earth","playstyle-desc-preset-earth-200",
@@ -348,29 +421,31 @@ foreach(var tab in onScreen.GroupBy(a=>a.GetProperty("category").GetString()))
 }
 foreach(var attr in doc.RootElement.GetProperty("worldConfigAttributes").EnumerateArray())
 {
-    if(attr.GetProperty("code").GetString()=="earthRocks")Check(attr.GetProperty("default").GetString()=="vanilla","Rocks and ground defaults to vanilla (the author, 15 November 2026, Earth 2.0.1, decision 0084)");
-    Check(attr.GetProperty("code").GetString()!="earthOres","The single Rocks and ores menu entry is split in two");
-    // (EA-0197, decision 0104) no Ground depth on the screen; Ores with one value (the author, 20 November 2026: "leave the config
-    // but having just one choice"); Rocks and ground offers vanilla and regional only
-    Check(attr.GetProperty("code").GetString()!="earthGroundDepth","Ground depth is off the world creation screen in 2.2 (decision 0104)");
-    if(attr.GetProperty("code").GetString()=="earthSmallestStream")Check(attr.GetProperty("min").GetInt32()==EarthWorldOptions.SmallestStreamMin && attr.GetProperty("min").GetInt32()==1
-        && attr.GetProperty("max").GetInt32()==EarthWorldOptions.SmallestStreamMax && attr.GetProperty("step").GetInt32()==EarthWorldOptions.SmallestStreamStep
-        && attr.GetProperty("default").GetString()=="1" && !attr.TryGetProperty("skipValues",out _),"Smallest stream runs 1-100 in steps of 1, default 1, no skipValues (EA-0200; decision 0089)");
+    if(attr.GetProperty("code").GetString()=="earthRocks")Check(attr.GetProperty("default").GetString()=="vanilla","the old rocks key defaults to vanilla (the author, 15 November 2026, Earth 2.0.1, decision 0084)");
+    Check(attr.GetProperty("code").GetString()!="earthOres","The earliest Rocks and ores key is not declared");
+    // (decision 0116, the author, 28 November 2026: "we can put back now") ground columns and their Ground depth are back on the
+    // screen, as before decision 0104
+    if(attr.GetProperty("code").GetString()=="earthGroundDepth")Check(attr.GetProperty("default").GetString()=="log4000"
+        && string.Join(",",attr.GetProperty("values").EnumerateArray().Select(v=>v.GetString()))=="log4000,log2000,linear2000,terrain","Ground depth offers its four curves, log4000 by default (decision 0116)");
+    if(attr.GetProperty("code").GetString()=="earthSmallestStream")Check(attr.GetProperty("min").GetInt32()==WorldOptions.SmallestStreamMin && attr.GetProperty("min").GetInt32()==1
+        && attr.GetProperty("max").GetInt32()==WorldOptions.SmallestStreamMax && attr.GetProperty("step").GetInt32()==WorldOptions.SmallestStreamStep
+        && attr.GetProperty("default").GetString()=="0" && !attr.TryGetProperty("skipValues",out _),"the older Smallest stream takes 1-100, 0 (not chosen) by default, no skipValues (EA-0200; decision 0089)");
     if(attr.GetProperty("code").GetString()=="earthSoil")Check(attr.GetProperty("default").GetString()=="realistic","Soil defaults to Earth soil, realistic tiers (the author, 21 November 2026; decision 0105)");
-    if(attr.GetProperty("code").GetString()=="earthOreDeposits")Check(attr.GetProperty("default").GetString()=="vanilla" && string.Join(",",attr.GetProperty("values").EnumerateArray().Select(v=>v.GetString()))=="vanilla","Ores offers one value, vanilla deposits plus Earth's gems and ores (decision 0104)");
-    if(attr.GetProperty("code").GetString()=="earthRocks")Check(string.Join(",",attr.GetProperty("values").EnumerateArray().Select(v=>v.GetString()))=="vanilla,regional","Rocks and ground offers vanilla and regional only (no ground columns, decision 0104)");
+    if(attr.GetProperty("code").GetString()=="earthOreDeposits")Check(attr.GetProperty("default").GetString()=="realbauxite" && string.Join(",",attr.GetProperty("values").EnumerateArray().Select(v=>v.GetString()))=="realbauxite,vanilla,real",
+        "the old ores key takes vanilla deposits plus Earth's gems and ores, with real or vanilla's bauxite, real by default (decisions 0104, 0114; the author, 26 November 2026), and the real distribution (EA-0246)");
+    if(attr.GetProperty("code").GetString()=="earthRocks")Check(string.Join(",",attr.GetProperty("values").EnumerateArray().Select(v=>v.GetString()))=="vanilla,groundcolumns,regional","the old rocks key takes vanilla, ground columns and regional (decision 0116)");
 }
 SummitChecks.Run(root, Check);
-string Elev(string v,string size){var t=new TreeAttribute();if(v!=null)t.SetString("earthElevation",v);t.SetString("earthWorldSize",size);return EarthWorldOptions.Elevation(t,null);}
+string Elev(string v,string size){var t=new TreeAttribute();if(v!=null)t.SetString("earthElevation",v);t.SetString("earthWorldSize",size);return WorldOptions.Elevation(t,null);}
 Check(new[]{"125440","500736","5009920"}.All(size=>Elev(null,size)=="glo90" && Elev("auto",size)=="glo90") && Elev("builtin","125440")=="builtin" && Elev("glo90coarse","500736")=="glo90coarse",
     "GLO-90 only: Automatic (and no key) is full GLO-90 at every Earth size; a chosen value stays");
-string Dl(string v){var t=new TreeAttribute();if(v!=null)t.SetString("earthGlo90Download",v);return EarthWorldOptions.Glo90Download(t);}
+string Dl(string v){var t=new TreeAttribute();if(v!=null)t.SetString("earthGlo90Download",v);return WorldOptions.Glo90Download(t);}
 Check(Dl(null)==null && Dl("needed")==null && Dl("release")=="release" && Dl("copernicus")=="copernicus" && Dl("bogus")==null,
     "GLO-90 land heights: download all only when the Earth tab asks, from the release or Copernicus");
-bool First(string v){var t=new TreeAttribute();if(v!=null)t.SetString("earthGlo90Download",v);return EarthWorldOptions.Glo90DownloadFirst(t);}
+bool First(string v){var t=new TreeAttribute();if(v!=null)t.SetString("earthGlo90Download",v);return WorldOptions.Glo90DownloadFirst(t);}
 Check(Dl("first")=="release" && First("first") && !First("release") && !First(null) && !First("copernicus"),
     "EA-0133: \"before the world starts\" downloads from the release, and only it waits");
-Check(Attr0("earthGlo90Download").GetProperty("values").EnumerateArray().Select(v=>v.GetString()).SequenceEqual(new[]{"needed","release","first","copernicus"}),
+Check(Attr0("earthGlo90Download").GetProperty("values").EnumerateArray().Select(v=>v.GetString()).SequenceEqual(new[]{"release","first","needed","copernicus"}),
     "EA-0133: the Earth tab offers download all before the world starts beside the other three");
 JsonElement Attr0(string code)=>doc.RootElement.GetProperty("worldConfigAttributes").EnumerateArray().Single(a=>a.GetProperty("code").GetString()==code);
 Check(doc.RootElement.GetProperty("worldConfigAttributes").EnumerateArray().Single(a=>a.GetProperty("code").GetString()=="earthGlo90Download").GetProperty("default").GetString()=="release"
@@ -378,16 +453,17 @@ Check(doc.RootElement.GetProperty("worldConfigAttributes").EnumerateArray().Sing
     "GLO-90 land heights: new Earth worlds download all from Earth's data release by default (an older world without the key does not)");
 Check(!doc.RootElement.GetProperty("worldConfigAttributes").EnumerateArray().Single(a=>a.GetProperty("code").GetString()=="earthGlo90Download").TryGetProperty("onCustomizeScreen",out _),
     "GLO-90 land heights is on the Earth tab");
-foreach(var offTab in new[]{"earthElevation","earthRainFrequency","earthStormFrequency"})
+foreach(var offTab in new[]{"earthElevation","earthRainFrequency","earthStormFrequency","earthRocks","earthOreDeposits","earthWorldHeight","earthRiverWidth","earthSmallestStream","earthRiverRapids","earthRoads","earthRoadDensity","earthBiomes","earthVesselSeeds"})
     Check(doc.RootElement.GetProperty("worldConfigAttributes").EnumerateArray().Single(a=>a.GetProperty("code").GetString()==offTab).TryGetProperty("onCustomizeScreen",out var shown) && !shown.GetBoolean(),
         offTab+" is kept for configs but not on the Earth tab");
-// 2.0.1 (the author, 15 November 2026; decision 0084): every play style takes vanilla rocks, as the row's default does
+// 2.0.1 (the author, 15 November 2026; decision 0084): every play style takes vanilla rocks, as the row's default does;
+// decision 0128: by Rocks and ores, and never by the old keys
 foreach(var style in doc.RootElement.GetProperty("playStyles").EnumerateArray())
 {
-    Check(style.GetProperty("worldConfig").GetProperty("earthRocks").GetString()=="vanilla",style.GetProperty("code").GetString()+" takes vanilla rocks and ground");
+    Check(style.GetProperty("worldConfig").GetProperty("earthRocksAndOres").GetString()=="vanilla" && !style.GetProperty("worldConfig").TryGetProperty("earthRocks",out _)
+        && !style.GetProperty("worldConfig").TryGetProperty("earthOreDeposits",out _),style.GetProperty("code").GetString()+" takes vanilla rock and the game's ores by Rocks and ores alone (decision 0128)");
     Check(style.GetProperty("worldConfig").GetProperty("earthSoil").GetString()=="realistic",style.GetProperty("code").GetString()+" takes Earth soil, realistic tiers (decision 0105)");
-    Check(style.GetProperty("worldConfig").GetProperty("earthOreDeposits").GetString()=="vanilla" && !style.GetProperty("worldConfig").TryGetProperty("earthGroundDepth",out _),
-        style.GetProperty("code").GetString()+" takes the vanilla Ores and sets no Ground depth, which is off the screen (decision 0104)");
+    Check(!style.GetProperty("worldConfig").TryGetProperty("earthGroundDepth",out _),style.GetProperty("code").GetString()+" sets no Ground depth (the attribute's default, decision 0116)");
 }
 // 2.0.1: rain and storm frequency off the screen, kept for admins. The game writes every attribute's default into a new world
 // (WorldConfig.allDefaultValues), so their default is empty and no play style sets them: earth.json decides, unless a
@@ -400,12 +476,12 @@ foreach(var freqKey in new[]{"earthRainFrequency","earthStormFrequency"})
 {
     var admin=new EarthMapConfig{RainFrequency=2,StormFrequency=4};
     var none=new TreeAttribute();none.SetString("earthRainFrequency","");none.SetString("earthStormFrequency","");
-    var tabNone=EarthWorldOptions.ReadTab(none,admin,null,384);
+    var tabNone=WorldOptions.ReadTab(none,admin,null,384);
     Check(tabNone.RainFrequency==2 && tabNone.StormFrequency==4,"an empty world-config value takes earth.json's rain and storm frequency");
     var set=new TreeAttribute();set.SetString("earthRainFrequency","0.5");set.SetString("earthStormFrequency","0");
-    var tabSet=EarthWorldOptions.ReadTab(set,admin,null,384);
+    var tabSet=WorldOptions.ReadTab(set,admin,null,384);
     Check(tabSet.RainFrequency==0.5 && tabSet.StormFrequency==0,"a world config's own rain and storm frequency win over earth.json's");
-    var plain=EarthWorldOptions.ReadTab(none,new EarthMapConfig(),null,384);
+    var plain=WorldOptions.ReadTab(none,new EarthMapConfig(),null,384);
     Check(plain.RainFrequency==1 && plain.StormFrequency==1,"without either, the real climate's (1)");
 }
 // 2.0.1 (the author: "panama and Suez can be one setting"): one canals switch, off by default as both were. The two keys
@@ -414,26 +490,33 @@ foreach(var freqKey in new[]{"earthRainFrequency","earthStormFrequency"})
 // new switch is off
 {
     var canals=Attr("earthCanals");
-    Check(canals.GetProperty("dataType").GetString()=="bool" && canals.GetProperty("default").GetString()=="false" && canals.GetProperty("category").GetString()=="earth"
-        && !canals.TryGetProperty("onCustomizeScreen",out _),"Map · Suez and Panama canals: one switch on the Earth tab, off by default");
+    Check(canals.GetProperty("dataType").GetString()=="bool" && canals.GetProperty("default").GetString()=="false" && canals.GetProperty("category").GetString()=="earthland"
+        && !canals.TryGetProperty("onCustomizeScreen",out _),"Suez and Panama canals: one switch on Earth: land and water, off by default");
     foreach(var oldKey in new[]{"earthSuezCanal","earthPanamaCanal"})
         Check(Attr(oldKey).GetProperty("dataType").GetString()=="bool" && Attr(oldKey).GetProperty("default").GetString()=="false"
             && Attr(oldKey).TryGetProperty("onCustomizeScreen",out var shownOld) && !shownOld.GetBoolean(),oldKey+": still declared (a server's configuration reaches a new world), off the screen, off by default");
     Check(doc.RootElement.GetProperty("playStyles").EnumerateArray().All(ps=>ps.GetProperty("worldConfig").TryGetProperty("earthCanals",out var c) && !c.GetBoolean()
         && !ps.GetProperty("worldConfig").TryGetProperty("earthSuezCanal",out _) && !ps.GetProperty("worldConfig").TryGetProperty("earthPanamaCanal",out _)),
         "every play style: canals off by the new key alone");
-    string Canals(bool? both,bool? suez,bool? panama){var t=new TreeAttribute();if(both is bool b)t.SetBool("earthCanals",b);if(suez is bool s)t.SetBool("earthSuezCanal",s);if(panama is bool p)t.SetBool("earthPanamaCanal",p);return EarthWorldOptions.CanalCodes(t);}
+    string Canals(bool? both,bool? suez,bool? panama){var t=new TreeAttribute();if(both is bool b)t.SetBool("earthCanals",b);if(suez is bool s)t.SetBool("earthSuezCanal",s);if(panama is bool p)t.SetBool("earthPanamaCanal",p);return WorldOptions.CanalCodes(t);}
     Check(Canals(true,null,null)=="suez,panama" && Canals(true,false,false)=="suez,panama" && Canals(false,false,false)=="" && Canals(false,null,null)=="",
         "a new world: the canals switch on gives both; off with the old keys off (their defaults), none");
     Check(Canals(false,true,null)=="suez" && Canals(false,null,true)=="panama" && Canals(false,true,true)=="suez,panama",
         "the switch off: a server configuration's old keys, each on its own; and an older world edited on the Modify world screen (canals off written in) keeps its own");
     Check(Canals(null,true,true)=="suez,panama" && Canals(null,true,null)=="suez" && Canals(null,null,true)=="panama" && Canals(null,false,false)=="" && Canals(null,null,null)==""
-        && EarthWorldOptions.CanalCodes(null)=="","a world configuration from before 2.0.1 (no canals key): Suez and Panama each as before");
+        && WorldOptions.CanalCodes(null)=="","a world configuration from before 2.0.1 (no canals key): Suez and Panama each as before");
 }
 CoordinateChecks.Run(Check);
+MenuReadableChecks.Run(Check);
+VanillaStyleNoticeChecks.Run(root, Check);
+EarthWorldBoxChecks.Run(root, System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(EarthWorldBoxChecks).Assembly)
+    .First(a => a.Key == "VintageStoryPath").Value, Check);
+OlderWorldChecks.Run(root, Check);
+HostNoticesChecks.Run(Check);
+SupportFloorChecks.Run(root, Check);
 SpawnTimeChecks.Run(Check);
-// Scale presets (5 November): one Earth play style per scale, each with its world height and mountain heights; no 1:400,
-// no Automatic on the tab
+HotSpringChecks.Run(Check);
+// Scale presets (5 November): one Earth play style per scale; its world height and mountains fit the size (SU-0025); no 1:400
 JsonElement Attr(string code)=>doc.RootElement.GetProperty("worldConfigAttributes").EnumerateArray().Single(a=>a.GetProperty("code").GetString()==code);
 var styles=doc.RootElement.GetProperty("playStyles").EnumerateArray().ToList();
 var want=new (string code,string size,int height,string curve)[]{("earth-200","200",384,"log1000"),("earth","100",384,"log1000"),
@@ -441,9 +524,10 @@ var want=new (string code,string size,int height,string curve)[]{("earth-200","2
 Check(styles.Count==want.Length && want.All(w=>styles.Any(p=>p.GetProperty("code").GetString()==w.code)),"one Earth play style per scale");
 foreach(var w in want){
     var c=styles.Single(p=>p.GetProperty("code").GetString()==w.code).GetProperty("worldConfig");
-    Check(c.GetProperty("earthWorldSize").GetString()==w.size && c.GetProperty("earthWorldHeight").GetInt32()==w.height && c.GetProperty("earthHeightCurve").GetString()==w.curve,
-        w.code+": size, world height and mountain heights for its scale");
-    Check(EarthWorldOptions.IsEarthStyle(w.code) && EarthWorldOptions.CreatesEarth(true,"standard",w.code,true),w.code+" creates Earth");
+    var fits=new TreeAttribute();fits.SetString("earthWorldSize",w.size);foreach(string key in new[]{WorldOptions.HeightFitKey,"earthHeightCurve"})fits.SetString(key,c.GetProperty(key).GetString());
+    Check(c.GetProperty("earthWorldSize").GetString()==w.size && WorldOptions.Height(fits,out _)==w.height && WorldOptions.Terrain(fits,w.height).Curve==w.curve
+        && c.GetProperty(WorldOptions.HeightFitKey).GetString()=="fit" && c.GetProperty("earthHeightCurve").GetString()=="fit",w.code+": its size, and the world height and mountains that fit it");
+    Check(WorldOptions.IsEarthStyle(w.code) && WorldOptions.CreatesEarth(true,"standard",w.code,true),w.code+" creates Earth");
     Check(Attr("earthWorldSize").GetProperty("values").EnumerateArray().Any(v=>v.GetString()==w.size),w.code+"'s size is on the Earth size row");
     Check(Attr("earthHeightCurve").GetProperty("values").EnumerateArray().Any(v=>v.GetString()==w.curve),w.code+"'s curve is on the Mountain heights row");
 }
@@ -456,46 +540,45 @@ foreach(var w in want)
     double Bpd(int scale){EarthMap.Core.SpawnSearch.SizeFor(scale.ToString(),out _,out int length,out _);return (length/2.0-48)/90;}
     foreach(int scale in new[]{200,100,50,25,10,5})
     {
-        int d=EarthWorldOptions.PolarEquatorDistance(Bpd(scale));
+        int d=WorldOptions.PolarEquatorDistance(Bpd(scale));
         Check(Math.Abs(d-10_000_000.0/scale)<=0.005*10_000_000/scale,$"1:{scale}: polarEquatorDistance {d} is 10,000 km over the scale to 0.5%");
     }
-    Check(EarthWorldOptions.PolarEquatorDistance(Bpd(100))==100_048 && EarthWorldOptions.PolarEquatorDistance(Bpd(10))==1_001_936 && EarthWorldOptions.PolarEquatorDistance(Bpd(200))==50_128,
+    Check(WorldOptions.PolarEquatorDistance(Bpd(100))==100_048 && WorldOptions.PolarEquatorDistance(Bpd(10))==1_001_936 && WorldOptions.PolarEquatorDistance(Bpd(200))==50_128,
         "polarEquatorDistance at 1:100, 1:10 and 1:200 (the numbers decision 0072 names)");
-    Check(EarthWorldOptions.PolarEquatorDistance(0)==0 && EarthWorldOptions.PolarEquatorDistance(double.NaN)==0 && EarthWorldOptions.PolarEquatorDistance(-5)==0,
+    Check(WorldOptions.PolarEquatorDistance(0)==0 && WorldOptions.PolarEquatorDistance(double.NaN)==0 && WorldOptions.PolarEquatorDistance(-5)==0,
         "no polarEquatorDistance from an unusable geometry");
     var t=new TreeAttribute();t.SetString("polarEquatorDistance","100000");
-    string line=EarthWorldOptions.ApplyPolarEquatorDistance(t,Bpd(10));
+    string line=WorldOptions.ApplyPolarEquatorDistance(t,Bpd(10));
     Check(t.GetAsString("polarEquatorDistance")=="1001936" && line!=null && line.Contains("was 100000"),"a new 1:10 world's polarEquatorDistance replaces the play style's");
     var u=new TreeAttribute();u.SetString("polarEquatorDistance","42");
-    Check(EarthWorldOptions.ApplyPolarEquatorDistance(u,double.NaN)==null && u.GetAsString("polarEquatorDistance")=="42","an unusable geometry leaves polarEquatorDistance as it is");
+    Check(WorldOptions.ApplyPolarEquatorDistance(u,double.NaN)==null && u.GetAsString("polarEquatorDistance")=="42","an unusable geometry leaves polarEquatorDistance as it is");
     var v=new TreeAttribute();
-    Check(EarthWorldOptions.ApplyPolarEquatorDistance(v,Bpd(100))!=null && v.GetAsString("polarEquatorDistance")=="100048","polarEquatorDistance is written where it was not set");
+    Check(WorldOptions.ApplyPolarEquatorDistance(v,Bpd(100))!=null && v.GetAsString("polarEquatorDistance")=="100048","polarEquatorDistance is written where it was not set");
 }
 string Rest(JsonElement p){var d=new SortedDictionary<string,string>();foreach(var kv in p.GetProperty("worldConfig").EnumerateObject())
-    if(kv.Name!="earthWorldSize"&&kv.Name!="earthWorldHeight"&&kv.Name!="earthHeightCurve"&&kv.Name!="polarEquatorDistance"&&kv.Name!="earthRiverWidth"&&kv.Name!="earthSmallestStream")d[kv.Name]=kv.Value.ToString();
+    if(kv.Name!="earthWorldSize"&&kv.Name!="polarEquatorDistance")d[kv.Name]=kv.Value.ToString();
     return string.Join(";",d.Select(kv=>kv.Key+"="+kv.Value))+"|"+string.Join(",",p.GetProperty("mods").EnumerateArray().Select(m=>m.GetString()))+"|"+p.GetProperty("worldType").GetString();}
-Check(styles.Select(Rest).Distinct().Count()==1,"the Earth play styles differ only in size, world height, mountain heights, polarEquatorDistance, River width (EA-0159) and Smallest stream (EA-0179)");
+Check(styles.Select(Rest).Distinct().Count()==1,"the Earth play styles differ only in size and polarEquatorDistance (SU-0025: the rest fits the size)");
 Check(!Attr("earthWorldSize").GetProperty("values").EnumerateArray().Any(v=>v.GetString()=="125440"||v.GetString()=="400"),"1:400 is not offered");
 Check(Attr("earthWorldSize").GetProperty("values").EnumerateArray().Any(v=>v.GetString()=="5") && Attr("earthWorldSize").GetProperty("default").GetString()=="100","1:5 is offered (the author: \"as extreme 1:5 scale\"); 1:100 is the default");
 Check(!Attr("earthHeightCurve").GetProperty("values").EnumerateArray().Any(v=>v.GetString()=="auto") && !Attr("earthHeightCurve").TryGetProperty("onCustomizeScreen",out _),
-    "Mountain heights is on the Earth tab, without Automatic");
-Check(Attr("earthWorldHeight").GetProperty("default").GetString()=="384" && Attr("earthWorldHeight").GetProperty("min").GetInt32()==EarthWorldOptions.MinHeight
-    && Attr("earthWorldHeight").GetProperty("max").GetInt32()==EarthWorldOptions.MaxHeight && Attr("earthWorldHeight").GetProperty("step").GetInt32()==64
-    && !Attr("earthWorldHeight").TryGetProperty("values",out _),"World height: 256 to 1024 in steps of 64, every value one Height() accepts (2.1.2, decision 0089)");
-for(int hv=EarthWorldOptions.MinHeight;hv<=EarthWorldOptions.MaxHeight;hv+=64)
+    "Mountains is on the Earth tab, without the older Automatic");
+Check(Attr("earthWorldHeight").GetProperty("default").GetString()==WorldOptions.AutoHeight.ToString() && Attr("earthWorldHeight").GetProperty("min").GetInt32()==WorldOptions.MinHeight
+    && Attr("earthWorldHeight").GetProperty("max").GetInt32()==WorldOptions.MaxHeight && Attr("earthWorldHeight").GetProperty("step").GetInt32()==64
+    && !Attr("earthWorldHeight").TryGetProperty("values",out _),"the older World height: 256 to 1024 in steps of 64, every value one Height() accepts (2.1.2, decision 0089); 64, its default, fits the size");
+for(int hv=WorldOptions.MinHeight;hv<=WorldOptions.MaxHeight;hv+=64)
     if(Height(t=>t.SetInt("earthWorldHeight",hv),out hb)!=hv || hb!=null) Check(false,"the World height slider's "+hv+" is a height Height() takes");
 using(var langDoc=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"assets","game","lang","worldconfig-en.json")))){
     var tabLang=langDoc.RootElement;
     foreach(var w in want){
         string lc=styles.Single(p=>p.GetProperty("code").GetString()==w.code).GetProperty("langCode").GetString();
         Check(tabLang.TryGetProperty("playstyle-"+lc,out _) && tabLang.TryGetProperty("playstyle-desc-"+lc,out _),w.code+" has a name and description");
-        EarthMap.Core.SpawnSearch.SizeFor(w.size,out int sw,out int sl,out _);
         string label=tabLang.GetProperty("worldconfig-earthWorldSize-"+w.size).GetString();
-        string Spaced(int n)=>n.ToString("#,0",System.Globalization.CultureInfo.InvariantCulture).Replace(","," ");
-        Check(label.StartsWith("1:"+w.size+" ") && label.Contains(Spaced(sw)+" × "+Spaced(sl)),w.code+"'s size label gives its scale and the world's size: "+label);
+        Check(label.StartsWith("1:"+w.size+", one block is "+w.size+" m"),w.code+"'s size label gives its scale and what a block is: "+label);
     }
 }
 Check(Attr("earthBiomes").GetProperty("default").GetString()=="earth","Biomes defaults to Earth's");
+TabFitChecks.Run(root,Environment.GetEnvironmentVariable("VINTAGE_STORY") is {Length:>0} game?game:Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"Vintagestory"),Check);
 // ER-05, ER-24 (code review 14 November 2026): the saved rules against this build's newest, and EarthParams' field table
 {
     var fields=typeof(EarthParams).GetFields().Select(f=>(Field:f,Tag:f.GetCustomAttributes(typeof(ProtoBuf.ProtoMemberAttribute),false).Cast<ProtoBuf.ProtoMemberAttribute>().FirstOrDefault()?.Tag))
@@ -524,13 +607,13 @@ Check(Attr("earthBiomes").GetProperty("default").GetString()=="earth","Biomes de
     string appData=Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
     store=new[]{store,Path.Combine(appData,"VintagestoryData","ModData","earth"),Path.Combine(appData,"VintagestoryData-agentbridge","ModData","earth")}
         .FirstOrDefault(s=>!string.IsNullOrEmpty(s)&&Directory.Exists(Path.Combine(s,"data")));
-    if(store==null)Console.WriteLine("SKIP S-L5: no Earth data store on this machine (EARTH_STORE); new worlds frozen without data only");
+    if(store==null)Program.Skip(38,"S-L5 new-world rules checks need an Earth data store (EARTH_STORE)");
     else{
         // (as the server loads it: with the terrain, whose load reads the rivers' GLO-90 snap and arms overlays)
         var data=EarthData.Load(name=>{string a=Path.Combine(root,"earthdata",name),b=Path.Combine(store,"data",name);return File.Exists(a)?File.OpenRead(a):File.Exists(b)?File.OpenRead(b):null;},true);
         int Newest(string field)=>new EarthParams().RulesAgainstBuild().First(r=>r.Name==field).Newest;
         foreach(string elevation in new[]{"glo90","glo90coarse","auto"}){
-            var t=new TreeAttribute();t.SetString(EarthWorldOptions.ElevationKey,elevation);
+            var t=new TreeAttribute();t.SetString(WorldOptions.ElevationKey,elevation);
             var np=Freeze(t,new EarthMapConfig(),data);
             Check(np.RulesNewerThanBuild().Count==0&&np.RiverCourses==Newest("RiverCourses")&&np.CoarseElevation==Newest("CoarseElevation")
                     &&np.FineElevation==(elevation=="glo90coarse"?0:Newest("FineElevation")),
@@ -541,7 +624,7 @@ Check(Attr("earthBiomes").GetProperty("default").GetString()=="earth","Biomes de
         // the newest of every rule, as RulesAgainstBuild names it: a constant in WorldParamsBuilder left behind a rules bump fails
         // here, not only one above it (EA-0089 C: the builder sets every field offline, so only two are named)
         {
-            var t=new TreeAttribute();t.SetString(EarthWorldOptions.ElevationKey,"glo90");
+            var t=new TreeAttribute();t.SetString(WorldOptions.ElevationKey,"glo90");
             foreach(var (k,v) in new[]{("earthRocks","groundcolumns"),("earthOreDeposits","maps"),("earthNature","1318"),("earthBiomes","earth"),("earthMountainSprings","streams"),("earthSurfacePonds","off"),("earthSoil","realistic")})t.SetString(k,v);
             var full=Freeze(t,new EarthMapConfig {ExperimentalGroundColumns=true,ExperimentalOreMaps=true},data);
             // GroundData is the ground download's, set at the world's first start (EarthGeology); VanillaBiomes 1 is the "vanilla" choice;
@@ -551,41 +634,91 @@ Check(Attr("earthBiomes").GetProperty("default").GetString()=="earth","Biomes de
             // SoilRules 4 and Topsoil belong to worlds whose soil vanilla's block layers lay, not the ground columns chosen here
             // (decision 0105; checked per choice below)
             // RockSet is the rock map's download, decided at the world's first start like GroundData (EarthGeology, decision 0106)
-            var notFreezes=new HashSet<string>{"GroundData","RockSet","VanillaBiomes","StreamRules","DepositDepthRules","VanillaStrataRules","SoilRules","Topsoil"};
+            // RoadRules only with the road file in the store (decision 0110; checked below)
+            // BauxiteRules belongs to regional rock and ground columns without the ore maps, which place their own bauxite
+            // (decision 0119; checked per choice above)
+            // RealOres belongs to the real distribution, which the ore maps chosen here rule out (EA-0246; RealOresChecks)
+            // DesertRules only with earthDeserts = real, and not on ground columns, which lay their own ground (EA-0251; checked below)
+            // SiteSoilRules only where the world has a topsoil of its own; ground columns know their soil themselves (EA-0472; checked below)
+            // SoilEdgeRules likewise only with the topsoil's own map (EA-0469; checked below)
+            // MoistureRules and GrassWinterRules are retired (decision 0129): worlds made before hold 1, new ones 0
+            var notFreezes=new HashSet<string>{"MoistureRules","GrassWinterRules","GroundData","RockSet","VanillaBiomes","StreamRules","DepositDepthRules","VanillaStrataRules","SoilRules","Topsoil","RoadRules","BauxiteRules","RealOres","DesertRules","SiteSoilRules","SoilEdgeRules"};
             var behind=full.RulesAgainstBuild().Where(r=>!notFreezes.Contains(r.Name)&&r.Saved!=r.Newest).Select(r=>r.Name+" "+r.Saved+" (newest "+r.Newest+")").ToList();
             Check(behind.Count==0,"EA-0084: a new world with every choice on gets the newest of every rule, as RulesAgainstBuild names it: "+string.Join(", ",behind));
+            foreach(var (deserts,soil,desertRules) in new[]{("real","realistic",DesertGround.RulesVersion),(null,"realistic",0),("real","climate",0)})
+            {
+                var d=new TreeAttribute();d.SetString("earthSoil",soil);if(deserts!=null)d.SetString("earthDeserts",deserts);
+                int got=Freeze(d,new EarthMapConfig(),data).DesertRules;
+                Check(got==desertRules,"EA-0251: earthDeserts "+(deserts??"not said")+" with soil "+soil+" freezes desert rules "+desertRules+" ("+got+")");
+            }
+            {   // the game keeps only declared world settings (WorldConfig.loadWorldConfigValues): undeclared, a play style's "real" is dropped
+                using var wcd=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"worldconfig.json"))); var a=wcd.RootElement.GetProperty("worldConfigAttributes").EnumerateArray().Where(x=>x.GetProperty("code").GetString()=="earthDeserts").ToList();
+                Check(a.Count==1&&a[0].GetProperty("default").GetString()=="off"&&!a[0].GetProperty("onCustomizeScreen").GetBoolean()&&a[0].GetProperty("onlyDuringWorldCreate").GetBoolean(),
+                    "EA-0251: worldconfig.json declares earthDeserts (default off, not on the tab, new worlds only), or the game drops it");
+            }
+            foreach(var (soil,flood) in new[]{("realistic",TerrainModel.FloodGreenRulesVersion),("vanilla",TerrainModel.FloodGreenRulesVersion),("climate",0)})
+            {
+                var d=new TreeAttribute();d.SetString("earthSoil",soil);
+                int got=Freeze(d,new EarthMapConfig(),data).FloodGreenRules;
+                Check(got==flood,"EA-0188: soil "+soil+" freezes flood green rules "+flood+" ("+got+")");
+                int border=Freeze(d,new EarthMapConfig(),data).DesertEdgeRules;
+                Check(border==(flood>0?DesertEdge.RulesVersion:0),"EA-0482: soil "+soil+" freezes desert edge rules ("+border+")");
+                int site=Freeze(d,new EarthMapConfig(),data).SiteSoilRules, edges=Freeze(d,new EarthMapConfig(),data).SoilEdgeRules;
+                Check(edges==(flood>0?Topsoil.EdgeRulesVersion:0),"EA-0469: soil "+soil+" freezes soil edge rules ("+edges+")");
+                Check(site==(flood>0?SiteNiche.SoilRulesVersion:0),"EA-0472: soil "+soil+" freezes site soil rules ("+site+")");
+            }
+            foreach(var (coasts,cuts) in new[]{(true,1),(false,0)})
+            {
+                var d=new TreeAttribute();d.SetString(WorldOptions.ElevationKey,"glo90");
+                int got=Freeze(d,new EarthMapConfig{Coasts=coasts},data).CanalCutRules;
+                Check(got==cuts,"EA-0123: coast outlines "+(coasts?"on":"off")+" freeze canal cut rules "+cuts+" ("+got+")");
+            }
+            t.SetString("earthDeserts","real");
+            Check(Freeze(t,new EarthMapConfig {ExperimentalGroundColumns=true,ExperimentalOreMaps=true},data).DesertRules==0,"EA-0251: a ground-column world keeps its own desert ground");
             Check(full.Topsoil==Topsoil.ClimateOnly&&full.SoilRules==SoilFertility.RulesVersion,"Decision 0105: a ground-column world keeps its own soil whatever the Soil choice (Topsoil "+full.Topsoil+", soil rules "+full.SoilRules+")");
             // (decision 0105) the Soil choice in worlds whose soil vanilla's layers lay: Earth soil saves soil rules 4 and its tier set;
             // climate only keeps soil rules 3 and no Topsoil, as every world before. Realistic tiers is the tab's default from rc.13
             // (the author, 21 November 2026), and a world config without the key or with another value gets it too
             foreach(var (rocks,soil,wantSoil) in new[]{("regional","realistic",Topsoil.RealisticTiers),("vanilla","vanilla",Topsoil.VanillaTiers),("vanilla","climate",Topsoil.ClimateOnly),("regional",null,Topsoil.RealisticTiers),("vanilla","bad",Topsoil.RealisticTiers)})
             {
-                var s=new TreeAttribute();s.SetString(EarthWorldOptions.ElevationKey,"glo90");s.SetString("earthRocks",rocks);if(soil!=null)s.SetString("earthSoil",soil);
+                var s=new TreeAttribute();s.SetString(WorldOptions.ElevationKey,"glo90");s.SetString("earthRocks",rocks);if(soil!=null)s.SetString("earthSoil",soil);
                 var sp=Freeze(s,new EarthMapConfig(),data);
                 Check(sp.Topsoil==wantSoil&&sp.SoilRules==(wantSoil==Topsoil.ClimateOnly?SoilFertility.RulesVersion:Topsoil.RulesVersion)&&sp.RulesNewerThanBuild().Count==0,
                     "Decision 0105: rocks "+rocks+", soil "+(soil??"(no key)")+" saves Topsoil "+wantSoil+" (got "+sp.Topsoil+", soil rules "+sp.SoilRules+")");
             }
-            // EA-0131 (decision 0061): the streams layer in a new world at 1:25 and finer on full GLO-90 whose streams are "all", not at 1:100,
+            // (decision 0110) roads: with the Earth tab's Roads of 1318 on (the default, the author, 28 November 2026: "GUI shall
+            // have option to opt out of roads") and the newest road file in the store, which the world keeps
+            {
+                var tr=new TreeAttribute();tr.SetString(WorldOptions.ElevationKey,"glo90");
+                var off=new TreeAttribute();off.SetString(WorldOptions.ElevationKey,"glo90");off.SetBool(WorldOptions.RoadsKey,false);
+                var noFile=ParamsBuilderChecks.NewParams(tr,new EarthMapConfig(),data,384,"100");
+                var optedOut=ParamsBuilderChecks.NewParams(off,new EarthMapConfig(),data,384,"100",roadFile:RoadData.Newest.Name);
+                var roads=ParamsBuilderChecks.NewParams(tr,new EarthMapConfig(),data,384,"100",roadFile:RoadData.Newest.Name);
+                Check(noFile.RoadRules==0&&noFile.RoadFile==null&&optedOut.RoadRules==0&&optedOut.RoadFile==null&&optedOut.RoadDensity==0,
+                    "Decision 0110: no roads without the road file, or with Roads of 1318 off on the Earth tab");
+                Check(roads.RoadRules==Newest("RoadRules")&&roads.RoadFile==RoadData.Newest.Name&&RoundTrip(roads).RoadFile==RoadData.Newest.Name,
+                    "Decision 0110: Roads of 1318 on (the default) with the road file in the store saves the newest roads rules and the file's name ("+roads.RoadRules+", "+roads.RoadFile+")");
+            }            // EA-0131 (decision 0061): the streams layer in a new world at 1:25 and finer on full GLO-90 whose streams are "all", not at 1:100,
             // not on the included heights, not with earth.json's StreamsLayer false or its streams "ends"
             Check(full.StreamRules==0,"EA-0131: no streams layer at 1:100 (StreamRules "+full.StreamRules+")");
             // EA-0200 (decision 0098): Smallest stream at 1:25 and finer is the streams layer's smallest: 0 (every stream, as
             // before) at the play styles' 1, less or no number; up to the courses' 20; at 1:50 and coarser no layer, nothing saved
             foreach(var (value,sc,expect) in new (string,string,double)[]{(null,"10",0),("1","10",0),("0","10",0),("lots","10",0),("5","10",5),("12","25",12),("20","10",20),("60","10",20),("5","50",0),("60","100",0)})
             {
-                var ts=new TreeAttribute();ts.SetString(EarthWorldOptions.ElevationKey,"glo90");if(value!=null)ts.SetString(EarthWorldOptions.SmallestStreamKey,value);
+                var ts=new TreeAttribute();ts.SetString(WorldOptions.ElevationKey,"glo90");if(value!=null)ts.SetString(WorldOptions.SmallestStreamKey,value);
                 var pl=RoundTrip(ParamsBuilderChecks.NewParams(ts,new EarthMapConfig(),data,sc=="10"||sc=="25"?1024:384,sc));
                 Check(pl.StreamLayerMinDischarge==expect&&(sc is "50" or "100" || pl.StreamMinDischarge==20),
                     "EA-0200: Smallest stream "+(value??"(no key)")+" at 1:"+sc+" saves the streams layer's smallest "+expect+" (got "+pl.StreamLayerMinDischarge+"), the courses' streams from 20");
             }
             {
-                var ti=new TreeAttribute();ti.SetString(EarthWorldOptions.ElevationKey,"glo90");ti.SetInt(EarthWorldOptions.SmallestStreamKey,8);
+                var ti=new TreeAttribute();ti.SetString(WorldOptions.ElevationKey,"glo90");ti.SetInt(WorldOptions.SmallestStreamKey,8);
                 Check(ParamsBuilderChecks.NewParams(ti,new EarthMapConfig(),data,1024,"10").StreamLayerMinDischarge==8,"EA-0200: Smallest stream as the slider's int (8) saves 8 at 1:10");
             }
             var ten=ParamsBuilderChecks.NewParams(t,new EarthMapConfig(),data,1024,"10");
             Check(ten.StreamRules==Newest("StreamRules")&&ten.StreamMode=="all","EA-0131: a new 1:10 world on GLO-90 gets the streams layer (StreamRules "+ten.StreamRules+", streams "+ten.StreamMode+")");
             var t25=ParamsBuilderChecks.NewParams(t,new EarthMapConfig(),data,1024,"25");
             Check(t25.StreamRules==Newest("StreamRules"),"EA-0131: a new 1:25 world on GLO-90 gets the streams layer (StreamRules "+t25.StreamRules+")");
-            var tc=new TreeAttribute();tc.SetString(EarthWorldOptions.ElevationKey,"glo90coarse");
+            var tc=new TreeAttribute();tc.SetString(WorldOptions.ElevationKey,"glo90coarse");
             // EA-0179 (decision 0098): coarse river rules in new worlds at 1:50 and coarser, not at 1:25 or 1:10: "all" streams
             // from the play style's Smallest stream (one block wide), rivers from 100 m³/s
             foreach(var (sc,wantRules,wantMode,wantQ) in new[]{("10",0,"all",20.0),("25",0,"all",20.0),("50",Newest("CoarseRiverRules"),"all",40.0),("100",Newest("CoarseRiverRules"),"all",100.0),("200",Newest("CoarseRiverRules"),"all",100.0)}){
@@ -597,8 +730,8 @@ Check(Attr("earthBiomes").GetProperty("default").GetString()=="earth","Biomes de
             Check(ParamsBuilderChecks.NewParams(t,new EarthMapConfig{Streams="none"},data,384,"100").CoarseRiverRules==0,"EA-0179: earth.json's Streams none keeps the old rules");
             Check(RiverNetwork.CoarseRulesVersion==2&&Newest("CoarseRiverRules")==2,
                 "EA-0179: new worlds record coarse river rules 2 (rivers to their end, head streams, the steep streams' lag)");
-            Check(ParamsBuilderChecks.NewParams(t,new EarthMapConfig(),data,1024,"10").RiverDeltas==2&&ParamsBuilderChecks.NewParams(t,new EarthMapConfig(),data,384,"100").RiverDeltas==2,
-                "EA-0179: new worlds at every scale get delta rules 2 (the Atchafalaya)");
+            Check(ParamsBuilderChecks.NewParams(t,new EarthMapConfig(),data,1024,"10").RiverDeltas==3&&ParamsBuilderChecks.NewParams(t,new EarthMapConfig(),data,384,"100").RiverDeltas==3,
+                "EA-0179: new worlds at every scale get delta rules 3 (the Atchafalaya, the Damietta branch)");
             Check(ParamsBuilderChecks.NewParams(tc,new EarthMapConfig(),data,1024,"10").StreamRules==0,"EA-0131: no streams layer on the included heights");
             Check(ParamsBuilderChecks.NewParams(t,new EarthMapConfig{StreamsLayer=false},data,1024,"10").StreamRules==0,"EA-0131: earth.json's StreamsLayer false leaves it out");
             Check(ParamsBuilderChecks.NewParams(t,new EarthMapConfig{Streams="ends"},data,1024,"10").StreamRules==0,"EA-0131: streams \"ends\" leaves it out");
@@ -626,14 +759,27 @@ Check(Attr("earthBiomes").GetProperty("default").GetString()=="earth","Biomes de
     Check(again.Length==bytes.Length && ProtoBuf.Serializer.Deserialize<EarthParams>(new MemoryStream(again)).HasUnknownFields,"FP-04: saved again, the unknown field is kept ("+again.Length+" of "+bytes.Length+" bytes)");
 }
 PackageChecks.Run(root, Check);
+Climate1318Checks.Run(root, Check);
 ModDbChecks.Run(root, Check);
 ConfigStoreChecks.Run(Check);
+ConfigCompatChecks.Run(root, Check);
 WorldUpgradeChecks.Run(Check);
 ParamsBuilderChecks.Run(root, Check);
+SettingsScreenChecks.Run(root, Check);
+RocksAndOresChecks.Run(root, Check);
+ForPlayersChecks.Run(Check);
 Console.WriteLine($"Earth world options: {checks} checks passed.");
+return Program.SkippedChecks > 0 ? 3 : 0;
 
 partial class Program
 {
+    internal static int SkippedChecks;
+    internal static void Skip(int count, string what)
+    {
+        SkippedChecks += count;
+        Console.WriteLine($"SKIPPED {count}: {what}");
+    }
+
     /// <summary>EarthParams' fields by protobuf number: number, name, type (ER-24). Append only.</summary>
     const string PinnedParamsTable = @"1 Version Int32
 2 Enabled Boolean
@@ -780,5 +926,37 @@ partial class Program
 220 LakeRules Int32
 221 Topsoil Int32
 222 StreamLayerMinDischarge Double
-223 RockSet Int32";
+223 RockSet Int32
+224 RoadRules Int32
+225 RoadFile String
+226 RoadDensity Double
+227 ForestRules Int32
+229 BranchRaise Int32
+231 RiverMeadows Int32
+232 GrazedMeadows Int32
+233 ForestFires Int32
+234 BauxiteRules Int32
+235 DeepOceanRules Int32
+236 RoadMeadows Int32
+237 RealBauxite Boolean
+238 MeadowFill Int32
+239 MeadowRange Int32
+240 ForestPattern Int32
+241 VanillaVesselSeeds Boolean
+242 RealOres Int32
+243 RealOreSettings String
+244 GridLakeRules Int32
+245 DesertRules Int32
+250 SaltLakeRules Int32
+265 FloodGreenRules Int32
+266 CanalCutRules Int32
+267 DesertTreeRules Int32
+268 WildFruitRules Int32
+269 SoilEdgeRules Int32
+278 SiteSoilRules Int32
+279 ModernReservoirRules Int32
+280 PlantLimitRules Int32
+281 LakeBeltRules Int32
+282 DesertEdgeRules Int32
+283 RiverBendRules Int32";
 }

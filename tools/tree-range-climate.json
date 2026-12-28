@@ -1,0 +1,1202 @@
+{
+ "game:abiesbalsamea": {
+  "minTemperature": -6.5,
+  "maxTemperature": 11.5,
+  "minRain": 106,
+  "maxRain": 210
+ },
+ "game:abieskoreana": {
+  "minTemperature": 5.0,
+  "maxTemperature": 17.0,
+  "minRain": 155,
+  "maxRain": 236
+ },
+ "game:acaciaaneura": {
+  "minTemperature": 14.5,
+  "maxTemperature": 27.5,
+  "minRain": 30,
+  "maxRain": 105
+ },
+ "game:acaciatetragonophylla": {
+  "minTemperature": 15.0,
+  "maxTemperature": 28.0,
+  "minRain": 29,
+  "maxRain": 90
+ },
+ "game:acerginnala": {
+  "minTemperature": -5.5,
+  "maxTemperature": 17.0,
+  "minRain": 96,
+  "maxRain": 198
+ },
+ "game:afrocarpusfalcatus": {
+  "minTemperature": 10.5,
+  "maxTemperature": 25.0,
+  "minRain": 54,
+  "maxRain": 158
+ },
+ "game:afrocarpusfalcatuslarge": {
+  "minTemperature": 10.5,
+  "maxTemperature": 25.0,
+  "minRain": 54,
+  "maxRain": 158
+ },
+ "game:alder": {
+  "minTemperature": -15.0,
+  "maxTemperature": 17.5,
+  "minRain": 38,
+  "maxRain": 243
+ },
+ "game:alnusalnobetula": {
+  "minTemperature": -17.5,
+  "minRain": 92,
+  "maxRain": 243
+ },
+ "game:alnusalnobetulashrub": {
+  "minTemperature": -17.5,
+  "minRain": 92,
+  "maxRain": 243
+ },
+ "game:alnusglutinosa": {
+  "minTemperature": -1.5,
+  "maxTemperature": 17.5,
+  "minRain": 57,
+  "maxRain": 229
+ },
+ "game:alsophilatricolor": {
+  "minTemperature": 5.5,
+  "maxTemperature": 17.0,
+  "minRain": 122,
+  "maxRain": 241
+ },
+ "game:ash": {
+  "minTemperature": -5.5,
+  "maxTemperature": 21.5,
+  "minRain": 34,
+  "maxRain": 225
+ },
+ "game:aspen": {
+  "minTemperature": -12.5,
+  "maxTemperature": 14.5,
+  "minRain": 75,
+  "maxRain": 230
+ },
+ "game:azobe": {
+  "minTemperature": 19.5,
+  "maxTemperature": 28.5,
+  "minRain": 77,
+  "maxRain": 248
+ },
+ "game:baldcypress": {
+  "minTemperature": 9.0,
+  "maxTemperature": 25.0,
+  "minRain": 68,
+  "maxRain": 192
+ },
+ "game:bamboo-grown-brown": {
+  "minTemperature": 15.5,
+  "maxTemperature": 29.0,
+  "minRain": 111,
+  "maxRain": 255
+ },
+ "game:bamboo-grown-green": {
+  "minTemperature": 8.0,
+  "maxTemperature": 23.5,
+  "minRain": 118,
+  "maxRain": 219
+ },
+ "game:banyan": {
+  "minTemperature": 17.0,
+  "maxTemperature": 30.0,
+  "minRain": 55,
+  "maxRain": 255
+ },
+ "game:bearnut": {
+  "minTemperature": -0.5,
+  "maxTemperature": 16.5,
+  "minRain": 91,
+  "maxRain": 223
+ },
+ "game:beech": {
+  "minTemperature": 0.5,
+  "maxTemperature": 20.5,
+  "minRain": 82,
+  "maxRain": 236
+ },
+ "game:betulaplatyphylla": {
+  "minTemperature": -16.5,
+  "maxTemperature": 16.0,
+  "minRain": 89,
+  "maxRain": 227
+ },
+ "game:blackpoplar": {
+  "minTemperature": -1.0,
+  "maxTemperature": 18.0,
+  "minRain": 1,
+  "maxRain": 208
+ },
+ "game:bluemahoe": {
+  "minTemperature": 20.0,
+  "maxTemperature": 27.5,
+  "minRain": 129,
+  "maxRain": 219
+ },
+ "game:bluespruce": {
+  "minTemperature": -5.0,
+  "maxTemperature": 13.5,
+  "minRain": 75,
+  "maxRain": 188
+ },
+ "game:brachychitongregorii": {
+  "minTemperature": 15.5,
+  "maxTemperature": 28.0,
+  "minRain": 36,
+  "maxRain": 80
+ },
+ "game:brideinwhite": {
+  "minTemperature": -12.0,
+  "maxTemperature": 12.5,
+  "minRain": 93,
+  "maxRain": 243
+ },
+ "game:caricapapaya": {
+  "minTemperature": 14.5,
+  "maxTemperature": 29.0,
+  "minRain": 79,
+  "maxRain": 255
+ },
+ "game:catalpa": {
+  "minTemperature": 13.5,
+  "maxTemperature": 23.5,
+  "minRain": 124,
+  "maxRain": 169
+ },
+ "game:cecropiaobtusifolia": {
+  "minTemperature": 13.5,
+  "maxTemperature": 29.0,
+  "minRain": 96,
+  "maxRain": 255
+ },
+ "game:cedar": {
+  "minTemperature": -13.0,
+  "maxTemperature": 14.0,
+  "minRain": 92,
+  "maxRain": 226
+ },
+ "game:ceibapentandra": {
+  "minTemperature": 16.5,
+  "maxTemperature": 29.5,
+  "minRain": 65,
+  "maxRain": 255
+ },
+ "game:ceibapentandralarge": {
+  "minTemperature": 16.5,
+  "maxTemperature": 29.5,
+  "minRain": 65,
+  "maxRain": 255
+ },
+ "game:coastdouglasfir": {
+  "minTemperature": -2.0,
+  "maxTemperature": 16.5,
+  "minRain": 73,
+  "maxRain": 243
+ },
+ "game:cocosnucifera": {
+  "minTemperature": 18.0,
+  "maxTemperature": 29.5,
+  "minRain": 35,
+  "maxRain": 255
+ },
+ "game:comarostaphylisarbutoides": {
+  "minTemperature": 8.5,
+  "maxTemperature": 27.5,
+  "minRain": 86,
+  "maxRain": 255
+ },
+ "game:corymbiaaparrerinja": {
+  "minTemperature": 18.5,
+  "maxTemperature": 28.5,
+  "minRain": 36,
+  "maxRain": 118
+ },
+ "game:corymbiaaparrerinjacrooked": {
+  "minTemperature": 18.5,
+  "maxTemperature": 28.5,
+  "minRain": 36,
+  "maxRain": 118
+ },
+ "game:crownofthorns": {
+  "minTemperature": 4.0,
+  "maxTemperature": 20.0,
+  "minRain": 60,
+  "maxRain": 206
+ },
+ "game:dacrydiumcupressinum": {
+  "minTemperature": 4.5,
+  "maxTemperature": 17.0,
+  "minRain": 126,
+  "maxRain": 243
+ },
+ "game:dacrydiumcupressinummedium": {
+  "minTemperature": 4.5,
+  "maxTemperature": 17.0,
+  "minRain": 126,
+  "maxRain": 243
+ },
+ "game:dacrydiumcupressinumsmall": {
+  "minTemperature": 4.5,
+  "maxTemperature": 17.0,
+  "minRain": 126,
+  "maxRain": 243
+ },
+ "game:dalbergia": {
+  "minTemperature": 16.0,
+  "maxTemperature": 31.0,
+  "minRain": 35,
+  "maxRain": 209
+ },
+ "game:diospyroswhyteana": {
+  "minTemperature": 10.5,
+  "maxTemperature": 25.5,
+  "minRain": 64,
+  "maxRain": 189
+ },
+ "game:elm": {
+  "minTemperature": -7.5,
+  "maxTemperature": 21.5,
+  "minRain": 44,
+  "maxRain": 225
+ },
+ "game:empresstree": {
+  "minTemperature": 6.5,
+  "maxTemperature": 20.0,
+  "minRain": 99,
+  "maxRain": 199
+ },
+ "game:englishoak/quercus-agrifolia": {
+  "minTemperature": 9.0,
+  "maxTemperature": 19.0,
+  "minRain": 40,
+  "maxRain": 126
+ },
+ "game:englishoak/quercus-alba": {
+  "minTemperature": 2.5,
+  "maxTemperature": 21.0,
+  "minRain": 123,
+  "maxRain": 186
+ },
+ "game:englishoak/quercus-castanea": {
+  "minTemperature": 9.0,
+  "maxTemperature": 25.0,
+  "minRain": 78,
+  "maxRain": 207
+ },
+ "game:englishoak/quercus-chrysolepis": {
+  "minTemperature": 2.0,
+  "maxTemperature": 20.0,
+  "minRain": 46,
+  "maxRain": 217
+ },
+ "game:englishoak/quercus-coccinea": {
+  "minTemperature": 5.0,
+  "maxTemperature": 20.0,
+  "minRain": 126,
+  "maxRain": 189
+ },
+ "game:englishoak/quercus-crassifolia": {
+  "minTemperature": 8.5,
+  "maxTemperature": 23.5,
+  "minRain": 72,
+  "maxRain": 211
+ },
+ "game:englishoak/quercus-douglasii": {
+  "minTemperature": 8.0,
+  "maxTemperature": 19.0,
+  "minRain": 44,
+  "maxRain": 162
+ },
+ "game:englishoak/quercus-emoryi": {
+  "minTemperature": 7.0,
+  "maxTemperature": 23.0,
+  "minRain": 50,
+  "maxRain": 153
+ },
+ "game:englishoak/quercus-falcata": {
+  "minTemperature": 9.5,
+  "maxTemperature": 22.0,
+  "minRain": 118,
+  "maxRain": 179
+ },
+ "game:englishoak/quercus-gambelii": {
+  "minTemperature": -1.5,
+  "maxTemperature": 20.0,
+  "minRain": 43,
+  "maxRain": 166
+ },
+ "game:englishoak/quercus-garryana": {
+  "minTemperature": 1.5,
+  "maxTemperature": 18.0,
+  "minRain": 57,
+  "maxRain": 235
+ },
+ "game:englishoak/quercus-kelloggii": {
+  "minTemperature": 1.5,
+  "maxTemperature": 18.0,
+  "minRain": 54,
+  "maxRain": 213
+ },
+ "game:englishoak/quercus-laurina": {
+  "minTemperature": 8.5,
+  "maxTemperature": 24.5,
+  "minRain": 74,
+  "maxRain": 225
+ },
+ "game:englishoak/quercus-lobata": {
+  "minTemperature": 8.0,
+  "maxTemperature": 19.0,
+  "minRain": 44,
+  "maxRain": 162
+ },
+ "game:englishoak/quercus-macrocarpa": {
+  "minTemperature": -1.5,
+  "maxTemperature": 21.5,
+  "minRain": 94,
+  "maxRain": 183
+ },
+ "game:englishoak/quercus-marilandica": {
+  "minTemperature": 8.0,
+  "maxTemperature": 22.0,
+  "minRain": 98,
+  "maxRain": 174
+ },
+ "game:englishoak/quercus-montana": {
+  "minTemperature": 4.5,
+  "maxTemperature": 19.0,
+  "minRain": 127,
+  "maxRain": 193
+ },
+ "game:englishoak/quercus-nigra": {
+  "minTemperature": 10.5,
+  "maxTemperature": 23.5,
+  "minRain": 108,
+  "maxRain": 175
+ },
+ "game:englishoak/quercus-palustris": {
+  "minTemperature": 4.0,
+  "maxTemperature": 18.5,
+  "minRain": 126,
+  "maxRain": 184
+ },
+ "game:englishoak/quercus-rubra": {
+  "minTemperature": 0.0,
+  "maxTemperature": 19.5,
+  "minRain": 123,
+  "maxRain": 198
+ },
+ "game:englishoak/quercus-rugosa": {
+  "minTemperature": 7.0,
+  "maxTemperature": 23.5,
+  "minRain": 65,
+  "maxRain": 187
+ },
+ "game:englishoak/quercus-stellata": {
+  "minTemperature": 8.0,
+  "maxTemperature": 22.0,
+  "minRain": 98,
+  "maxRain": 178
+ },
+ "game:englishoak/quercus-velutina": {
+  "minTemperature": 4.0,
+  "maxTemperature": 21.0,
+  "minRain": 120,
+  "maxRain": 186
+ },
+ "game:englishoak/quercus-virginiana": {
+  "minTemperature": 13.0,
+  "maxTemperature": 25.0,
+  "minRain": 85,
+  "maxRain": 196
+ },
+ "game:enteleaarborescens": {
+  "minTemperature": 8.5,
+  "maxTemperature": 17.5,
+  "minRain": 124,
+  "maxRain": 216
+ },
+ "game:eucalyptus": {
+  "minTemperature": 13.0,
+  "maxTemperature": 28.5,
+  "minRain": 161,
+  "maxRain": 255
+ },
+ "game:eucalyptuscamaldulensis": {
+  "minTemperature": 11.0,
+  "maxTemperature": 29.5,
+  "minRain": 32,
+  "maxRain": 149
+ },
+ "game:eucalyptuscamaldulensislarge": {
+  "minTemperature": 11.0,
+  "maxTemperature": 29.5,
+  "minRain": 32,
+  "maxRain": 149
+ },
+ "game:ferntree-normal-trunk": {
+  "minTemperature": 5.0,
+  "maxTemperature": 24.0,
+  "minRain": 94,
+  "maxRain": 243
+ },
+ "game:ghostgum": {
+  "minTemperature": 18.5,
+  "maxTemperature": 29.0,
+  "minRain": 36,
+  "maxRain": 115
+ },
+ "game:ginkgo": {
+  "minTemperature": 10.0,
+  "maxTemperature": 22.0,
+  "minRain": 105,
+  "maxRain": 207
+ },
+ "game:greenspirecypress": {
+  "minTemperature": 6.5,
+  "maxTemperature": 22.0,
+  "minRain": 26,
+  "maxRain": 167
+ },
+ "game:guajacum": {
+  "minTemperature": 18.5,
+  "maxTemperature": 29.0,
+  "minRain": 59,
+  "maxRain": 232
+ },
+ "game:halocarpusbidwillii": {
+  "minTemperature": 0.5,
+  "maxTemperature": 15.0,
+  "minRain": 122,
+  "maxRain": 243
+ },
+ "game:honeylocust": {
+  "minTemperature": 4.5,
+  "maxTemperature": 23.5,
+  "minRain": 81,
+  "maxRain": 180
+ },
+ "game:horsechestnut": {
+  "minTemperature": 2.0,
+  "maxTemperature": 19.0,
+  "minRain": 63,
+  "maxRain": 237
+ },
+ "game:jacaranda": {
+  "minTemperature": 22.0,
+  "maxTemperature": 28.5,
+  "minRain": 140,
+  "maxRain": 255
+ },
+ "game:kapok": {
+  "minTemperature": 16.5,
+  "maxTemperature": 29.5,
+  "minRain": 65,
+  "maxRain": 255
+ },
+ "game:kauri": {
+  "minTemperature": 9.5,
+  "maxTemperature": 17.5,
+  "minRain": 133,
+  "maxRain": 202
+ },
+ "game:lagunculariaracemosa": {
+  "minTemperature": 18.0,
+  "maxTemperature": 29.0,
+  "minRain": 13,
+  "maxRain": 255
+ },
+ "game:larixkaempferi": {
+  "minTemperature": -0.5,
+  "maxTemperature": 16.5,
+  "minRain": 135,
+  "maxRain": 243
+ },
+ "game:larixlaricina": {
+  "minTemperature": -11.5,
+  "maxTemperature": 11.5,
+  "minRain": 100,
+  "maxRain": 208
+ },
+ "game:laurusnobilis": {
+  "minTemperature": 5.5,
+  "maxTemperature": 20.5,
+  "minRain": 56,
+  "maxRain": 214
+ },
+ "game:leadwood": {
+  "minTemperature": 15.5,
+  "maxTemperature": 26.5,
+  "minRain": 26,
+  "maxRain": 145
+ },
+ "game:leucadendronargenteum": {
+  "minTemperature": 11.0,
+  "maxTemperature": 18.5,
+  "minRain": 75,
+  "maxRain": 204
+ },
+ "game:linden": {
+  "minTemperature": -7.0,
+  "maxTemperature": 21.5,
+  "minRain": 94,
+  "maxRain": 212
+ },
+ "game:lysilomalatisiliquum": {
+  "minTemperature": 20.5,
+  "maxTemperature": 28.5,
+  "minRain": 87,
+  "maxRain": 232
+ },
+ "game:mahogany": {
+  "minTemperature": 16.0,
+  "maxTemperature": 28.5,
+  "minRain": 95,
+  "maxRain": 255
+ },
+ "game:mangrove": {
+  "minTemperature": 12.0,
+  "maxTemperature": 31.0,
+  "minRain": 0,
+  "maxRain": 255
+ },
+ "game:metasequoiaglyptostroboides": {
+  "minTemperature": 7.5,
+  "maxTemperature": 19.0,
+  "minRain": 128,
+  "maxRain": 213
+ },
+ "game:microbiota": {
+  "minTemperature": -5.0,
+  "maxTemperature": 6.5,
+  "minRain": 114,
+  "maxRain": 186
+ },
+ "game:mountaindouglasfir": {
+  "minTemperature": -3.5,
+  "maxTemperature": 21.0,
+  "minRain": 57,
+  "maxRain": 224
+ },
+ "game:mousetrap": {
+  "minTemperature": 17.5,
+  "maxTemperature": 28.0,
+  "minRain": 65,
+  "maxRain": 206
+ },
+ "game:narrowpinuscaribaea": {
+  "minTemperature": 18.0,
+  "maxTemperature": 28.0,
+  "minRain": 102,
+  "maxRain": 255
+ },
+ "game:nothofagusmenziesii": {
+  "minTemperature": 1.0,
+  "maxTemperature": 16.5,
+  "minRain": 125,
+  "maxRain": 243
+ },
+ "game:nothofagusmenziesiilarge": {
+  "minTemperature": 1.0,
+  "maxTemperature": 16.5,
+  "minRain": 125,
+  "maxRain": 243
+ },
+ "game:ocoteabullata": {
+  "minTemperature": 9.5,
+  "maxTemperature": 20.5,
+  "minRain": 78,
+  "maxRain": 164
+ },
+ "game:ohia": {
+  "minTemperature": 10.5,
+  "maxTemperature": 25.0,
+  "minRain": 80,
+  "maxRain": 238
+ },
+ "game:oldpopulusalba": {
+  "minTemperature": -1.5,
+  "maxTemperature": 24.5,
+  "minRain": 0,
+  "maxRain": 196
+ },
+ "game:oldquercusilex": {
+  "minTemperature": 5.5,
+  "maxTemperature": 19.5,
+  "minRain": 53,
+  "maxRain": 206
+ },
+ "game:oldtaxusbaccata": {
+  "minTemperature": 0.0,
+  "maxTemperature": 16.5,
+  "minRain": 83,
+  "maxRain": 239
+ },
+ "game:peltogynepurpurea": {
+  "minTemperature": 21.0,
+  "maxTemperature": 29.0,
+  "minRain": 145,
+  "maxRain": 255
+ },
+ "game:phyllostachysaurea": {
+  "minTemperature": 10.5,
+  "maxTemperature": 28.5,
+  "minRain": 103,
+  "maxRain": 238
+ },
+ "game:phyllostachysedulis": {
+  "minTemperature": 8.0,
+  "maxTemperature": 23.5,
+  "minRain": 118,
+  "maxRain": 219
+ },
+ "game:phyllostachysnigra": {
+  "minTemperature": 8.5,
+  "maxTemperature": 21.5,
+  "minRain": 108,
+  "maxRain": 205
+ },
+ "game:piceaglauca": {
+  "minTemperature": -14.0,
+  "maxTemperature": 10.5,
+  "minRain": 96,
+  "maxRain": 217
+ },
+ "game:piceaglaucasmall": {
+  "minTemperature": -14.0,
+  "maxTemperature": 10.5,
+  "minRain": 96,
+  "maxRain": 217
+ },
+ "game:piceamariana": {
+  "minTemperature": -13.5,
+  "maxTemperature": 10.5,
+  "minRain": 98,
+  "maxRain": 211
+ },
+ "game:pinuscaribaea": {
+  "minTemperature": 18.0,
+  "maxTemperature": 28.0,
+  "minRain": 102,
+  "maxRain": 255
+ },
+ "game:pinusdensiflora": {
+  "minTemperature": 0.0,
+  "maxTemperature": 18.5,
+  "minRain": 112,
+  "maxRain": 243
+ },
+ "game:pinushalepensis": {
+  "minTemperature": 6.5,
+  "maxTemperature": 21.0,
+  "minRain": 47,
+  "maxRain": 191
+ },
+ "game:pinushalepensisshrub": {
+  "minTemperature": 6.5,
+  "maxTemperature": 21.0,
+  "minRain": 47,
+  "maxRain": 191
+ },
+ "game:pinussibirica": {
+  "minTemperature": -13.0,
+  "maxTemperature": 5.0,
+  "minRain": 90,
+  "maxRain": 200
+ },
+ "game:pinustecunumanii": {
+  "minTemperature": 11.0,
+  "maxTemperature": 27.5,
+  "minRain": 103,
+  "maxRain": 229
+ },
+ "game:podocarpusnivalis": {
+  "minTemperature": -1.0,
+  "maxTemperature": 15.5,
+  "minRain": 117,
+  "maxRain": 243
+ },
+ "game:podocarpustotara": {
+  "minTemperature": 2.5,
+  "maxTemperature": 17.0,
+  "minRain": 115,
+  "maxRain": 243
+ },
+ "game:podocarpustotaralarge": {
+  "minTemperature": 2.5,
+  "maxTemperature": 17.0,
+  "minRain": 115,
+  "maxRain": 243
+ },
+ "game:populusalba": {
+  "minTemperature": -1.5,
+  "maxTemperature": 24.5,
+  "minRain": 0,
+  "maxRain": 196
+ },
+ "game:populustremuloides": {
+  "minTemperature": -10.0,
+  "maxTemperature": 15.5,
+  "minRain": 70,
+  "maxRain": 209
+ },
+ "game:psuedopanaxcrassifolius": {
+  "minTemperature": 2.0,
+  "maxTemperature": 17.0,
+  "minRain": 117,
+  "maxRain": 243
+ },
+ "game:psuedopanaxcrassifoliusyoung": {
+  "minTemperature": 2.0,
+  "maxTemperature": 17.0,
+  "minRain": 117,
+  "maxRain": 243
+ },
+ "game:pterocelastrustricuspidatus": {
+  "minTemperature": 10.5,
+  "maxTemperature": 21.5,
+  "minRain": 54,
+  "maxRain": 161
+ },
+ "game:pterocelastrustricuspidatuslarge": {
+  "minTemperature": 10.5,
+  "maxTemperature": 21.5,
+  "minRain": 54,
+  "maxRain": 161
+ },
+ "game:purpleheart": {
+  "minTemperature": 20.5,
+  "maxTemperature": 28.5,
+  "minRain": 138,
+  "maxRain": 255
+ },
+ "game:quercuscostaricensis": {
+  "minTemperature": 6.0,
+  "maxTemperature": 22.5,
+  "minRain": 149,
+  "maxRain": 255
+ },
+ "game:quercuscostaricensistall": {
+  "minTemperature": 6.0,
+  "maxTemperature": 22.5,
+  "minRain": 149,
+  "maxRain": 255
+ },
+ "game:quercusilex": {
+  "minTemperature": 5.5,
+  "maxTemperature": 19.5,
+  "minRain": 53,
+  "maxRain": 206
+ },
+ "game:quercuspetraea": {
+  "minTemperature": 2.0,
+  "maxTemperature": 16.0,
+  "minRain": 85,
+  "maxRain": 233
+ },
+ "game:quercusserrata": {
+  "minTemperature": 4.5,
+  "maxTemperature": 21.5,
+  "minRain": 117,
+  "maxRain": 239
+ },
+ "game:redcedar": {
+  "minTemperature": -3.5,
+  "maxTemperature": 12.5,
+  "minRain": 92,
+  "maxRain": 243
+ },
+ "game:redwillow": {
+  "minTemperature": -3.5,
+  "maxTemperature": 12.0,
+  "minRain": 78,
+  "maxRain": 158
+ },
+ "game:redwoodpine": {
+  "minRain": 80,
+  "maxRain": 209
+ },
+ "game:rhizophoramangle": {
+  "minTemperature": 18.0,
+  "maxTemperature": 29.0,
+  "minRain": 9,
+  "maxRain": 255
+ },
+ "game:rhopalostylissapida": {
+  "minTemperature": 7.5,
+  "maxTemperature": 17.0,
+  "minRain": 124,
+  "maxRain": 242
+ },
+ "game:roystonearegia": {
+  "minTemperature": 18.5,
+  "maxTemperature": 28.0,
+  "minRain": 99,
+  "maxRain": 216
+ },
+ "game:sabalpalmetto": {
+  "minTemperature": 15.0,
+  "maxTemperature": 27.5,
+  "minRain": 109,
+  "maxRain": 205
+ },
+ "game:sal": {
+  "minTemperature": 6.5,
+  "maxTemperature": 28.5,
+  "minRain": 113,
+  "maxRain": 255
+ },
+ "game:sapele": {
+  "minTemperature": 19.0,
+  "maxTemperature": 28.0,
+  "minRain": 97,
+  "maxRain": 245
+ },
+ "game:satinash": {
+  "minTemperature": 17.0,
+  "maxTemperature": 28.0,
+  "minRain": 89,
+  "maxRain": 245
+ },
+ "game:saxaul": {
+  "minTemperature": 2.5,
+  "maxTemperature": 29.0,
+  "minRain": 0,
+  "maxRain": 102
+ },
+ "game:scalesiapedunculata": {
+  "minTemperature": 16.0,
+  "maxTemperature": 26.0
+ },
+ "game:scotspine/pinus-albicaulis": {
+  "minTemperature": -7.0,
+  "maxTemperature": 8.5,
+  "minRain": 84,
+  "maxRain": 243
+ },
+ "game:scotspine/pinus-arizonica": {
+  "minTemperature": 8.0,
+  "maxTemperature": 22.0,
+  "minRain": 53,
+  "maxRain": 171
+ },
+ "game:scotspine/pinus-ayacahuite": {
+  "minTemperature": 8.0,
+  "maxTemperature": 22.0,
+  "minRain": 80,
+  "maxRain": 232
+ },
+ "game:scotspine/pinus-banksiana": {
+  "minTemperature": -10.0,
+  "maxTemperature": 10.5,
+  "minRain": 97,
+  "maxRain": 196
+ },
+ "game:scotspine/pinus-cembroides": {
+  "minTemperature": 8.5,
+  "maxTemperature": 24.5,
+  "minRain": 48,
+  "maxRain": 170
+ },
+ "game:scotspine/pinus-contorta": {
+  "minTemperature": -10.5,
+  "maxTemperature": 14.5,
+  "minRain": 64,
+  "maxRain": 234
+ },
+ "game:scotspine/pinus-echinata": {
+  "minTemperature": 8.5,
+  "maxTemperature": 21.0,
+  "minRain": 119,
+  "maxRain": 179
+ },
+ "game:scotspine/pinus-edulis": {
+  "minTemperature": -0.5,
+  "maxTemperature": 19.0,
+  "minRain": 43,
+  "maxRain": 145
+ },
+ "game:scotspine/pinus-elliottii": {
+  "minTemperature": 15.0,
+  "maxTemperature": 25.0,
+  "minRain": 125,
+  "maxRain": 198
+ },
+ "game:scotspine/pinus-flexilis": {
+  "minTemperature": -4.5,
+  "maxTemperature": 15.5,
+  "minRain": 55,
+  "maxRain": 197
+ },
+ "game:scotspine/pinus-hartwegii": {
+  "minTemperature": 7.0,
+  "maxTemperature": 18.5,
+  "minRain": 77,
+  "maxRain": 221
+ },
+ "game:scotspine/pinus-jeffreyi": {
+  "minTemperature": -0.5,
+  "maxTemperature": 18.5,
+  "minRain": 46,
+  "maxRain": 215
+ },
+ "game:scotspine/pinus-lambertiana": {
+  "minTemperature": 1.0,
+  "maxTemperature": 18.0,
+  "minRain": 52,
+  "maxRain": 224
+ },
+ "game:scotspine/pinus-leiophylla": {
+  "minTemperature": 7.0,
+  "maxTemperature": 22.0,
+  "minRain": 73,
+  "maxRain": 185
+ },
+ "game:scotspine/pinus-monophylla": {
+  "minTemperature": 0.0,
+  "maxTemperature": 22.0,
+  "minRain": 27,
+  "maxRain": 151
+ },
+ "game:scotspine/pinus-montezumae": {
+  "minTemperature": 7.5,
+  "maxTemperature": 19.5,
+  "minRain": 75,
+  "maxRain": 209
+ },
+ "game:scotspine/pinus-monticola": {
+  "minTemperature": -3.0,
+  "maxTemperature": 14.5,
+  "minRain": 66,
+  "maxRain": 243
+ },
+ "game:scotspine/pinus-oocarpa": {
+  "minTemperature": 10.0,
+  "maxTemperature": 26.0,
+  "minRain": 85,
+  "maxRain": 218
+ },
+ "game:scotspine/pinus-palustris": {
+  "minTemperature": 13.0,
+  "maxTemperature": 24.0,
+  "minRain": 123,
+  "maxRain": 177
+ },
+ "game:scotspine/pinus-ponderosa": {
+  "minTemperature": -2.0,
+  "maxTemperature": 20.5,
+  "minRain": 55,
+  "maxRain": 207
+ },
+ "game:scotspine/pinus-pseudostrobus": {
+  "minTemperature": 8.5,
+  "maxTemperature": 24.5,
+  "minRain": 75,
+  "maxRain": 209
+ },
+ "game:scotspine/pinus-resinosa": {
+  "minTemperature": -2.0,
+  "maxTemperature": 13.0,
+  "minRain": 117,
+  "maxRain": 201
+ },
+ "game:scotspine/pinus-rigida": {
+  "minTemperature": 2.5,
+  "maxTemperature": 17.0,
+  "minRain": 131,
+  "maxRain": 200
+ },
+ "game:scotspine/pinus-sabiniana": {
+  "minTemperature": 4.5,
+  "maxTemperature": 19.0,
+  "minRain": 42,
+  "maxRain": 196
+ },
+ "game:scotspine/pinus-strobus": {
+  "minTemperature": -1.5,
+  "maxTemperature": 16.5,
+  "minRain": 122,
+  "maxRain": 206
+ },
+ "game:scotspine/pinus-taeda": {
+  "minTemperature": 10.5,
+  "maxTemperature": 23.0,
+  "minRain": 123,
+  "maxRain": 171
+ },
+ "game:scotspine/pinus-virginiana": {
+  "minTemperature": 6.0,
+  "maxTemperature": 19.5,
+  "minRain": 126,
+  "maxRain": 187
+ },
+ "game:searsialancea": {
+  "minTemperature": 11.0,
+  "maxTemperature": 24.0,
+  "minRain": 30,
+  "maxRain": 149
+ },
+ "game:shrubalder": {
+  "minTemperature": -17.5,
+  "maxTemperature": 20.0,
+  "minRain": 44,
+  "maxRain": 243
+ },
+ "game:shrubcomarostaphylisarbutoides": {
+  "minTemperature": 8.5,
+  "maxTemperature": 27.5,
+  "minRain": 86,
+  "maxRain": 255
+ },
+ "game:shrubheather": {
+  "minTemperature": 3.5,
+  "maxTemperature": 15.5,
+  "minRain": 109,
+  "maxRain": 236
+ },
+ "game:shrubleucadendronargenteum": {
+  "minTemperature": 11.0,
+  "maxTemperature": 18.5,
+  "minRain": 75,
+  "maxRain": 204
+ },
+ "game:shrubpterocelastrustricuspidatus": {
+  "minTemperature": 10.5,
+  "maxTemperature": 21.5,
+  "minRain": 54,
+  "maxRain": 161
+ },
+ "game:shrubwillow": {
+  "minTemperature": -18.5,
+  "maxTemperature": 13.5,
+  "minRain": 76,
+  "maxRain": 243
+ },
+ "game:sonneratiacaseolaris": {
+  "minTemperature": 20.5,
+  "maxTemperature": 29.0,
+  "minRain": 67,
+  "maxRain": 255
+ },
+ "game:sourwood": {
+  "minTemperature": 7.0,
+  "maxTemperature": 21.0,
+  "minRain": 125,
+  "maxRain": 188
+ },
+ "game:spruce": {
+  "minTemperature": -16.5,
+  "maxTemperature": 14.5,
+  "minRain": 85,
+  "maxRain": 243
+ },
+ "game:spurgetree": {
+  "minTemperature": 13.5,
+  "maxTemperature": 28.0,
+  "minRain": 55,
+  "maxRain": 174
+ },
+ "game:sycamore": {
+  "minTemperature": 4.5,
+  "maxTemperature": 24.0,
+  "minRain": 66,
+  "maxRain": 185
+ },
+ "game:tamanu": {
+  "minTemperature": 17.0,
+  "maxTemperature": 29.5,
+  "minRain": 40,
+  "maxRain": 255
+ },
+ "game:taxusbaccata": {
+  "minTemperature": 0.0,
+  "maxTemperature": 16.5,
+  "minRain": 83,
+  "maxRain": 239
+ },
+ "game:thinlarch": {
+  "minTemperature": -17.5,
+  "maxTemperature": 13.0,
+  "minRain": 81,
+  "maxRain": 219
+ },
+ "game:tigerwood": {
+  "minTemperature": 17.0,
+  "maxTemperature": 29.0,
+  "minRain": 60,
+  "maxRain": 220
+ },
+ "game:trachycarpusfortunei": {
+  "minTemperature": 8.0,
+  "maxTemperature": 24.0,
+  "minRain": 113,
+  "maxRain": 210
+ },
+ "game:treeheather": {
+  "minTemperature": 5.0,
+  "maxTemperature": 25.0,
+  "minRain": 50,
+  "maxRain": 234
+ },
+ "game:truefir": {
+  "minTemperature": -11.5,
+  "maxTemperature": 18.5,
+  "minRain": 51,
+  "maxRain": 243
+ },
+ "game:tuja": {
+  "minTemperature": -3.0,
+  "maxTemperature": 16.5,
+  "minRain": 113,
+  "maxRain": 198
+ },
+ "game:umnini": {
+  "minTemperature": 12.0,
+  "maxTemperature": 25.5,
+  "minRain": 60,
+  "maxRain": 151
+ },
+ "game:weepingwillow": {
+  "minTemperature": 0.0,
+  "maxTemperature": 23.5,
+  "minRain": 92,
+  "maxRain": 207
+ },
+ "game:wiliwili": {
+  "minTemperature": 16.5,
+  "maxTemperature": 25.5,
+  "minRain": 61,
+  "maxRain": 229
+ },
+ "game:willow": {
+  "minTemperature": -8.5,
+  "maxTemperature": 18.5,
+  "minRain": 55,
+  "maxRain": 233
+ },
+ "game:willow/salix-amygdaloides": {
+  "minTemperature": -1.0,
+  "maxTemperature": 17.5,
+  "minRain": 41,
+  "maxRain": 174
+ },
+ "game:willow/salix-nigra": {
+  "minTemperature": 2.0,
+  "maxTemperature": 24.5,
+  "minRain": 41,
+  "maxRain": 185
+ },
+ "game:yew": {
+  "minTemperature": -4.5,
+  "maxTemperature": 16.5,
+  "minRain": 89,
+  "maxRain": 243
+ }
+}

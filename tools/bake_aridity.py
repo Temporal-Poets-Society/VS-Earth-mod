@@ -10,7 +10,7 @@ high (Lincoln, Nebraska 1.03 against 0.72; Kherson 0.64 against 0.52). The Holdr
 lands look too dry (Yakutsk 0.47 against 0.53).
 
 Earth keeps its rainfall (the value vanilla and Earth's catalogues read) and corrects only the index: worlds with
-EarthParams.AridityRules 1 multiply the index decoded from the rainfall (SoilFertility.Aridity) by this grid's ratio
+EarthParams.AridityRules 1 multiply the index decoded from the rainfall (ClimateSampler.Aridity) by this grid's ratio
 k = PET_Holdridge / PET_Penman. The ratio, not the index itself, so it applies to every rainfall the game reads: the
 2' grid's, the 0.25° grid's and the rivers' raised green-belt rainfall.
 

@@ -36,7 +36,7 @@ $budget=if($Case -eq 'A'){'legacy'}elseif($Case -eq 'G'){'110'}else{'128'}
 # 0.17.0-pre.4 presets (Codex's pre.1/pre.2 matrix used gentle=2000, balanced=6000 and adaptive for C, D and F)
 $curve=switch($Case){'A'{'legacy'} 'B'{'legacy'} 'C'{'log2000'} 'D'{'log500'} 'E'{'linear'} 'F'{'log1000'} default{$PreferredCurve}}
 $detailSetting=if($Case -in @('H','I','J','K')){$Detail}else{'normal'}
-$wc=@{worldWidth='512000';worldLength='204800';worldEdge='blocked';startingClimate='temperate';gameMode='creative';earthWeather='vanilla';
+$wc=@{worldWidth='512000';worldLength='204800';worldHeight="$Height";worldEdge='blocked';startingClimate='temperate';gameMode='creative';earthWeather='vanilla';
 earthWorldSize='512000';earthSpawn='custom';earthSpawnCoordinates='35.36,138.73';earthVerticalBudget=$budget;earthHeightCurve=$curve;
 earthTerrainDetail=$detailSetting;earthAlpineEcology=$(if($Case -in @('I','K')){'local'}else{'legacy'});
 earthRockExposure=$(if($Case -in @('J','K')){'physical'}else{'legacy'})}

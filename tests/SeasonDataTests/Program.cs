@@ -1,4 +1,4 @@
-// EA-0144: the monthly temperature layer's reader (src/Core/SeasonData.cs) against the synthetic fixture that
+// EA-0144: the monthly temperature layer's reader (src/Climate/Core/SeasonData.cs) against the synthetic fixture that
 // tools/write_seasons.py --synthetic writes (tests/fixtures/seasons-synthetic.bin): four 90-cell tiles in a 2 x 2 block,
 // every other tile empty, each value from the formula below (the writer's SYNTHETIC). The file from its bytes, from disk,
 // and a player's layer filled tile by tile as the server sends them.
@@ -18,7 +18,7 @@ void Check(bool ok, string what)
 // for each of 30 past days). The tile cache at 12 (before) and sized for the players (after); the twelve TryCells4
 // lookups of a reading (before) against TryMonths4 (after); the sun's times kept in one entry a thread (before) and in
 // the weather session's table (after: 32 entries, keyed by the day and areas of 2,048 x 256 blocks, hashed as
-// EarthClimateHooks.SunTimes hashes them). One thread, 60 game seconds.
+// Core.SunTimes hashes them). One thread, 60 game seconds.
 if (args.FirstOrDefault(a => a.StartsWith("--cost=")) is string costArg)
 {
     const double bx = 433152 / 360.0, bz = 200192 / 180.0;
@@ -107,7 +107,7 @@ if (args.FirstOrDefault(a => a.StartsWith("--cost=")) is string costArg)
 }
 
 // --sun-cost: what one sun-time miss costs, with a stand-in for vanilla's sun (declination and hour angle, the zenith's
-// cosine; about the trigonometry of GameCalendar's solar coordinates) sampled 97 times, as EarthClimateHooks.SunTimes does
+// cosine; about the trigonometry of GameCalendar's solar coordinates) sampled 97 times, as Core.SunTimes.At does
 if (args.Contains("--sun-cost"))
 {
     Func<double, double, double, double> zenith = (latRad, yearRel, hourRel) =>
@@ -306,6 +306,28 @@ fresh.AddTile(-1, new byte[1]);
 fresh.AddTile(fresh.TileCount, new byte[1]);
 Check(!fresh.HasTile(-1) && !fresh.HasTile(fresh.TileCount), "keys outside the grid are ignored");
 
+// (EA-0432) what a player's game keeps of a broken or hostile server's tiles
+threw = false;
+try { SeasonData.ForTiles(1); } catch (InvalidDataException) { threw = true; }
+Check(threw, "a layer of 1-cell tiles (58 million keys) is refused");
+var hostile = SeasonData.ForTiles(T);
+Check(!hostile.AddTile(0, new byte[2 * T * T * SeasonData.BytesPerCell + 1025]), "a tile larger than twice its cells uncoded is dropped");
+long bytes = 0;
+int kept = 0;
+var big = new byte[T * T * SeasonData.BytesPerCell];
+for (int k = 0; k < hostile.TileCount && hostile.AddTile(k, big); k++) { kept++; bytes += big.Length; }
+Check(kept > 0 && hostile.ReceivedBytes <= SeasonData.MaxReceivedBytes && bytes > SeasonData.MaxReceivedBytes - big.Length - 64L * kept - 64,
+    $"tiles are kept up to {SeasonData.MaxReceivedBytes:N0} bytes, then dropped ({kept} tiles, {hostile.ReceivedBytes:N0} bytes)");
+long full = hostile.ReceivedBytes;
+Check(hostile.AddTile(0, Array.Empty<byte>()) && hostile.ReceivedBytes == full - big.Length, $"a tile sent again replaces the first, which frees its bytes ({full:N0} -> {hostile.ReceivedBytes:N0})");
+var counted = SeasonData.ForTiles(T);
+var badTile = fromBytes.TileBlob(k1);
+badTile[badTile.Length / 2] ^= 0x5A;
+counted.AddTile(k1, badTile);
+long withBad = counted.ReceivedBytes;
+bool readBad = counted.TryCell(10 * T, 20 * T, 0, out _, out _, out _);
+Check(withBad == badTile.Length + 64 && !readBad && counted.ReceivedBytes == 0 && !counted.HasTile(k1), $"a damaged tile's bytes are freed when it is dropped ({withBad:N0} -> {counted.ReceivedBytes:N0})");
+
 // 5. layout checks
 var wrong = (byte[])file.Clone();
 wrong[0] = (byte)'X';
@@ -343,8 +365,8 @@ Check(lacking == DataTransport.SetResult.Lacking && none == DataTransport.SetRes
 var wrongSpec = spec with { Sha256 = new string('0', 64) };
 var (failed, whyFailed) = SeasonData.EnsureAsync(earth, repo, log.Add, default, wrongSpec).GetAwaiter().GetResult();
 Check(failed == DataTransport.SetResult.Failed && !File.Exists(SeasonData.PathIn(earth)), $"a copy that doesn't check out isn't kept: Failed ({whyFailed})");
-Check(SeasonData.Published && SeasonData.FileBytes == 58_168_345 && SeasonData.FileSha256.Length == 64
-    && SeasonData.Spec(earth).Target == SeasonData.PathIn(earth) && SeasonData.Spec(earth).Bytes == SeasonData.FileBytes,
+Check(SeasonData.Published && SeasonData.Pinned.Bytes == 58_168_345 && SeasonData.Pinned.Sha256.Length == 64
+    && SeasonData.Spec(earth).Target == SeasonData.PathIn(earth) && SeasonData.Spec(earth).Bytes == SeasonData.Pinned.Bytes,
     "the published file's size and SHA-256 are in the build (Earth 2.1.0's seasons-1.bin)");
 Directory.Delete(work, true);
 

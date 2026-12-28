@@ -1,0 +1,17 @@
+// Wild melons and squashes (src/Plants/README.md): a plant with a few ripe fruits beside it, where Biodiversity: Crops is installed.
+// No place is 99 C warm, so they never grow by themselves: Earth opens the limit where it knows a plant's range (EarthPlants.LiftClimateLimits).
+// The three melons and the two squashes share the chance of one crop of that mod (0.036 a chunk), for each pair or three is one plant's range.
+[
+  { "op": "add", "file": "earth:worldgen/blockpatches/vine-crops.json", "path": "/-", "side": "Server", "dependsOn": [{ "modid": "bdcrop" }],
+    "value": {"blockCodes": ["bdcrop:crop-watermelon-7", "bdcrop:watermelon-fruit-4", "bdcrop:watermelon-fruit-4", "bdcrop:watermelon-fruit-3"], "minTemp": 99, "maxTemp": 100, "maxForest": 0.5, "offsetX": {"avg": 0, "var": 2.5}, "offsetZ": {"avg": 0, "var": 2.5}, "quantity": {"avg": 4, "var": 2}, "chance": 0.036} },
+  { "op": "add", "file": "earth:worldgen/blockpatches/vine-crops.json", "path": "/-", "side": "Server", "dependsOn": [{ "modid": "bdcrop" }],
+    "value": {"blockCodes": ["bdcrop:crop-cantaloupe-7", "bdcrop:cantaloupe-fruit-4", "bdcrop:cantaloupe-fruit-4", "bdcrop:cantaloupe-fruit-3"], "minTemp": 99, "maxTemp": 100, "maxForest": 0.5, "offsetX": {"avg": 0, "var": 2.5}, "offsetZ": {"avg": 0, "var": 2.5}, "quantity": {"avg": 4, "var": 2}, "chance": 0.012} },
+  { "op": "add", "file": "earth:worldgen/blockpatches/vine-crops.json", "path": "/-", "side": "Server", "dependsOn": [{ "modid": "bdcrop" }],
+    "value": {"blockCodes": ["bdcrop:crop-honeydewmelon-7", "bdcrop:honeydewmelon-fruit-4", "bdcrop:honeydewmelon-fruit-4", "bdcrop:honeydewmelon-fruit-3"], "minTemp": 99, "maxTemp": 100, "maxForest": 0.5, "offsetX": {"avg": 0, "var": 2.5}, "offsetZ": {"avg": 0, "var": 2.5}, "quantity": {"avg": 4, "var": 2}, "chance": 0.012} },
+  { "op": "add", "file": "earth:worldgen/blockpatches/vine-crops.json", "path": "/-", "side": "Server", "dependsOn": [{ "modid": "bdcrop" }],
+    "value": {"blockCodes": ["bdcrop:crop-mirzamelon-7", "bdcrop:mirzamelon-fruit-4", "bdcrop:mirzamelon-fruit-4", "bdcrop:mirzamelon-fruit-3"], "minTemp": 99, "maxTemp": 100, "maxForest": 0.5, "offsetX": {"avg": 0, "var": 2.5}, "offsetZ": {"avg": 0, "var": 2.5}, "quantity": {"avg": 4, "var": 2}, "chance": 0.012} },
+  { "op": "add", "file": "earth:worldgen/blockpatches/vine-crops.json", "path": "/-", "side": "Server", "dependsOn": [{ "modid": "bdcrop" }],
+    "value": {"blockCodes": ["bdcrop:crop-butternutsquash-7", "bdcrop:butternutsquash-fruit-4", "bdcrop:butternutsquash-fruit-4", "bdcrop:butternutsquash-fruit-3"], "minTemp": 99, "maxTemp": 100, "maxForest": 0.5, "offsetX": {"avg": 0, "var": 2.5}, "offsetZ": {"avg": 0, "var": 2.5}, "quantity": {"avg": 4, "var": 2}, "chance": 0.018} },
+  { "op": "add", "file": "earth:worldgen/blockpatches/vine-crops.json", "path": "/-", "side": "Server", "dependsOn": [{ "modid": "bdcrop" }],
+    "value": {"blockCodes": ["bdcrop:crop-naplessquash-7", "bdcrop:naplessquash-fruit-4", "bdcrop:naplessquash-fruit-4", "bdcrop:naplessquash-fruit-3"], "minTemp": 99, "maxTemp": 100, "maxForest": 0.5, "offsetX": {"avg": 0, "var": 2.5}, "offsetZ": {"avg": 0, "var": 2.5}, "quantity": {"avg": 4, "var": 2}, "chance": 0.018} }
+]

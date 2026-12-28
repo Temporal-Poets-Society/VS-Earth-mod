@@ -1,0 +1,12 @@
+{
+  "says": "Round pipes of dark rock that shot up from far below, with a few diamonds in them.",
+  "map": "diamond",
+  "resource": "diamond",
+  "ore": "game:ore-*-diamond-kimberlite",
+  "rest": "game:rock-kimberlite",
+  "grades": ["low", "medium", "high"],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert", "dolostone", "quartzite", "granite", "gneiss", "schist", "slate", "phyllite", "andesite", "basalt", "peridotite", "whitemarble"],
+  "scattered": {"long": [14, 22], "broad": [14, 22], "tall": [80, 120], "lean": 0, "filled": 0.01, "worn": 0.5, "top": [0, 4]},
+  "known": {"long": [46, 64], "broad": [46, 64], "tall": [160, 190], "lean": 0, "filled": 0.01, "worn": 0.5, "top": [0, 4], "apart": 90},
+  "sources": ["Bliss 1992, Grade-tonnage and other models for diamond kimberlite pipes: half of pipes are larger than 12 hectares at the surface (seen in a search excerpt, page not opened)", "general geology: pipes narrow downwards to the size of a feeder crack", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

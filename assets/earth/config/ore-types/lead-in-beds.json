@@ -1,0 +1,11 @@
+{
+  "says": "Patches of lead ore in limestone and shale, along the beds.",
+  "map": "galena",
+  "resource": "lead",
+  "ore": "game:ore-*-galena-{rock}",
+  "grades": ["poor", "medium", "rich", "bountiful"],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert", "dolostone", "quartzite"],
+  "scattered": {"long": [12, 26], "broad": [10, 20], "tall": [2, 4], "lean": 0, "filled": 0.7, "top": [4, 40]},
+  "known": {"long": [90, 130], "broad": [60, 90], "tall": [8, 14], "lean": 0, "filled": 0.6, "top": [4, 45], "apart": 60},
+  "sources": ["Leach and others 2010, USGS SIR 2010-5070-A: lead and zinc in limestone, along beds and across them; it gives no usual size (seen in a search excerpt, page not opened)", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

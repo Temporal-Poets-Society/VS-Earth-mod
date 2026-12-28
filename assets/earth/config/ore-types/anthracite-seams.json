@@ -1,0 +1,12 @@
+{
+  "says": "Hard coal in leaning seams, where mountain building folded and baked the beds.",
+  "map": "coal",
+  "kind": "anthracite",
+  "resource": "coal",
+  "ore": "game:ore-anthracite-{rock}",
+  "grades": [],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert"],
+  "scattered": {"long": [32, 56], "broad": [16, 30], "tall": [1, 2], "lean": 0.4, "filled": 1, "top": [4, 34]},
+  "known": {"long": [120, 160], "broad": [60, 90], "tall": [2, 3], "lean": 0.4, "filled": 1, "top": [4, 80], "apart": 45},
+  "sources": ["Darton, USGS Professional Paper 193-D: 18 workable beds, 29 m of coal together, in folds (seen in a search excerpt, page not opened)", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

@@ -1,0 +1,11 @@
+{
+  "says": "Crusts of a second pale zinc ore, also in rock without lime.",
+  "map": "smithsonite",
+  "resource": "weathered zinc",
+  "ore": "earth:ore-*-hemimorphite-{rock}",
+  "grades": ["poor", "medium", "rich"],
+  "hosts": ["limestone", "dolostone", "sandstone", "andesite", "granite", "gneiss", "schist"],
+  "scattered": {"long": [8, 18], "broad": [6, 12], "tall": [2, 4], "lean": 0, "filled": 0.5, "top": [1, 16]},
+  "known": {"long": [50, 70], "broad": [40, 60], "tall": [6, 10], "lean": 0, "filled": 0.5, "top": [1, 16], "apart": 50},
+  "sources": ["rock (EA-0443): Boni and Mondillo 2015, a review of the calamines: in rock without lime weathered zinc is mainly hemimorphite (seen in a search excerpt)", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

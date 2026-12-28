@@ -1,0 +1,4 @@
+{
+  "type": "code", "modid": "earthselftest", "name": "Earth self-test (test probe)",
+  "version": "1.0.0", "side": "Server", "dependencies": { "game": "1.22.0", "earth": "" }
+}

@@ -1,0 +1,11 @@
+{
+  "says": "White beds of dried-up seas and salt lakes.",
+  "map": "gypsum",
+  "resource": "gypsum",
+  "ore": "game:rock-gypsum",
+  "grades": [],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert", "dolostone", "quartzite"],
+  "scattered": {"long": [30, 56], "broad": [24, 44], "tall": [2, 4], "lean": 0, "filled": 1, "top": [2, 35]},
+  "known": {"long": [150, 180], "broad": [120, 150], "tall": [5, 9], "lean": 0, "filled": 1, "top": [2, 48], "apart": 70},
+  "sources": ["shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

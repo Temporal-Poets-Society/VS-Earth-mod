@@ -42,7 +42,7 @@ foreach (var site in sites)
     {
         int px=cx+i-half,pz=cz+j-half;
         var cc=model.GetColumn(px,pz); if(cc.Elev>max) {max=cc.Elev; maxY=cc.Top;}
-        if(cc.Water!=TerrainModel.WaterNone || cc.Top<vertical.SeaLevel)
+        if(cc.Water!=TerrainColumns.WaterNone || cc.Top<vertical.SeaLevel)
         {
             rgb[(j*size+i)*3]=50;rgb[(j*size+i)*3+1]=110;rgb[(j*size+i)*3+2]=170;
             continue;
@@ -74,14 +74,14 @@ foreach (var site in sites)
             var cover=model.AlpineSurfaceRules>=2
                 ?MountainEcology.Surface2(warm,snow,real,volcanic,MountainEcology.TurfPatch(px,pz,386217),slope,climate.Rain,
                     MountainEcology.IceSheetGround(iceSheets,chunkGeo.Lat,chunkGeo.Lon,386217))
-                :MountainEcology.Surface(warm,snow,real,volcanic,GeologyTransitions.Hash(386217,px>>2,0,pz>>2,31),slope);
+                :MountainEcology.Surface(warm,snow,real,volcanic,StableHash.Unit(386217,px>>2,0,pz>>2,31),slope);
             type=cover switch { MountainEcology.Cover.Rock=>0, MountainEcology.Cover.Scree=>1, MountainEcology.Cover.Snow=>3, _=>2 };
             if(type==0)rock++;else if(type==1)scree++;else if(type==2)soil++;else ice++;
         }
         else if(warm<snow) {type=slope<1.25?3:0;if(type==0)rock++;else ice++;}
         else if(warm<3)
         {
-            bool pocket=GeologyTransitions.Hash(386217,px>>2,0,pz>>2,31)<.1+.1*(warm-snow)/Math.Max(.5,3-snow);
+            bool pocket=StableHash.Unit(386217,px>>2,0,pz>>2,31)<.1+.1*(warm-snow)/Math.Max(.5,3-snow);
             type=slope>=1?0:pocket?2:1;
             if(type==0)rock++;else if(type==1)scree++;else soil++;
         }

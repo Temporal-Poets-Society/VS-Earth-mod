@@ -3,7 +3,7 @@
 Usage: python -I tools/ground/macrostrat_units.py <carto tile dir> <sources.json> <out dir> [--workers N]
 <carto tile dir> holds z_x_y.mvt from tiles.macrostrat.org/carto (CC BY 4.0); <sources.json> is the API's
 /defs/sources?all answer (each source's scale). Keeps units of sources at 1:1M or finer ("medium", "large") whose words name
-a rock; writes <out dir>/z_x_y.bin per tile: records of uint16 code index (bit 15: weak, the unit's words name no rock), uint32 source id, uint32 WKB length, WKB
+a rock, but none of the maps in maps_left_out.py; writes <out dir>/z_x_y.bin per tile: records of uint16 code index (bit 15: weak, the unit's words name no rock), uint32 source id, uint32 WKB length, WKB
 (polygons in lon/lat, clipped to the tile), and <out dir>/codes.json with the code list.
 """
 import os, sys, json, glob, math, struct, argparse
@@ -11,6 +11,7 @@ import shapely
 from shapely.geometry import Polygon, box
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mvt, macrostrat_codes as M
+from maps_left_out import is_left_out, refuse
 
 FINE = ("medium", "large")
 WEAK = 0x8000   # code index flag: the unit's words name no rock (only its lithology types do)
@@ -58,7 +59,7 @@ def convert(args):
 
         for f in lay["features"]:
             p = f["props"]
-            if f["type"] != 3 or scale.get(p.get("source_id")) not in FINE:
+            if f["type"] != 3 or scale.get(p.get("source_id")) not in FINE or is_left_out(p["source_id"]):
                 continue
             c = M.code(p.get("lith"), [p.get(f"lith_type{i}") for i in range(1, 5)])
             if not c:
@@ -110,6 +111,7 @@ def read(out_dir, name):
     while o < len(b):
         c, s, n = struct.unpack_from("<HII", b, o); o += 10
         out.append((c & ~WEAK, s, shapely.from_wkb(b[o:o + n]), not c & WEAK)); o += n
+    refuse((s for _, s, _, _ in out), p)
     return out
 
 

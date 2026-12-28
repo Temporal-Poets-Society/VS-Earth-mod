@@ -38,8 +38,8 @@ static partial class Program
         Info($"v2 covered cells {covered}: v3 nearest bedrock {filledV3}, basin fill {basin}, still without bedrock {coveredV3}");
         Check(covered > 10000 && coveredV3 == 0 && basin > 0 && filledV3 > 0, "v3 leaves no unconsolidated cover to vanilla's strata (nearest bedrock within 2 cells, else basin fill)");
         // clay and peat read their relief over 1.2 km at any scale (12 blocks at 1:100, as rules 1 and 2 at every scale)
-        Check(RegionalGeologyWorld.FootprintBlocks(111195 / 100.0) == 12 && RegionalGeologyWorld.FootprintBlocks(111195 / 10.0) == 120
-            && RegionalGeologyWorld.FootprintBlocks(111195 / 200.0) == 6 && RegionalGeologyWorld.FootprintBlocks(111195 / 5.0) == 240, "v3 relief footprint: 1.2 km in blocks at 1:100, 1:10, 1:200 and 1:5");
+        Check(DepositSite.FootprintBlocks(111195 / 100.0) == 12 && DepositSite.FootprintBlocks(111195 / 10.0) == 120
+            && DepositSite.FootprintBlocks(111195 / 200.0) == 6 && DepositSite.FootprintBlocks(111195 / 5.0) == 240, "v3 relief footprint: 1.2 km in blocks at 1:100, 1:10, 1:200 and 1:5");
         Check(cat3.At(61.0, 75.0).HasRegionalBedrock && cat3.At(-3.0, -62.0).HasRegionalBedrock, "West Siberia and Amazonia have bedrock under their cover in v3");
     }
 }

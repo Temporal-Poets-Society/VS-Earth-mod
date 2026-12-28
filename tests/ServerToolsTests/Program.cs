@@ -6,6 +6,7 @@ using EarthMap.Core;
 //   SiteTerrain    /earth site: the ground's slope and aspect, the distance to the sea
 //   WorldMapFrame  /earth map: the picture's frame, the size it may have, the markers
 //   ColumnDigest   the self test's digest of a generated chunk column, its format pinned (every recorded digest uses it)
+//   WeatherCommandText  /earthweather's line while /weather setprecip holds the rain (EA-0336)
 // Usage: dotnet run -c Release --project tests\ServerToolsTests
 
 int checks = 0;
@@ -15,8 +16,8 @@ bool Near(double a, double b, double eps = 1e-9) => Math.Abs(a - b) <= eps;
 bool Aspect(double a, double b) => a >= 0 && a < 2 * Math.PI && Math.Abs(Math.IEEERemainder(a - b, 2 * Math.PI)) <= 1e-9;
 
 // ---------------------------------------------------------------------------------------------------------- OpenWater
-TerrainModel.Column Land(int top = 115) => new() { Top = top, WaterTop = top, Water = TerrainModel.WaterNone };
-TerrainModel.Column Water(int depth, int level = 110, byte kind = TerrainModel.WaterLake) => new() { Top = level - depth, WaterTop = level, Water = kind };
+TerrainModel.Column Land(int top = 115) => new() { Top = top, WaterTop = top, Water = TerrainColumns.WaterNone };
+TerrainModel.Column Water(int depth, int level = 110, byte kind = TerrainColumns.WaterLake) => new() { Top = level - depth, WaterTop = level, Water = kind };
 // a round lake, 60 blocks across its radius, 10 deep, at x 500
 Func<double, double, TerrainModel.Column> lake = (x, z) => Math.Sqrt((x - 500) * (x - 500) + z * z) <= 60 ? Water(10) : Land();
 Check(OpenWater.Find(lake, 0, 0, 3000, CancellationToken.None, out double wx, out double wz), "open water: a lake 500 blocks away is found");
@@ -26,8 +27,8 @@ Check(fromStart >= 440 - 4 && fromStart <= 452 + 4, $"open water: the nearest ri
 Check(OpenWater.Find(lake, 500, 0, 3000, CancellationToken.None, out wx, out wz) && wx == 500 && wz == 0, "open water: on open water the spot itself");
 Check(!OpenWater.Find(lake, 0, 0, 400, CancellationToken.None, out wx, out wz) && wx == 0 && wz == 0, "open water: none within the distance: false, and the spot asked");
 Check(!OpenWater.At((x, z) => Water(3), 0, 0) && OpenWater.At((x, z) => Water(4), 0, 0), "open water: at least 4 blocks deep");
-Check(!OpenWater.At((x, z) => { var c = Water(10, kind: TerrainModel.WaterSea); c.Gutter = true; return c; }, 0, 0), "open water: never the seam's gutter");
-Check(OpenWater.At((x, z) => Water(10, kind: TerrainModel.WaterSea), 0, 0), "open water: the sea counts");
+Check(!OpenWater.At((x, z) => { var c = Water(10, kind: TerrainColumns.WaterSea); c.Gutter = true; return c; }, 0, 0), "open water: never the seam's gutter");
+Check(OpenWater.At((x, z) => Water(10, kind: TerrainColumns.WaterSea), 0, 0), "open water: the sea counts");
 Check(!OpenWater.At((x, z) => x > 6 ? Water(1) : Water(10), 0, 0), "open water: water under 2 blocks deep within 8 blocks is no room");
 Check(!OpenWater.At((x, z) => x > 6 ? Water(10, level: 112) : Water(10), 0, 0), "open water: a level 2 blocks off within 8 blocks is no room (a weir, a fall)");
 Check(OpenWater.At((x, z) => x > 6 ? Water(10, level: 111) : Water(10), 0, 0), "open water: a level a block off is room");
@@ -152,6 +153,13 @@ metaBytes.InsertRange(16, new byte[] { 9, 8 });
 metaBytes.AddRange(BitConverter.GetBytes(0));
 Check(meta.AsSpan().SequenceEqual(SHA256.HashData(metaBytes.ToArray())), "digest: the meta hash: the top rock, then each piece of data after its length (-1 for none)");
 Check(ColumnDigest.Meta(null, Array.Empty<byte[]>()).AsSpan().SequenceEqual(SHA256.HashData(Array.Empty<byte>())), "digest: no top rock and no data hash nothing");
+
+// --------------------------------------------------------------------------------------------- /earthweather (EA-0336)
+// While /weather setprecip holds the precipitation the game draws vanilla's rain, fog and mist; the report says so, once
+string held = WeatherCommandText.PrecipitationOverride(true);
+Check(held.StartsWith("\n") && held.IndexOf('\n', 1) < 0 && held.Contains("/weather setprecip is set") && held.Contains("rain, fog and mist are vanilla's")
+    && held.Contains("/weather setprecipa"), "/earthweather: one line says vanilla draws the rain, fog and mist until /weather setprecipa");
+Check(WeatherCommandText.PrecipitationOverride(false) == "", "/earthweather: no line without /weather setprecip");
 
 ReleaseFileChecks.Run(Check);
 Console.WriteLine($"Server tools: {checks} checks passed.");

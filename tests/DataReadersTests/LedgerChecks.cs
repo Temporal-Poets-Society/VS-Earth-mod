@@ -45,9 +45,9 @@ static class LedgerChecks
         f.Add($"rules RiverEnds {RiverEnds.Version}");
         f.Add($"rules DamRules {DamRemovalData.NewestRules}");
         f.Add($"rules ChannelRules {TerrainModel.ChannelRulesVersion}");
-        foreach (var name in new[] { Works1318Data.FileName, Works1318Data.FileName3, Works1318Data.FileName4 })
+        foreach (var name in new[] { LakeOutlineData.WorksFileName, LakeOutlineData.WorksFileName3, LakeOutlineData.WorksFileName4 })
         {
-            var d = Works1318Data.Read(File.ReadAllBytes(Path.Combine(ed, name)));
+            var d = LakeOutlineData.ReadWorks(File.ReadAllBytes(Path.Combine(ed, name)));
             var count = new SortedDictionary<int, int>();
             for (int tile = 0; tile < d.TilesX * d.TilesY; tile++)
             {

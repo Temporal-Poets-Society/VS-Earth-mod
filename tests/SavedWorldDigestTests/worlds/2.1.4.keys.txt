@@ -1,0 +1,77 @@
+field Beach
+field DryRiver
+field Edge
+field EdgeDepth
+field Elev
+field Fall
+field FlowX
+field FlowZ
+field Glo90Land
+field GridElev
+field Gutter
+field IceBottom
+field IslandOverSea
+field LakeHoldTop
+field LakeRim
+field LakeRingTop
+field Lat
+field Lon
+field NearLakeTop
+field NearRiver
+field OutlineLake
+field Ramp
+field Rapid
+field RapidsReach
+field River
+field RiverOutline
+field RiverOutlineDist
+field RiverOutlineLevel
+field Shore
+field Spill
+field Still
+field Top
+field Water
+field WaterTop
+climatepixel
+climate DrySummer
+climate PenmanFactor
+climate Precip
+climate Rain
+climate TCold
+climate TMean
+climate TWarm
+place Daugava mouth
+place Rotterdam
+place Damietta
+place Rhone mouth
+place Bergen
+place Lake Geneva
+place Karkheh
+place Niger inland
+place Colorado
+place Matterhorn
+place Venice
+place Lena
+place Amazon mouth
+place Mississippi delta
+place Dead Sea
+place Aral
+place Tigris
+place Santorini
+place Etna
+place Panama
+place Suez
+place Bosporus
+place Messina
+place IJsselmeer
+place Riga
+place Okavango
+place Lake Victoria
+place Ganges delta
+place Bering seam
+place Fuji
+place Open ocean
+place Niagara
+place Antarctic coast
+place Mekong
+place Caspian north

@@ -1,0 +1,11 @@
+{
+  "says": "Brown iron beds of old shallow seas and of rotted rock, close to the surface.",
+  "map": "limonite",
+  "resource": "iron",
+  "ore": "game:ore-*-limonite-{rock}",
+  "grades": ["poor", "medium", "rich"],
+  "hosts": ["shale", "basalt", "chert", "claystone", "sandstone", "limestone", "dolostone", "quartzite", "slate", "phyllite", "schist", "gneiss", "whitemarble"],
+  "scattered": {"long": [40, 70], "broad": [30, 50], "tall": [1, 2], "lean": 0, "filled": 0.9, "top": [3, 28]},
+  "known": {"long": [160, 190], "broad": [130, 160], "tall": [2, 4], "lean": 0, "filled": 0.9, "top": [3, 50], "apart": 70},
+  "sources": ["rock (EA-0443): brown iron ore of the southern Appalachians, weathered out of quartzite, marble, schist, slate and gneiss (USGS bulletins on the brown ores of Georgia and North Carolina, seen in a search excerpt)", "Cox and Singer 1986, Mineral deposit models, USGS Bulletin 1693, model 34f: beds 2-5 m thick, 2-10 km across (seen in a search excerpt, page not opened)", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

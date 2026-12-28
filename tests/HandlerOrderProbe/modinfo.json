@@ -1,0 +1,4 @@
+{
+  "type": "code", "modid": "earthhandlerorderprobe", "name": "Earth handler order test probe",
+  "version": "0.0.3", "side": "Universal", "dependencies": { "game": "1.22.0" }
+}

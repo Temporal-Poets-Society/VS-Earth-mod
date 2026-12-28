@@ -1,0 +1,7 @@
+{
+ "note": "Islands whose own trees are not among our trees (gaps.py left them bare): the tree on the list that stands in for them there, as if native (own_trees). Ascension is left out: before people planted Green Mountain (from 1843) it had no trees.",
+ "EAS": {"tree": "Jubaea chilensis", "why": "Easter Island was palm forest until about 1600; its palm (Paschalococos disperta, extinct) was the Chilean wine palm's nearest kin"},
+ "JNF": {"tree": "Drimys winteri", "why": "the forests of the Juan Fernandez Islands have their own winter's bark, Drimys confertifolia"},
+ "KER": {"tree": "Metrosideros excelsa", "why": "the Kermadec Islands are forest of the Kermadec pohutukawa, Metrosideros kermadecensis, the pohutukawa's sister"},
+ "STH": {"tree": "Olea capensis", "why": "St Helena's woods of gumwood, ebony and redwood have no kin among our trees; the African olive, a gnarled evergreen of the same southern Atlantic climate, stands in for them"}
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SU-0013 (gate G3, round 4, Codex): tools/ModSystemOrder on small fixture assemblies compiled here with Roslyn (the
+       SDK's own copy, as tools/DepGraph uses it): a fake VintagestoryAPI (ModSystem) and VSEssentials (ModStdWorldGen) as
+       the "game", and one candidate assembly per case. No game, no network. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RollForward>LatestMajor</RollForward>
+    <UseAppHost>false</UseAppHost>
+    <RoslynDir>$(MSBuildToolsPath)\Roslyn\bincore</RoslynDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\ModSystemOrder\ModSystemOrder.csproj" />
+    <Reference Include="Microsoft.CodeAnalysis"><HintPath>$(RoslynDir)\Microsoft.CodeAnalysis.dll</HintPath></Reference>
+    <Reference Include="Microsoft.CodeAnalysis.CSharp"><HintPath>$(RoslynDir)\Microsoft.CodeAnalysis.CSharp.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

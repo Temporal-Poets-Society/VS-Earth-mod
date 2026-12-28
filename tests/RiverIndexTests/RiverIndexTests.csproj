@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Earth.Core.Tests.Common\Earth.Core.Tests.Common.csproj" />
+    <Compile Include="..\..\tools\SpeedBench\Same.cs" />
   </ItemGroup>
 </Project>

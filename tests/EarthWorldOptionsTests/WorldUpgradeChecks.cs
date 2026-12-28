@@ -121,6 +121,20 @@ static class WorldUpgradeChecks
             host.Running(); host.Saving();
             check(Flags.All(f => !InFile(f.Name)), "world upgrades: every flag is reset in earth.json");
 
+            // (SU-0013 N, D78 point 3) every one-shot's and rule fix's target is at most its family's newest (RulesAgainstBuild):
+            // an older world with rivers and islands, every flag, the host offering each file's newest, raises many families and none
+            // beyond what this build makes
+            host = Start(Flags.Select(f => f.Name).ToArray());
+            host.ClimateFixAvailable = EarthData.ClimateFixVersion; host.Peaks = "peaks"; host.Canals = "suez";
+            host.Coasts = (_, _) => CoastData.FileVersion;
+            p = new EarthParams { Enabled = true, Rivers = true, Islands = 1, RegionalOres = true, RegionalTrees = true, Canals = "" };
+            var oldRules = p.RulesAgainstBuild().ToDictionary(r => r.Name, r => r.Saved);
+            upgrades = new WorldUpgrades(host, TestLog.Create().Logger);
+            upgrades.Layout(p); upgrades.Terrain(p); upgrades.Regional(p);
+            var raised = p.RulesAgainstBuild().Where(r => r.Saved != oldRules[r.Name]).Select(r => r.Name).ToList();
+            check(raised.Count >= 5 && p.RulesNewerThanBuild().Count == 0, "world upgrades: every one-shot's target is at most its family's newest ("
+                + raised.Count + " families raised: " + string.Join(", ", raised) + "; beyond the newest: " + string.Join(", ", p.RulesNewerThanBuild()) + ")");
+
             // a one-shot that throws keeps its flag (and those after it in its group), so it runs again once the cause is fixed
             host = Start("UpgradeExistingWorldIslands", "UpgradeExistingWorldCoasts", "UpgradeExistingWorldGutterBridges");
             host.Coasts = (_, _) => throw new InvalidOperationException("no coast data");
@@ -152,9 +166,9 @@ static class WorldUpgradeChecks
             // the ore rules follow the config, and the crafting rules follow where Earth decides bauxite (decision 0077)
             host = Start("UpgradeExistingWorldOreRules");
             host.Config.RegionalOres = false;
-            p = new EarthParams { Enabled = true, RegionalOres = true, OreRulesVersion = 1, CraftingRules = EarthCrafting.RulesVersion };
+            p = new EarthParams { Enabled = true, RegionalOres = true, OreRulesVersion = 1, CraftingRules = EarthParams.CraftingRulesVersion };
             new WorldUpgrades(host, TestLog.Create().Logger).Regional(p);
-            check(!p.RegionalOres && p.CraftingRules == EarthCrafting.RulesFor(p.GroundColumns, false), "world upgrades: ore maps off takes the crafting rules with them");
+            check(!p.RegionalOres && p.CraftingRules == WorldParamsBuilder.CraftingRulesFor(p.GroundColumns, false, p.BauxiteRules, p.RealBauxite), "world upgrades: ore maps off takes the crafting rules with them");
             // (EA-0197, decision 0104) the ore maps are off the world creation screen in 2.2: RegionalOres, true in every earth.json
             // written before, doesn't turn them on in a world without them; ExperimentalOreMaps does
             host = Start("UpgradeExistingWorldOreRules");
@@ -165,10 +179,24 @@ static class WorldUpgradeChecks
                 "world upgrades: RegionalOres alone doesn't turn the ore maps on in a world without them, and says what does (decision 0104)");
             host = Start("UpgradeExistingWorldOreRules");
             host.Config.ExperimentalOreMaps = true;
-            p = new EarthParams { Enabled = true, OreLayers = 1, OreDataSignature = "old" };
+            p = new EarthParams { Enabled = true, RegionalGeology = true, OreLayers = 1, OreDataSignature = "old" };
             new WorldUpgrades(host, TestLog.Create().Logger).Regional(p);
             check(p.RegionalOres && p.OreRulesVersion == RegionalOreCatalog.Version && p.OreRules == OreBackground.CurrentRules
                 && p.OreDataSignature == null && p.OreSettingsJson != null, "world upgrades: under ExperimentalOreMaps, ore maps on take this build's ore rules, the real-size deposits in a ground-column world");
+            // (EA-0135) not on vanilla rock
+            host = Start("UpgradeExistingWorldOreRules");
+            host.Config.ExperimentalOreMaps = true;
+            p = new EarthParams { Enabled = true, OreDataSignature = "old" };
+            new WorldUpgrades(host, TestLog.Create().Logger).Regional(p);
+            check(!p.RegionalOres && p.OreRules == 0, "world upgrades: ExperimentalOreMaps doesn't turn the ore maps on in a vanilla-rock world (EA-0135)");
+            // (EA-0135) nor on regional rock without ore layers, where they would run rules v3: its saved rules stay
+            host = Start("UpgradeExistingWorldOreRules");
+            host.Config.ExperimentalOreMaps = true;
+            p = new EarthParams { Enabled = true, RegionalGeology = true, OreDataSignature = "old" };
+            (logger, log) = TestLog.Create();
+            new WorldUpgrades(host, logger).Regional(p);
+            check(!p.RegionalOres && p.OreRules == 0 && p.OreRulesVersion == 0 && p.GroundDepth == null && log.Says(EnumLogType.Warning, "EA-0135"),
+                "world upgrades: ExperimentalOreMaps doesn't turn the ore maps on in a regional-rock world without ore layers, and says why (EA-0135)");
             host = Start("UpgradeExistingWorldOreRules");
             p = new EarthParams { Enabled = true, RegionalOres = true, OreRulesVersion = 1 };
             new WorldUpgrades(host, TestLog.Create().Logger).Regional(p);
@@ -189,12 +217,10 @@ static class WorldUpgradeChecks
             check(host.SaveHandlers.Count == 0, "world upgrades: without a flag nothing is hooked");
             upgrades.Regional(p);
             check(host.SaveParamsCalls == 1, "world upgrades: nothing to adopt, nothing saved");
-            p.IncludeExtinctAnimals = !cfgNow.IncludeExtinctAnimals;
-            upgrades.Regional(p);
-            check(p.IncludeExtinctAnimals == cfgNow.IncludeExtinctAnimals && host.SaveParamsCalls == 2, "world upgrades: a world from before the creation options follows the config's extinct animals");
+            // (decision 0122: every world this build runs has creation options, which keep their own extinct animals)
             p.IncludeExtinctAnimals = !cfgNow.IncludeExtinctAnimals; p.CreationOptionsVersion = 1;
             upgrades.Regional(p);
-            check(p.IncludeExtinctAnimals != cfgNow.IncludeExtinctAnimals && host.SaveParamsCalls == 2, "world upgrades: a world with creation options keeps its own");
+            check(p.IncludeExtinctAnimals != cfgNow.IncludeExtinctAnimals && host.SaveParamsCalls == 1, "world upgrades: a world with creation options keeps its own");
 
             // an older world without the flag keeps its island rules, and says so
             if (IslandLayer.RulesVersion > 1)

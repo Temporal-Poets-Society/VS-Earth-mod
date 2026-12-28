@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Ground columns 3, phase 0 (docs/proposals/2026-11-19-ground-columns-3.md): scores Earth's ground against measured
+       columns, named places and rules that must always hold, and draws world maps. Offline only; reads src/Core through
+       the shared test project, the rules from assets/earth/config, and the data in VintagestoryData/ModData/earth. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Optimize>true</Optimize>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <None Include="places.json" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="..\..\tests\Earth.Core.Tests.Common\Earth.Core.Tests.Common.csproj" />
+  </ItemGroup>
+</Project>

@@ -15,7 +15,8 @@
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <EnableDefaultItems>false</EnableDefaultItems>
     <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
-    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+    <!-- (1.23 port P3a) the 1.23 pre-release install; %APPDATA%\Vintagestory stays the author's 1.22.7 play install -->
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory-1.23.0-pre.5</VintageStoryPath>
     <!-- (D-L1 of the Fable pass) the published DLL and PDB name neither the private repository (SourceLink's URL with the
          commit, the commit in the informational version) nor the folder they were built in: the zip's bytes are the same
          from any checkout, and stack traces read /_/src/... -->
@@ -25,6 +26,20 @@
     <PathMap>$(MSBuildProjectDirectory)=/_/</PathMap>
   </PropertyGroup>
 
+  <!-- (1.23 port P3a, design 2) Earth builds only against game 1.23: a build against the 1.22.7 play install fails here
+       instead of in a missing member. The game-bound test projects import the same check from tests\GameVersion; it is
+       written out here so that nothing outside the ruler's protected paths enters this build. -->
+  <Target Name="EarthRequireGame123" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(VintageStoryPath)\VintagestoryAPI.dll')"
+           Text="No VintagestoryAPI.dll in '$(VintageStoryPath)'. Earth builds against game 1.23: set VINTAGE_STORY or pass -p:VintageStoryPath." />
+    <GetAssemblyIdentity AssemblyFiles="$(VintageStoryPath)\VintagestoryAPI.dll">
+      <Output TaskParameter="Assemblies" ItemName="EarthGameApi" />
+    </GetAssemblyIdentity>
+    <PropertyGroup><EarthGameApiVersion>@(EarthGameApi->'%(Version)')</EarthGameApiVersion></PropertyGroup>
+    <Error Condition="$([MSBuild]::VersionLessThan('$(EarthGameApiVersion)', '1.23.0.0'))"
+           Text="VintagestoryAPI.dll in '$(VintageStoryPath)' is $(EarthGameApiVersion); Earth builds against game 1.23 or later. Set VINTAGE_STORY or pass -p:VintageStoryPath." />
+  </Target>
+
   <ItemGroup>
     <Compile Include="src\**\*.cs" />
     <!-- decision 0051: the squares Copernicus GLO-90 has tiles for (tools/bake_glo90_tiles.py) -->
@@ -33,6 +48,23 @@
     <!-- Geothermal's site lists (EA-0092, decision 0057; tools/bake_geothermal_sites.py) -->
     <EmbeddedResource Include="data\geothermal-sites.bin" LogicalName="EarthMap.geothermal-sites.bin" />
     <EmbeddedResource Include="data\geothermal-osm.bin" LogicalName="EarthMap.geothermal-osm.bin" />
+    <EmbeddedResource Include="data\holocene-cones-1.tsv" LogicalName="EarthMap.holocene-cones-1.tsv" />
+    <EmbeddedResource Include="data\lava-lakes-1.tsv" LogicalName="EarthMap.lava-lakes-1.tsv" />
+    <EmbeddedResource Include="data\known-summits-1.tsv" LogicalName="EarthMap.known-summits-1.tsv" />
+    <EmbeddedResource Include="data\spawn-regions-1.tsv" LogicalName="EarthMap.spawn-regions-1.tsv" />
+    <EmbeddedResource Include="data\spawn-anchors-1.tsv" LogicalName="EarthMap.spawn-anchors-1.tsv" />
+    <EmbeddedResource Include="data\stone-recolour-1.tsv" LogicalName="EarthMap.stone-recolour-1.tsv" />
+    <EmbeddedResource Include="data\water-catalogue-1.tsv" LogicalName="EarthMap.water-catalogue-1.tsv" />
+    <EmbeddedResource Include="data\river-deltas-1.tsv" LogicalName="EarthMap.river-deltas-1.tsv" />
+    <EmbeddedResource Include="data\lake-area-depths-1.tsv" LogicalName="EarthMap.lake-area-depths-1.tsv" />
+    <EmbeddedResource Include="data\canal-cuts-1.tsv" LogicalName="EarthMap.canal-cuts-1.tsv" />
+    <EmbeddedResource Include="data\modern-reservoirs-1.bin" LogicalName="EarthMap.modern-reservoirs-1.bin" />
+    <EmbeddedResource Include="data\salt-lands-1.bin" LogicalName="EarthMap.salt-lands-1.bin" />
+    <EmbeddedResource Include="data\tree-eive-regions-1.tsv" LogicalName="EarthMap.tree-eive-regions-1.tsv" />
+    <EmbeddedResource Include="data\tree-legacy-groups-1.tsv" LogicalName="EarthMap.tree-legacy-groups-1.tsv" />
+    <EmbeddedResource Include="data\tree-forest-mixes-1.tsv" LogicalName="EarthMap.tree-forest-mixes-1.tsv" />
+    <EmbeddedResource Include="data\tree-desert-taxa-1.tsv" LogicalName="EarthMap.tree-desert-taxa-1.tsv" />
+    <EmbeddedResource Include="data\site-soil-lists-1.tsv" LogicalName="EarthMap.site-soil-lists-1.tsv" />
   </ItemGroup>
 
   <!-- Compile against the game's own .NET runtime (10.x) so the game DLLs' references line up. (B3 of the code review
@@ -91,12 +123,15 @@ if (Directory.Exists(Root))
        few small server files; every other data file (terrain, water, the 2' ground sets, wetlands, soil sites,
        floodplains) is in the server's data store, fetched from the earth-data release (src/Core/EarthDataStore.cs). -->
   <ItemGroup>
-    <None Include="earthdata\earth.json;earthdata\climate.bin;earthdata\climatefix.bin;earthdata\climatefix2.bin;earthdata\climatefix3.bin;earthdata\climatefix4.bin;earthdata\temperature.bin;earthdata\rain.bin;earthdata\weather.bin;earthdata\weatherground.bin;earthdata\aridity.bin;earthdata\temperature-1318.bin;earthdata\ATTRIBUTION.txt" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="earthdata\reservoirs-v1.json;earthdata\outlets.bin;earthdata\works-1318-2.bin;earthdata\works-1318-3.bin;earthdata\works-1318-4.bin;earthdata\lakes-2.bin;earthdata\rivers-nonperennial-2.bin;earthdata\rivers-nonperennial-3.bin;earthdata\lake-depths-1.bin" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="earthdata\earth.json;earthdata\climate.bin;earthdata\climatefix.bin;earthdata\climatefix2.bin;earthdata\climatefix3.bin;earthdata\climatefix4.bin;earthdata\rain.bin;earthdata\weather.bin;earthdata\weatherground.bin;earthdata\weatherwetdays.bin;earthdata\aridity.bin;earthdata\temperature-1318.bin;earthdata\ATTRIBUTION.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="earthdata\reservoirs-v1.json;earthdata\outlets.bin;earthdata\grid-lake-depths-1.bin;earthdata\works-1318-2.bin;earthdata\works-1318-3.bin;earthdata\works-1318-4.bin;earthdata\lakes-2.bin;earthdata\rivers-nonperennial-2.bin;earthdata\rivers-nonperennial-3.bin;earthdata\lake-depths-1.bin;earthdata\lake-depths-2.bin;earthdata\lake-course-levels-1.bin" CopyToOutputDirectory="PreserveNewest" />
     <None Include="modinfo.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="LICENSE" CopyToOutputDirectory="PreserveNewest" />
     <None Include="worldconfig.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="assets\**\*" Exclude="assets\earth\config\ground\*.egt;assets\earth\config\ground\*.egts;assets\earth\config\wetlands.bin;assets\earth\config\soil-site.bin;assets\earth\config\floodplains.bin" CopyToOutputDirectory="PreserveNewest" />
+    <!-- (decision 0121) ground rules 3's four small sets (221 kB together: the mountain, Patagonian and Tasmanian ice limits
+         and the highest shoreline) are in the mod, among 0066's few small server files, so new worlds need no new data. -->
+    <None Include="assets\earth\config\ground\global-glaciation-mountains.egts;assets\earth\config\ground\global-glaciation-patagonia.egts;assets\earth\config\ground\global-glaciation-tasmania.egts;assets\earth\config\ground\sgu-shoreline-1.egt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Release builds produce one archive, release\earth-<version>.zip, within the Mod DB's 40 MB. Older releases are retained. -->
@@ -157,7 +192,9 @@ if (Directory.Exists(Root))
     </ItemGroup>
     <BrotliPackFiles Files="@(PackedJson)" />
   </Target>
-  <Target Name="PackageMod" AfterTargets="Build" DependsOnTargets="PackJsonAssets" Condition="'$(Configuration)' == 'Release'">
+  <!-- (SU-0013 gate 1 round 3) SkipPackage=true builds the mod folder without running tools/package-earth.py: the ruler
+       (tools/Invoke-Ruler.ps1) builds a candidate so, and zips the mod folder itself -->
+  <Target Name="PackageMod" AfterTargets="Build" DependsOnTargets="PackJsonAssets" Condition="'$(Configuration)' == 'Release' And '$(SkipPackage)' != 'true'">
     <Error Condition="'$(ModVersion)' == ''" Text="No version found in modinfo.json" />
     <Error Condition="Exists('$(ReleaseZip)') And '$(OverwriteRelease)' != 'true'" Text="$(ReleaseZip) already exists. Bump the version in modinfo.json, or pass -p:OverwriteRelease=true to replace it on purpose." />
     <MakeDir Directories="$(ReleaseDir)" />

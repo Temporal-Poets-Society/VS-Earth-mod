@@ -59,11 +59,11 @@ static class Program
     {
         var list = new List<Pinned>();
         foreach (var f in EarthDataStore.Files) list.Add(new(EarthDataStore.Release, f.Name, f.Bytes, "data store (ModData/earth/data)"));
-        if (SeasonData.Published) list.Add(new(EarthDataStore.Release, SeasonData.FileName, SeasonData.FileBytes, "monthly temperatures (data)"));
+        if (SeasonData.Published) list.Add(new(EarthDataStore.Release, SeasonData.Pinned.Name, SeasonData.Pinned.Bytes, "monthly temperatures (data)"));
         foreach (var s in GroundDownloader.Sets) list.Add(new(GroundDownloader.Release, s.Name, s.Bytes, "30″ ground set"));
         foreach (var s in GroundDownloader.RockSets) list.Add(new(GroundDownloader.Release, s.Name, s.Bytes, "30″ rock set (geology rules 4)"));
         string glo = DemDownloader.Glo90Repo;
-        list.Add(new(glo, DemDownloader.ManifestName, DemDownloader.Glo90ManifestBytes, "GLO-90 tiles' manifest"));
+        list.Add(new(glo, DemDownloader.Glo90Manifest.Name, DemDownloader.Glo90Manifest.Bytes, "GLO-90 tiles' manifest"));
         // every version a world may read (older worlds keep theirs)
         for (int v = 1; v <= LakeOutlineData.FileVersion; v++) list.Add(new(glo, LakeOutlineData.FileNameFor(v), LakeOutlineData.FileBytesFor(v), $"lake outlines {v}"));
         for (int v = 1; v <= RiverOutlineData.FileVersion; v++) list.Add(new(glo, RiverOutlineData.FileName(v), RiverOutlineData.FileBytes(v), $"river outlines {v}"));

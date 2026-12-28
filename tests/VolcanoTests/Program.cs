@@ -36,6 +36,8 @@ namespace VolcanoTests
 
         static int Main(string[] args)
         {
+            // (SU-0013 Vo, target.md 16.4-16.6) the exact checks' modes; a mode that starts with -- is never a root
+            if (args.Length > 0 && args[0].StartsWith("--", StringComparison.Ordinal)) return Modes(args);
             string root = args.Length > 0 ? args[0] : Directory.GetCurrentDirectory();
             var scales = args.Length > 1 && args[1] != "all" ? args[1].Split(',').Select(int.Parse).ToHashSet() : null;
             var names = args.Length > 2 ? args[2].Split(';') : Named;
@@ -65,22 +67,22 @@ namespace VolcanoTests
                 // planning; a plan's own reach from its vent (rules 2 and 3) must stay inside it
                 double search = VolcanoPlan.SearchM;
                 foreach (var l in Geothermal.LavaLakes) search = Math.Max(search, l.SearchM);
-                void InIndex(VolcanoPlan p, int rules)
+                void InIndex(VolcanoPlan p)
                 {
                     var v = p.Volcano;
                     geo.FromGeo(v.VentLat, v.VentLon, out double gx, out double gz);
-                    double index = VolcanoPlan.MaxReach(m.MetresPerBlock, rules, v.Form) + search / m.MetresPerBlock + 2;
+                    double index = VolcanoPlan.MaxReach(m.MetresPerBlock, v.Form) + search / m.MetresPerBlock + 2;
                     double need = Math.Max(Math.Abs(p.VentX - gx), Math.Abs(p.VentZ - gz)) + p.Reach;
                     margin = Math.Min(margin, index - need);
-                    if (need > index) { outReach++; firstOut ??= $"{v.Name} rules {rules}: reach {need:0.0} from its GVP place over the index's {index:0.0}"; }
+                    if (need > index) { outReach++; firstOut ??= $"{v.Name}: reach {need:0.0} from its GVP place over the index's {index:0.0}"; }
                 }
                                 foreach (var v in Geothermal.Bodies)
                 {
                     VolcanoPlan p;
-                    try { p = new VolcanoPlan(v, m, 3); InIndex(p, 3); InIndex(new VolcanoPlan(v, m, 2), 2); }
+                    try { p = new VolcanoPlan(v, m.Geometry, m.Vertical, m.GetColumn, m.MetresPerBlock); InIndex(p); }
                     catch (Exception e) { bad++; firstBad ??= v.Name + ": " + e.Message; continue; }
                     var i = p.Interior;
-                    string why = Problem(p, VolcanoPlan.MaxReach(m.MetresPerBlock, 3, v.Form));
+                    string why = Problem(p, VolcanoPlan.MaxReach(m.MetresPerBlock, v.Form));
                     if (why != null) { bad++; firstBad ??= v.Name + ": " + why; }
                     if (i.Edifice) edifices++;
                     dykes += i.Dykes.Count;
@@ -89,13 +91,13 @@ namespace VolcanoTests
                 }
                 Console.WriteLine($"  {Geothermal.Bodies.Count} planned in {sw.ElapsedMilliseconds} ms: {edifices} layered cones, {dykes} dykes, {sills} sills, {rings} ring dykes");
                 Check(bad == 0, $"1:{scale}: every chamber under rock and its conduit, every plan within the index's reach ({bad} broken{(firstBad != null ? ", first " + firstBad : "")})");
-                Check(outReach == 0, $"1:{scale}: every plan's reach (rules 2 and 3) from its GVP place within EarthVolcanoes' index ({outReach} over{(firstOut != null ? ", first " + firstOut : "")}; smallest margin {margin:0.0} blocks)");
-                if (scale <= 50) Check(ConduitUnderTop(data, geo, vs, out string conduitNote), $"1:{scale}: GenFixRules 4 (ER-19): a conduit without a crater keeps lava 2 blocks under a lower column's top and nothing above it; rules 3 as before ({conduitNote})");
+                Check(outReach == 0, $"1:{scale}: every plan's reach from its GVP place within EarthVolcanoes' index ({outReach} over{(firstOut != null ? ", first " + firstOut : "")}; smallest margin {margin:0.0} blocks)");
+                if (scale <= 50) Check(ConduitUnderTop(data, geo, vs, out string conduitNote), $"1:{scale}: (ER-19) a conduit without a crater keeps lava 2 blocks under a lower column's top and nothing above it ({conduitNote})");
                 foreach (string name in names)
                 {
                     var v = Geothermal.FindVolcano(name);
                     if (v == null || !v.HasBody) { Console.WriteLine($"  {name}: no body"); continue; }
-                    var p = new VolcanoPlan(v, m, 3);
+                    var p = new VolcanoPlan(v, m.Geometry, m.Vertical, m.GetColumn, m.MetresPerBlock);
                     var i = p.Interior;
                     Console.WriteLine($"  {name} ({v.Form}, {v.MagmaFamily}, {(v.Active ? "active" : "dormant")}): vent {p.VentTop} (summit {p.SummitY}), cone {(i.Edifice ? $"base y {i.BaseY} radius {i.EdgeR:0} relief {i.EdificeRelief:0}" : "none")}; " +
                         $"chamber y {i.ChamberY:0} ({i.ChamberBottom}-{i.ChamberTop}) {2 * i.A:0} wide; conduit r {i.R0:0.0} (cupola {i.RCupola:0.0}, funnel {i.RFunnel:0.0}, bow {i.Meander:0.0}) " +
@@ -110,47 +112,133 @@ namespace VolcanoTests
                     Render(p, m, Path.Combine(outDir, $"volcano-{name.Replace(' ', '-').ToLowerInvariant()}-1to{scale}.png"));
                 }
             }
+            // (SU-0013 Vo) the exact checks, in every full run (not when the run is narrowed to some scales or names)
+            if (scales == null && args.Length <= 2) Exact(root, data);
             Console.WriteLine(failures == 0 ? "all checks passed" : failures + " check(s) failed");
             return failures == 0 ? 0 : 1;
         }
 
-        /// <summary>ER-19: the active vents without a crater, each column of the conduit given a top 6 blocks under its lava's
-        /// top (the ground falling away from a wet vent): with GenFixRules 4 no lava above top - 2 and no part above top, and
-        /// lava still below; with rules 3 (GenFixRules 3) the old lava above top, unchanged.</summary>
+        /// <summary>(SU-0013 Vo, target.md 16.4-16.6) The checks Vo is held to, against the values pinned from the base:
+        /// the catalogues (dump and every row), the init rule in IL, the interleaved first touch in 20 fresh processes, and
+        /// the plans digest with its census and time bound.</summary>
+        static void Exact(string root, EarthData data)
+        {
+            Console.WriteLine("exact checks (SU-0013 Vo, pinned from " + Pinned.BaseCommit + ")");
+            var core = typeof(HoloceneCones).Assembly;
+            // each group reports its own failure, so one that throws (a planted fault) does not hide the others
+            Group("catalogues", () =>
+            {
+                var peaks = Catalogues.Peaks(core);
+                var lakes = Catalogues.Lakes(core);
+                Check(peaks.Rows == Pinned.PeaksRows && peaks.Sha == Pinned.PeaksSha, $"catalogues: HoloceneCones.Peaks {peaks.Rows} rows, dump {peaks.Sha} (pinned {Pinned.PeaksRows}, {Pinned.PeaksSha})");
+                Check(lakes.Rows == Pinned.LakesRows && lakes.Sha == Pinned.LakesSha, $"catalogues: Geothermal.LavaLakes {lakes.Rows} rows, dump {lakes.Sha} (pinned {Pinned.LakesRows}, {Pinned.LakesSha})");
+                string rowsFile = Path.Combine(root, "tests", "VolcanoTests", "pinned", "catalogue-rows.txt");
+                string diff = File.Exists(rowsFile) ? Catalogues.FirstDifference(Catalogues.RowLines(peaks, lakes), File.ReadAllLines(rowsFile)) : "pinned/catalogue-rows.txt is missing";
+                Check(diff == null, "catalogues: every row equals pinned/catalogue-rows.txt" + (diff != null ? " (" + diff + ")" : ""));
+            });
+            Group("init rule", () =>
+            {
+                var rule = Init.Rule(core);
+                Check(rule.Count == 0, "init rule: the two types' statics are stored only in their .cctor, and readonly unless const" + (rule.Count > 0 ? " (" + string.Join("; ", rule.Take(3)) + ")" : ""));
+            });
+            Group("init interleaved", () =>
+            {
+                int failed = Init.Interleaved(out string note);
+                Check(failed == 0, "init interleaved: " + note);
+            });
+            Group("plans digest", () =>
+            {
+                var (sha, values, census, ms) = Plans.Run(data);
+                Check(sha == Pinned.PlansSha && values == Pinned.PlansValues, $"plans digest: {values} values, {sha} (pinned {Pinned.PlansValues}, {Pinned.PlansSha})");
+                var zeros = census.Zeros();
+                Check(zeros.Count == 0, "plans census: every part, layer and plan case met" + (zeros.Count > 0 ? " (none of: " + string.Join(", ", zeros) + ")" : ""));
+                Check(ms <= 120_000, $"plans digest within 120 s ({ms / 1000.0:0.0} s)");
+            });
+        }
+
+        /// <summary>One group of the exact checks: an exception is that group's failure, named, and the run goes on.</summary>
+        static void Group(string name, Action run)
+        {
+            try { run(); }
+            catch (Exception e)
+            {
+                while ((e is TypeInitializationException || e is System.Reflection.TargetInvocationException) && e.InnerException != null) e = e.InnerException;
+                Check(false, $"{name}: threw {e.GetType().Name}: {e.Message}");
+            }
+        }
+
+        /// <summary>The modes of the exact checks (target.md 16.4-16.6).</summary>
+        static int Modes(string[] args)
+        {
+            switch (args[0])
+            {
+                case "--init-child": return Init.ChildRun();
+                case "--dump-catalogues": return Targets.Dump(args[1]);
+                case "--targets": return Targets.Run(args);
+                case "--write-catalogues":
+                    // --write-catalogues <dir> <base commit>: the data files from this compile's tables
+                    Catalogues.Write(typeof(HoloceneCones).Assembly, args[1], args[2]);
+                    Console.WriteLine("wrote holocene-cones-1.tsv and lava-lakes-1.tsv to " + args[1]);
+                    return 0;
+                case "--record":
+                case "--scout":
+                case "--exact":
+                {
+                    // --record <root>: the values to pin (and pinned/catalogue-rows.txt); --scout <root>: the bodies at 1:25;
+                    // --exact <root>: the exact checks alone
+                    string root = args[1];
+                    var data = EarthData.LoadFromFolder(root, true);
+                    if (args[0] == "--exact") { Exact(root, data); Console.WriteLine(failures == 0 ? "all checks passed" : failures + " check(s) failed"); return failures == 0 ? 0 : 1; }
+                    if (args[0] == "--scout") { var s = Plans.Run(data, scout: true); Console.WriteLine($"plans {s.Values} values in {s.Ms} ms; census zeros: {string.Join(", ", s.Census.Zeros())}"); return 0; }
+                    var core = typeof(HoloceneCones).Assembly;
+                    var peaks = Catalogues.Peaks(core);
+                    var lakes = Catalogues.Lakes(core);
+                    string dir = Path.Combine(root, "tests", "VolcanoTests", "pinned");
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllText(Path.Combine(dir, "catalogue-rows.txt"), string.Join("\n", Catalogues.RowLines(peaks, lakes)) + "\n", new System.Text.UTF8Encoding(false));
+                    var plans = Plans.Run(data);
+                    Console.WriteLine($"PeaksRows = {peaks.Rows}; PeaksSha = \"{peaks.Sha}\"");
+                    Console.WriteLine($"LakesRows = {lakes.Rows}; LakesSha = \"{lakes.Sha}\"");
+                    Console.WriteLine($"PlansSha = \"{plans.Sha}\"; PlansValues = {plans.Values}; {plans.Ms} ms; census zeros: {string.Join(", ", plans.Census.Zeros())}");
+                    return 0;
+                }
+                default: Console.WriteLine("unknown mode " + args[0]); return 2;
+            }
+        }
+
+        /// <summary>(ER-19) A crater-less vent's conduit where a column's top is below the vent's (the ground falling away from a
+        /// wet vent): no lava above top - 2 and no part above top, and lava still below; a column at or above the vent's has
+        /// the conduit's parts up to its own top.</summary>
         static bool ConduitUnderTop(EarthData data, EarthGeometry geo, VerticalScale vs, out string note)
         {
-            var m3 = new TerrainModel(data, geo, vs, 12345) { GeothermalRules = Geothermal.RulesVersion, GenFixRules = 3 };
-            var m4 = new TerrainModel(data, geo, vs, 12345) { GeothermalRules = Geothermal.RulesVersion, GenFixRules = TerrainModel.GenFixConduitUnderTop };
-            int vents = 0, oldLava = 0, badLava = 0, badSolid = 0, lavaBelow = 0, sameElsewhere = 0, differ = 0;
+            var m = new TerrainModel(data, geo, vs, 12345) { GeothermalRules = Geothermal.RulesVersion, GenFixRules = TerrainModel.GenFixRulesVersion };
+            int vents = 0, badLava = 0, badSolid = 0, lavaBelow = 0, high = 0;
             foreach (var v in Geothermal.Bodies)
             {
                 if (!v.Active || !v.HasBody) continue;
-                var p4 = new VolcanoPlan(v, m4, 3);
-                if (p4.Crater) continue;
-                var p3 = new VolcanoPlan(v, m3, 3);
-                var i4 = p4.Interior; var i3 = p3.Interior;
+                var p = new VolcanoPlan(v, m.Geometry, m.Vertical, m.GetColumn, m.MetresPerBlock);
+                if (p.Crater) continue;
+                var i = p.Interior;
                 vents++;
-                int r = (int)Math.Ceiling(Math.Max(i4.RCupola, i4.RFunnel) + i4.Meander + 2);
+                int r = (int)Math.Ceiling(Math.Max(i.RCupola, i.RFunnel) + i.Meander + 2);
                 for (int dx = -r; dx <= r; dx++)
                     for (int dz = -r; dz <= r; dz++)
                     {
-                        var c4 = i4.Prepare(p4.VentX + dx, p4.VentZ + dz); var c3 = i3.Prepare(p3.VentX + dx, p3.VentZ + dz);
-                        int top = i4.ConduitLavaTop - 6;
-                        for (int y = top - 4; y <= i4.ConduitTop + 2; y++)
+                        var c = i.Prepare(p.VentX + dx, p.VentZ + dz);
+                        int top = i.ConduitLavaTop - 6;
+                        for (int y = top - 4; y <= i.ConduitTop + 2; y++)
                         {
-                            var a4 = i4.At(c4, y, top); var a3 = i3.At(c3, y, top);
-                            if (a3 == VolcanoInterior.Part.Lava && y > top - 2) oldLava++;
+                            var a4 = i.At(c, y, top);
                             if (a4 == VolcanoInterior.Part.Lava && y > top - 2) badLava++;
                             if (a4 >= VolcanoInterior.Part.Margin && y > top) badSolid++;
                             if (a4 == VolcanoInterior.Part.Lava && y <= top - 2) lavaBelow++;
                         }
-                        // a column whose top is at or above the vent's: the same parts with either rules
-                        for (int y = i4.ConduitLavaTop - 4; y <= i4.ConduitTop; y++)
-                            if (i4.At(c4, y, i4.ConduitTop + 1) == i3.At(c3, y, i4.ConduitTop + 1)) sameElsewhere++; else differ++;
+                        for (int y = i.ConduitLavaTop - 4; y <= i.ConduitTop; y++)
+                            if (i.At(c, y, i.ConduitTop + 1) != VolcanoInterior.Part.None) high++;
                     }
             }
-            note = $"{vents} vents: rules 3 lava above top-2 {oldLava}, rules 4 {badLava}, solid above top {badSolid}, lava below {lavaBelow}; high columns {differ} parts differ";
-            return vents > 0 && oldLava > 0 && badLava == 0 && badSolid == 0 && lavaBelow > 0 && differ == 0 && sameElsewhere > 0;
+            note = $"{vents} vents: lava above top-2 {badLava}, solid above top {badSolid}, lava below {lavaBelow}; high columns' parts {high}";
+            return vents > 0 && badLava == 0 && badSolid == 0 && lavaBelow > 0 && high > 0;
         }
 
         static string Problem(VolcanoPlan p, double maxReach)
@@ -299,7 +387,7 @@ namespace VolcanoTests
                     else if (part == VolcanoInterior.Part.Plug) colour = (80, 70, 80);
                     else if (part is VolcanoInterior.Part.Dyke or VolcanoInterior.Part.Sill) colour = (40, 30, 45);
                     else if (p.Lake && p.InLake(p.Dist(x, z)) && y > p.LakeFloorY && y <= p.LakeY) colour = (255, 140, 30);
-                    else if (y > top) colour = y <= m.Vertical.SeaLevel - 1 && col.Water != TerrainModel.WaterNone ? ((byte)60, (byte)90, (byte)160) : ((byte)200, (byte)220, (byte)240);
+                    else if (y > top) colour = y <= m.Vertical.SeaLevel - 1 && col.Water != TerrainColumns.WaterNone ? ((byte)60, (byte)90, (byte)160) : ((byte)200, (byte)220, (byte)240);
                     else
                     {
                         int layer = y >= top - 2 ? -1 : i.Layer(c, y);

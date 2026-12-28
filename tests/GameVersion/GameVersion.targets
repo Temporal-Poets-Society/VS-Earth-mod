@@ -1,0 +1,16 @@
+<Project>
+  <!-- (1.23 port P3a, design 2) Earth builds only against game 1.23: every game-bound test project imports this, so a
+       build against the 1.22.7 play install (%APPDATA%\Vintagestory) fails here instead of in a missing member.
+       EarthMap.csproj writes the same check out (only protected files enter its build). The ruler (tests/Ruler) does not
+       import it: it is built against 1.22.7 for the record's side (design 5). -->
+  <Target Name="EarthRequireGame123" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(VintageStoryPath)\VintagestoryAPI.dll')"
+           Text="No VintagestoryAPI.dll in '$(VintageStoryPath)'. Earth builds against game 1.23: set VINTAGE_STORY or pass -p:VintageStoryPath (e.g. %APPDATA%\Vintagestory-1.23.0-pre.5)." />
+    <GetAssemblyIdentity AssemblyFiles="$(VintageStoryPath)\VintagestoryAPI.dll">
+      <Output TaskParameter="Assemblies" ItemName="EarthGameApi" />
+    </GetAssemblyIdentity>
+    <PropertyGroup><EarthGameApiVersion>@(EarthGameApi->'%(Version)')</EarthGameApiVersion></PropertyGroup>
+    <Error Condition="$([MSBuild]::VersionLessThan('$(EarthGameApiVersion)', '1.23.0.0'))"
+           Text="VintagestoryAPI.dll in '$(VintageStoryPath)' is $(EarthGameApiVersion); Earth builds against game 1.23 or later. Set VINTAGE_STORY or pass -p:VintageStoryPath (e.g. %APPDATA%\Vintagestory-1.23.0-pre.5)." />
+  </Target>
+</Project>

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
@@ -12,8 +13,12 @@ static class Program
     {
         if (!value) throw new Exception(message);
     }
-    static Dictionary<long, int[]> Grid(object network) =>
-        (Dictionary<long, int[]>)network.GetType().GetField("grid", Private).GetValue(network);
+    /// <summary>The index's cells with their piece numbers (the network keeps them as runs, the legacy copy one by one).</summary>
+    internal static Dictionary<long, int[]> Grid(object network) => network.GetType().GetField("grid", Private).GetValue(network) switch
+    {
+        Dictionary<long, RiverNetwork.PieceRun[]> runs => runs.ToDictionary(c => c.Key, c => c.Value.SelectMany(r => Enumerable.Range(r.First, r.End - r.First)).ToArray()),
+        object ids => (Dictionary<long, int[]>)ids,
+    };
     static long Entries(object network) => Grid(network).Values.Sum(a => (long)a.Length);
     static long Key(int x, int z) => ((long)x << 32) | (uint)z;
     static int Bucket(int value, int span) => (int)Math.Floor((double)value / span);
@@ -82,9 +87,10 @@ static class Program
         Require(a == b, $"Nearest existence differs: {tag} at{x},{z}");
         if (!a) return;
         hits++;
-        Require(Bits(h.Dist,g.Dist) && Bits(h.Q,g.Q) && Bits(h.DirX,g.DirX) && Bits(h.DirZ,g.DirZ)
-            && h.WaterTop==g.WaterTop && h.Ramp==g.Ramp && h.Rapid==g.Rapid && h.Mouth==g.Mouth,
-            $"Nearest hit differs: {tag} at{x},{z}; water{h.WaterTop}/{g.WaterTop}, ramp{h.Ramp}/{g.Ramp}");
+        // (decision 0122: the legacy copy lays out pool layout 0, which this build no longer has; the index's answers, not
+        // the water on them, are compared)
+        Require(Bits(h.Dist,g.Dist) && Bits(h.Q,g.Q) && Bits(h.DirX,g.DirX) && Bits(h.DirZ,g.DirZ) && h.Mouth==g.Mouth,
+            $"Nearest hit differs: {tag} at{x},{z}");
     }
     static void RunCase(double scale, bool wraps, string streamMode, double straighten)
     {
@@ -94,21 +100,17 @@ static class Program
         var now = Measure(() => new RiverNetwork(reaches,geo,100,1.5,Water,streamMode,20,scale,straighten,1.5));
         string tag = $"scale{scale}/wrap{wraps}/{streamMode}/straighten{straighten}";
         Require(now.Value.SegmentCount == old.Value.SegmentCount, "Segment count differs: " + tag);
-        Require(now.Value.Drops().SequenceEqual(old.Value.Drops()), "Drop positions or levels differ: " + tag);
         for (int r = 0; r < reaches.Count; r++)
         {
-            Require(now.Value.DebugReach(r) == old.Value.DebugReach(r), "Pool layout differs: " + tag);
             bool a=now.Value.ReachLine(r,out var xx,out var zz), b=old.Value.ReachLine(r,out var ox,out var oz);
             Require(a==b && (!a || (xx.SequenceEqual(ox) && zz.SequenceEqual(oz))), "Reach geometry differs: " + tag);
         }
-        var segs = (Array)typeof(RiverNetwork).GetField("segs",Private).GetValue(now.Value);
-        var st = segs.GetType().GetElementType();
+        var segs = (RiverNetwork.Seg[])typeof(RiverNetwork).GetField("segs",Private).GetValue(now.Value);
         var bounds = new (int X0,int X1,int Z0,int Z1)[segs.Length];
         for (int i=0;i<segs.Length;i++)
         {
-            object s=segs.GetValue(i);
-            bounds[i]=((int)st.GetField("CellX0").GetValue(s),(int)st.GetField("CellX1").GetValue(s),
-                       (int)st.GetField("CellZ0").GetValue(s),(int)st.GetField("CellZ1").GetValue(s));
+            var s=segs[i];
+            bounds[i]=(s.CellX0,s.CellX1,s.CellZ0,s.CellZ1);
         }
         int span=(int)typeof(RiverNetwork).GetField("indexSpan",Private).GetValue(now.Value);
         var grid=Grid(now.Value);var legacyGrid=Grid(old.Value);
@@ -149,13 +151,8 @@ static class Program
         // physically valid nearest influence. At least one test must detect it.
         if(scale>=4)
         {
-            for(int i=0;i<segs.Length;i++)
-            {
-                object s=segs.GetValue(i);
-                st.GetField("CellX0").SetValue(s,int.MinValue);st.GetField("CellX1").SetValue(s,int.MaxValue);
-                st.GetField("CellZ0").SetValue(s,int.MinValue);st.GetField("CellZ1").SetValue(s,int.MaxValue);
-                segs.SetValue(s,i);
-            }
+            // (254 cells round each piece: further than any query of this test)
+            for(int i=0;i<segs.Length;i++)segs[i].SetCells(254*128);
             // the index is immutable in production; this deliberate mutation must not be hidden by cached cells
             RiverNetwork.ResetThreadCache();
             foreach(var point in points)
@@ -172,8 +169,8 @@ static class Program
     static bool Same(RiverNetwork current, LegacyRiverNetwork legacy, double x, double z)
     {
         bool a = current.Nearest(x, z, out var h), b = legacy.Nearest(x, z, out var g);
-        return a == b && (!a || (Bits(h.Dist,g.Dist) && Bits(h.Q,g.Q) && Bits(h.DirX,g.DirX) && Bits(h.DirZ,g.DirZ)
-            && h.WaterTop==g.WaterTop && h.Ramp==g.Ramp && h.Rapid==g.Rapid && h.Mouth==g.Mouth));
+        // (the index's answers; the legacy copy's pool layout 0 water is gone, decision 0122)
+        return a == b && (!a || (Bits(h.Dist,g.Dist) && Bits(h.Q,g.Q) && Bits(h.DirX,g.DirX) && Bits(h.DirZ,g.DirZ) && h.Mouth==g.Mouth));
     }
     static void CacheIsolation()
     {
@@ -249,6 +246,98 @@ static class Program
             }
         }
         Console.WriteLine($"PASS build options: positional and record constructors equal over 9 pool layouts, {compared:N0} queries");
+    }
+    static void KeptBetweenStarts()
+    {
+        // EA-0413: a network written to the model cache and read back with the world's bare options (no per-reach lists) is the
+        // built one without its start-up data: every field, so one added to RiverNetwork and not written is found here.
+        const double scale = 2;
+        var geo = Geometry(scale, true); var reaches = Synthetic(geo, scale);
+        // measured widths on two reaches of three, other at every vertex
+        for (int r = 0; r < reaches.Count; r++)
+            if (r % 3 != 2) reaches[r].Width = Enumerable.Range(0, reaches[r].Lon.Length).Select(k => (byte)(20 + (r * 7 + k * 13) % 60)).ToArray();
+        int Water(double level) => (int)Math.Round(100 + level * .4);
+        var fade = new bool[reaches.Count]; fade[4] = true;
+        var sea = new bool[reaches.Count]; sea[8] = true;
+        long objects = 0;
+        int cases = 0;
+        foreach (string streams in new[] { "ends", "all", "none" })
+        foreach (int layout in new[] { 9, 10, 11 })
+        foreach (bool newest in new[] { false, true })
+        {
+            var world = new RiverBuildOptions(100, 1.5)
+            {
+                StreamMode = streams, StreamMinQ = 20, SizeScale = scale, Straighten = .5, MinPool = 24, GeometrySeams = true, WidthRules = 1,
+                PoolLayout = layout, Courses = newest ? 5 : 0, LandCellMetres = newest ? 92 : 0, ChannelRules = newest ? 5 : 0,
+                OneBlockStreams = newest, RiversToTheirEnd = newest, SteepStreams = newest, HeadStreamKm = newest ? 40 : 0,
+            };
+            var built = new RiverNetwork(reaches, geo, Water, world with { ContinueDownstream = true, FadeEnds = fade, SeaEnds = sea,
+                Falls = new[] { new RiverFall { Name = "Test", Lat = 0, Lon = 0, Height = 30 } } });
+            built.ReleaseStartupData();
+            var arid = layout == 11;
+            var before = new RiverBuild
+            {
+                Network = built, DamCourseLevels = 3, FlowReroutes = -1, DamCourseError = arid ? "why" : null,
+                WetSourceFlow = arid ? reaches.Select(r => r.Q * .5).ToArray() : null,
+                DryReachCourses = arid ? reaches.Select((r, i) => i % 3 == 0 ? (r.Lat, r.Lon) : default).ToArray() : null,
+                DryFans = arid ? Fans(40) : null,
+            };
+            byte[] Bytes(RiverBuild b)
+            {
+                using var ms = new MemoryStream();
+                using (var w = new BinaryWriter(ms)) b.Write(w, "data");
+                return ms.ToArray();
+            }
+            byte[] file = Bytes(before);
+            using var r = new BinaryReader(new MemoryStream(file));
+            var after = RiverBuild.Read(r, geo, world, "data");
+            Require(r.BaseStream.Position == file.Length, $"kept network: not read to its end, {streams}, layout {layout}");
+            var (measured, changing) = Widths(built);
+            // (the mask's widths count from channel rules 1)
+            Require(newest ? changing > 0 && measured < built.SegmentCount : measured == 0, $"kept network: {measured} pieces with a measured width, {changing} of them changing along the piece");
+            var same = new Same("RiverNetwork.cacheOwner");
+            same.Compare(before, after, "build");
+            Require(same.Differences.Count == 0, $"kept network, {streams}, layout {layout}: " + string.Join("; ", same.Differences.Keys.Take(5)));
+            Require(Bytes(after).SequenceEqual(file), $"kept network: written again it differs, {streams}, layout {layout}");
+            using var other = new BinaryReader(new MemoryStream(file));
+            Require(RiverBuild.Read(other, geo, world, "other data") == null, "kept network: one built from other data is refused");
+            objects += same.Objects;
+            cases++;
+        }
+        // a world without rivers
+        using (var ms = new MemoryStream())
+        {
+            using (var w = new BinaryWriter(ms, System.Text.Encoding.UTF8, true)) new RiverBuild { FlowReroutes = -1 }.Write(w, "");
+            ms.Position = 0;
+            var none = RiverBuild.Read(new BinaryReader(ms), geo, new RiverBuildOptions(100, 1), "");
+            Require(none.Network == null && none.FlowReroutes == -1 && ms.Position == ms.Length, "kept network: a world without rivers");
+        }
+        Console.WriteLine($"PASS kept between starts: {cases} networks equal after a write and a read, {objects:N0} objects compared");
+    }
+    /// <summary>How many pieces have a measured width, and on how many it differs between their ends.</summary>
+    static (int Measured, int Changing) Widths(RiverNetwork net)
+    {
+        int measured = 0, changing = 0;
+        var segs = (RiverNetwork.Seg[])typeof(RiverNetwork).GetField("segs", Private).GetValue(net);
+        var widths = (RiverNetwork.PieceWidths)typeof(RiverNetwork).GetField("widths", Private).GetValue(net);
+        for (int i = 0; i < segs.Length; i++)
+        {
+            widths.Of(i, in segs[i], out float m1, out float m2);
+            if (m1 > 0 || m2 > 0) measured++;
+            if (m1 != m2) changing++;
+        }
+        return (measured, changing);
+    }
+    /// <summary>Dry fans as the model cache gives them back.</summary>
+    static WadiFans Fans(int n)
+    {
+        var ms = new MemoryStream();
+        var w = new BinaryWriter(ms);
+        var rng = new Random(5);
+        w.Write(n);
+        for (int i = 0; i < n; i++) { for (int k = 0; k < 6; k++) w.Write(rng.NextDouble() * 300 - 50 * (k < 2 ? 3 : 0)); w.Write(i); }
+        ms.Position = 0;
+        return new WadiFans(new BinaryReader(ms));
     }
     /// <summary>A rivers file (EMRV, record version 2) of these reaches, as tools/bake_earth.py writes it.</summary>
     static byte[] RiversFile(IList<RiverReach> reaches, int cut = 0)
@@ -342,6 +431,17 @@ static class Program
         bool threw = false;
         try { flaky.Get(3); } catch (InvalidDataException) { threw = true; }
         Require(threw && flaky.Get(3) == "ok" && flaky.Get(3) == "ok" && tries == 2, "TileCache: a failed decode is not kept");
+        // a tile that may not be kept answers the ask that made it, and no other: not on this thread, not on one that waited
+        int made = 0;
+        bool final = false;
+        var passing = new TileCache<string>(k => { Thread.Sleep(5); return final + "/" + Interlocked.Increment(ref made); }, 10, keeps: v => v.StartsWith("True"));
+        Require(passing.Get(3) == "False/1" && passing.Get(3) == "False/2" && passing.Held == 0, "TileCache: a tile not to be kept is made for each ask");
+        var answers = new ConcurrentBag<string>();
+        Parallel.For(0, 8, new ParallelOptions { MaxDegreeOfParallelism = 8 }, _ => answers.Add(passing.Get(3)));
+        Require(answers.Distinct().Count() == 8 && passing.Held == 0, "TileCache: each thread that met a tile not to be kept made its own");
+        final = true;
+        string last = passing.Get(3);
+        Require(last.StartsWith("True") && passing.Get(3) == last && passing.Held == 1, "TileCache: kept once it may be");
         Console.WriteLine($"PASS TileCache: {caches} caches sharing 16 slots, one thread and eight, each tile decoded once");
     }
     static void Main(string[] args)
@@ -370,6 +470,7 @@ static class Program
         RunCase(19.53125,false,"none",.5);
         CacheIsolation();
         BuildOptions();
+        KeptBetweenStarts();
         RiversFileChecks();
         TileCacheIsolation();
         RiverQueryChecks.Run();

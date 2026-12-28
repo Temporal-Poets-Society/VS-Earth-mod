@@ -13,7 +13,7 @@ static double Clamp01(double v) => Math.Clamp(v, 0, 1);
 
 var json = File.ReadAllText(Path.Combine(root, "assets/earth/config/ore-heatmaps-v1.json"));
 var cat = new RegionalOreCatalog(json);
-var geology = new RegionalGeologyCatalog(File.ReadAllText(Path.Combine(root, "assets/earth/config/geology-grids-v1.json")), File.ReadAllText(Path.Combine(root, "assets/earth/config/geology-rules-v1.json")));
+var geology = new RegionalGeologyCatalog(File.ReadAllText(Path.Combine(root, "assets/earth/config/geology-grids-v1.json")), File.ReadAllText(Path.Combine(root, "assets/earth/config/geology-rules-v2.json"))); // the oldest geology rules a 2.x world holds (decision 0122)
 var tuning = new OreTuning();
 
 // ---------------------------------------------------------------- data and bindings
@@ -388,13 +388,13 @@ Check(bag.All(b => b), "threaded seam consistency");
 
 // ---------------------------------------------------------------- hash, grade and column helpers
 int[] buckets = new int[10]; int n = 200000;
-for (int i = 0; i < n; i++) { double u = RegionalOreCatalog.Random(18371, i, 17, -i, 49); Check(u >= 0 && u < 1, "hash range"); buckets[(int)(u * 10)]++; }
+for (int i = 0; i < n; i++) { double u = StableHash.Unit(18371, i, 17, -i, 49); Check(u >= 0 && u < 1, "hash range"); buckets[(int)(u * 10)]++; }
 double chi = buckets.Sum(b => Math.Pow(b - n / 10.0, 2) / (n / 10.0));
 Check(chi < 30, "coordinate hash is uniform (chi-square, 9 dof)");
 int lowRich = 0, highRich = 0;
 for (int i = 0; i < 100000; i++)
 {
-    double u = RegionalOreCatalog.Random(5, i, 1, 2, 3);
+    double u = StableHash.Unit(5, i, 1, 2, 3);
     if (RegionalOreCatalog.GradeIndex(RegionalOreCatalog.GradeQuantile(u, 0, 0), 4) >= 2) lowRich++;
     if (RegionalOreCatalog.GradeIndex(RegionalOreCatalog.GradeQuantile(u, .8, 0), 4) >= 2) highRich++;
 }
@@ -406,14 +406,14 @@ Check(OreRules.Taper(OreRules.DiscEdge(0, 0, 10, 10, 10, 0)) == 1 && OreRules.Di
 int mixedLeft = 0, mixedRight = 0;
 for (int z = 0; z < 1024; z++) for (int x = 192; x < 320; x++)
 {
-    var a = GeologyTransitions.Warp(x, z, 123, 96); var b = GeologyTransitions.Warp(x + 1, z, 123, 96);
+    var a = ContactWarp.RulesOne(x, z, 123, 96); var b = ContactWarp.RulesOne(x + 1, z, 123, 96);
     Check(Math.Abs(a.X - x) <= 96 && Math.Abs(a.Z - z) <= 96, "transition width bounded");
     Check(Math.Abs(b.X - a.X) < 5 && Math.Abs(b.Z - a.Z) < 5, "no chunk-boundary jump in contact field");
     if (x < 256 && a.X >= 256) mixedLeft++;
     if (x >= 256 && a.X < 256) mixedRight++;
 }
 Check(mixedLeft > 500 && mixedRight > 500, "contact zone interleaves on both sides");
-Check(GeologyTransitions.Warp(31, 32, 123, 0) == (31d, 32d), "zero-width legacy behaviour");
+Check(ContactWarp.RulesOne(31, 32, 123, 0) == (31d, 32d), "zero-width legacy behaviour");
 
 // ---------------------------------------------------------------- micro-benchmark of the per-chunk factor ingredients
 var bench = Stopwatch.StartNew(); double sink = 0;
@@ -446,7 +446,7 @@ if (write)
     for (int z = 0; z < size; z++) for (int x = 0; x < size; x++)
     {
         double wx = centerX + (x - size / 2) * 2, wz = centerZ + (z - size / 2) * 2;
-        var shifted = GeologyTransitions.Warp(wx, wz, 123, 96);
+        var shifted = ContactWarp.RulesOne(wx, wz, 123, 96);
         before[z * size + x] = Id(wx, wz); after[z * size + x] = Id(shifted.X, shifted.Z);
     }
     File.WriteAllText(Path.Combine(outDir, "geology-contact-sample.json"), JsonSerializer.Serialize(new { size, blockStep = 2, latitude = location.Lat, longitude = location.Lon, transitionBlocks = 96, profiles, before, after }));

@@ -1,0 +1,11 @@
+{
+  "says": "Green crystals in thin cracks in dark slate.",
+  "map": "emerald",
+  "resource": "emerald",
+  "ore": "game:ore-*-emerald-{rock}",
+  "grades": ["low", "medium", "high"],
+  "hosts": ["shale", "slate", "phyllite", "schist", "gneiss", "limestone", "dolostone", "basalt", "peridotite"],
+  "scattered": {"long": [8, 16], "broad": [3, 5], "tall": [4, 8], "lean": 0.3, "filled": 0.06, "top": [4, 45]},
+  "known": {"long": [40, 60], "broad": [6, 10], "tall": [25, 35], "lean": 0.3, "filled": 0.06, "top": [4, 50], "apart": 22},
+  "sources": ["shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

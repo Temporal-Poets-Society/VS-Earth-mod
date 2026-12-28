@@ -1,0 +1,11 @@
+{
+  "says": "Layers that warm springs have laid on the rock.",
+  "map": "travertine",
+  "resource": "travertine",
+  "ore": "game:rock-travertine",
+  "grades": [],
+  "hosts": ["limestone", "dolostone", "sandstone", "claystone", "conglomerate", "andesite", "basalt", "whitemarble", "schist", "granite"],
+  "scattered": {"long": [24, 44], "broad": [18, 34], "tall": [2, 5], "lean": 0, "filled": 1, "top": [1, 12]},
+  "known": {"long": [110, 140], "broad": [80, 110], "tall": [6, 12], "lean": 0, "filled": 1, "top": [1, 16], "apart": 70},
+  "sources": ["rock (EA-0443): a warm spring lays it on whatever rock it comes out of, as on the granite of Karlovy Vary (Charles University, dspace.cuni.cz/handle/20.500.11956/196422)", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

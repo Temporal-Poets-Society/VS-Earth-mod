@@ -1,0 +1,11 @@
+{
+  "says": "Very wide thin beds of seas that were rich in life.",
+  "map": "phosphorite",
+  "resource": "phosphorite",
+  "ore": "game:ore-phosphorite-{rock}",
+  "grades": [],
+  "hosts": ["sandstone", "shale", "claystone", "limestone", "conglomerate", "chalk", "chert", "dolostone", "quartzite"],
+  "scattered": {"long": [36, 64], "broad": [28, 50], "tall": [1, 2], "lean": 0, "filled": 0.95, "top": [3, 40]},
+  "known": {"long": [160, 190], "broad": [130, 160], "tall": [2, 4], "lean": 0, "filled": 0.95, "top": [3, 55], "apart": 65},
+  "sources": ["Mosier, USGS Bulletin 1693, model 34c: beds a metre thick or more, over hundreds of km2 (seen in a search excerpt, page not opened)", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

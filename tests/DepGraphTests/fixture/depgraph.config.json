@@ -1,0 +1,12 @@
+{
+  "comment": "tools/DepGraph's config for its fixture tree (tests/DepGraphTests/fixture), not for Earth.",
+  "sources": [ "src" ],
+  "coreFolder": "src/Core",
+  "coreSegment": "Core",
+  "savedParamsType": "Fx.Core.FxParams",
+  "notRulesNumbers": [],
+  "factFiles": [],
+  "nameUseFolders": [],
+  "contractDocs": [],
+  "bigTypeLines": 800
+}

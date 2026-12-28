@@ -2,11 +2,11 @@ using System.Globalization;
 using EarthMap.Core;
 
 /// <summary>
-/// Soil rules 4 (decision 0105) offline, as a new world with Earth soil decides it: the soil maps of soil-rules-v4.json
+/// Soil rules 5 (decision 0164) beside rules 4 (decision 0105) offline, as a new world with Earth soil decides it: the soil maps they list
 /// (the 30″ set and the data store's 2′ maps in VintagestoryData/ModData/earth), the climate as new worlds load it, the
-/// floodplain grid at GLO-90 heights, the wetland grid. Rivers are Earth's terrain and are not built here, so a river's
+/// floodplain grid at GLO-90 heights, the great floodplains. Rivers are Earth's terrain and are not built here, so a river's
 /// green belt (TerrainModel.RiparianRain) is not counted: a column right beside a desert river may have soil in the game
-/// where this says none. Prints the named places, transects across the Nile at Luxor and the Euphrates and Tigris at
+/// where this says none. Prints the named places, the floodplains before and after, transects across the Nile at Luxor and the Euphrates and Tigris at
 /// Baghdad, and each tier set's shares of land. Run: SoilTests &lt;root&gt; census &lt;ModData/earth&gt; [step in degrees].
 /// </summary>
 static class Census
@@ -14,15 +14,16 @@ static class Census
     public static int Run(string root, string dataFolder, double step)
     {
         string data(string name) => Path.Combine(dataFolder, "data", name);
-        string rules = File.ReadAllText(Path.Combine(root, "assets/earth/config/soil-rules-v4.json"));
+        string Config(string name) => Path.Combine(root, "assets/earth/config", name);
+        string rules = File.ReadAllText(Config("soil-rules-v5.json"));
         GroundTile.BudgetBytes = 4L << 30;
-        var ts = Topsoil.Load(rules, a => { var f = data(Path.GetFileName(a.Split(':')[1])); return File.Exists(f) ? File.ReadAllBytes(f) : null; }, 1234,
+        var ts = Topsoil.Load(rules, a => { var n = Path.GetFileName(a.Split(':')[1]); var f = File.Exists(Config(n)) ? Config(n) : data(n); return File.Exists(f) ? File.ReadAllBytes(f) : null; }, 1234,
             f => Path.Combine(dataFolder, f));
+        var four = new Topsoil(File.ReadAllText(Config("soil-rules-v4.json")), ts.Soils, 1234);
         Console.WriteLine("Soil maps missing: " + (ts.MissingTiles.Count == 0 ? "none (30\" set read)" : string.Join(", ", ts.MissingTiles)));
         var earth = EarthData.LoadFromFolder(root, true);
         earth.SetFineTemperature(true); earth.SetFineRain(true); earth.SetClimateFix(true);
-        var floods = FloodplainGrid.Read(File.ReadAllBytes(data("floodplains.bin")));
-        var wet = WetlandGrid.Read(File.ReadAllBytes(data("wetlands.bin")));
+        var floods = FloodplainGrid.Read(File.ReadAllBytes(data("floodplains.bin"))).UnderTowns();
         var dem = new Dictionary<(int, int), DemTiles.Tile>();
         double Glo90(double lat, double lon)
         {
@@ -57,6 +58,7 @@ static class Census
                 p.Flood = !double.IsNaN(e) && floods.Floods(lat, lon, e);
             }
             p.Dune = ts.DuneAt(lat, lon);
+            p.GreatFloodplain = ts.OnGreatFloodplain(lat, lon);
             return (p, elev);
         }
         string Name(Topsoil.Tier t) => t switch { Topsoil.Tier.Vanilla => "vanilla's rule", Topsoil.Tier.None => "none", Topsoil.Tier.BlackEarth => "black earth", _ => Topsoil.TierNames[(int)t] };
@@ -100,6 +102,45 @@ static class Census
             Console.WriteLine($"         vanilla tiers   {Shares(sv)}");
             Console.WriteLine($"         realistic tiers {Shares(sr)}");
             Console.WriteLine($"         classes         {string.Join(", ", cls.OrderByDescending(x => x.Value).Take(5).Select(x => $"{x.Key} {100 * x.Value / n:0}%"))}");
+        }
+
+        // ------------------------------------------------------------ great floodplains, rules 4 -> rules 5 (EA-0495)
+        // "rich": most of the land with topsoil high or better, in both tier sets; "same": not a place changes; "some": a rise is right, for information
+        var plains = new (string Name, double S, double N, double W, double E, double Step, string Want)[]
+        {
+            ("Nile delta", 30.2, 31.4, 30.3, 32.0, .02, "rich"), ("Nile valley", 27.0, 29.5, 30.5, 31.4, .02, "rich"), ("Sindh", 24.5, 28.0, 67.7, 69.0, .02, "rich"), ("Mesopotamia", 31.0, 33.5, 44.0, 47.0, .05, "rich"),
+            ("Yellow River plain", 34.5, 37.0, 114.5, 117.5, .05, "rich"), ("Yangtze, Jianghan", 29.7, 31.0, 112.0, 114.0, .02, "rich"), ("Yangtze delta", 31.0, 32.8, 119.5, 121.5, .02, "rich"),
+            ("Bengal delta", 22.0, 24.5, 89.0, 91.0, .02, "rich"), ("Mekong delta", 9.3, 11.0, 105.0, 106.7, .02, "rich"), ("Ganges, its floodplain", 25.35, 25.75, 84.5, 87.5, .02, "rich"), ("Ganges plain, all", 25.0, 27.5, 80.0, 86.0, .05, "some"),
+            ("Mississippi", 33.0, 36.0, -91.0, -90.2, .02, "rich"), ("Po, its floodplain", 44.9, 45.1, 10.0, 12.2, .02, "rich"), ("Amazon, varzea", -3.8, -3.0, -62.0, -59.0, .02, "some"),
+            ("Amazon, upland", -6.0, -5.0, -59.0, -58.0, .02, "same"), ("Ob", 60.0, 63.0, 64.0, 72.0, .05, "same"), ("Lena", 61.0, 64.0, 126.0, 131.0, .05, "same"), ("Yukon", 65.5, 67.0, -150.0, -143.0, .05, "same"),
+            ("Mackenzie", 66.0, 69.0, -136.0, -128.0, .05, "same"), ("Poltava steppe", 49.0, 50.5, 33.0, 35.5, .05, "some"), ("Sahara", 18.0, 30.0, -10.0, 30.0, .1, "same"), ("Rub al Khali", 17.0, 22.0, 45.0, 54.0, .05, "same"),
+        };
+        Console.WriteLine();
+        Console.WriteLine("Great floodplains, share of land (%): black earth, high, medium, low, barren, none, vanilla's rule; rules 4 -> rules 5, realistic tiers");
+        foreach (var pl in plains)
+        {
+            var was = new double[2, 9]; var now = new double[2, 9];
+            double n = 0; int changed = 0;
+            for (double lat = pl.S + pl.Step / 2; lat < pl.N; lat += pl.Step)
+                for (double lon = pl.W + pl.Step / 2; lon < pl.E; lon += pl.Step)
+                {
+                    var terrain = earth.SampleTerrain(lat, lon);
+                    if (terrain.Ocean > .5 || terrain.Lake > .5) continue;
+                    var (p, _) = PlaceAt(lat, lon, true);
+                    if (p.Class == null) continue;
+                    n++;
+                    foreach (int s in new[] { 0, 1 })
+                    {
+                        var (a, b) = (four.Decide(s + 1, p), ts.Decide(s + 1, p));
+                        was[s, (int)a + 2]++; now[s, (int)b + 2]++;
+                        if (a != b) changed++;
+                    }
+                }
+            double Rich(int s) { double soil = 0; for (int t = 2; t < 7; t++) soil += now[s, t]; return (now[s, 5] + now[s, 6]) / Math.Max(1, soil); }
+            bool ok = pl.Want == "rich" ? Rich(0) > .5 && Rich(1) > .5 : pl.Want != "same" || changed == 0;
+            if (!ok) fails++;
+            string Row(double[,] d) => string.Join(" ", new[] { 6, 5, 4, 3, 2, 1, 0 }.Select(t => $"{100 * d[1, t] / n,4:0}"));
+            Console.WriteLine($"  {(ok ? "ok  " : "FAIL")} {pl.Name,-23} {Row(was)}  -> {Row(now)}   (want {pl.Want})");
         }
 
         // ------------------------------------------------------------ named places (information)
@@ -151,11 +192,11 @@ static class Census
         }
 
         // ------------------------------------------------------------ shares of land
-        var count = new double[3, 9];   // tier set (0 vanilla, 1 realistic), tier + 2
+        var count = new double[4, 9];   // tier set (0 vanilla, 1 realistic; 2 and 3 the same by rules 4), tier + 2
         double landW = 0;
         var byClass = new Dictionary<string, double>();
         int rows = (int)Math.Round(144 / step);
-        Parallel.For(0, rows, () => (new double[3, 9], 0.0), (row, _, local) =>
+        Parallel.For(0, rows, () => (new double[4, 9], 0.0), (row, _, local) =>
         {
             double lat = 84 - (row + .5) * step;
             double w = Math.Cos(lat * Math.PI / 180);
@@ -168,19 +209,21 @@ static class Census
                 local.Item2 += w;
                 local.Item1[0, (int)ts.Decide(Topsoil.VanillaTiers, p) + 2] += w;
                 local.Item1[1, (int)ts.Decide(Topsoil.RealisticTiers, p) + 2] += w;
+                local.Item1[2, (int)four.Decide(Topsoil.VanillaTiers, p) + 2] += w;
+                local.Item1[3, (int)four.Decide(Topsoil.RealisticTiers, p) + 2] += w;
             }
             return local;
-        }, local => { lock (count) { landW += local.Item2; for (int s = 0; s < 2; s++) for (int t = 0; t < 9; t++) count[s, t] += local.Item1[s, t]; } });
+        }, local => { lock (count) { landW += local.Item2; for (int s = 0; s < 4; s++) for (int t = 0; t < 9; t++) count[s, t] += local.Item1[s, t]; } });
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "\nShares of mapped land every {0}° (84 N to 60 S, by area):", step));
         Console.WriteLine("  set          vanilla's rule   none   | barren   low   medium   high   black earth  (of land with topsoil)");
         var expected = new[] { new double[] { 10, 48, 37, 5, 0 }, new double[] { 30, 27, 35, 5, 3 } };
-        for (int s = 0; s < 2; s++)
+        for (int s = 0; s < 4; s++)
         {
             double withSoil = 0; for (int t = 2; t < 7; t++) withSoil += count[s, t];
             Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "  {0,-12} {1,10:0.0}%  {2,6:0.0}%  | {3,6:0.0}% {4,6:0.0}% {5,7:0.0}% {6,6:0.0}% {7,8:0.0}%",
-                s == 0 ? "vanilla" : "realistic", 100 * count[s, 0] / landW, 100 * count[s, 1] / landW,
+                (s % 2 == 0 ? "vanilla" : "realistic") + (s < 2 ? "" : " 4"), 100 * count[s, 0] / landW, 100 * count[s, 1] / landW,
                 100 * count[s, 2] / withSoil, 100 * count[s, 3] / withSoil, 100 * count[s, 4] / withSoil, 100 * count[s, 5] / withSoil, 100 * count[s, 6] / withSoil));
-            Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "  {0,-12} {1,10}   {2,6}   | {3,6:0}% {4,6:0}% {5,7:0}% {6,6:0}% {7,8:0}%   (section 4.1's estimate)",
+            if (s < 2) Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "  {0,-12} {1,10}   {2,6}   | {3,6:0}% {4,6:0}% {5,7:0}% {6,6:0}% {7,8:0}%   (section 4.1's estimate)",
                 "", "", "", expected[s][0], expected[s][1], expected[s][2], expected[s][3], expected[s][4]));
         }
         Console.WriteLine(fails == 0 ? "\nCensus: every named place and transect as expected." : $"\nCensus: {fails} place(s) or transect(s) not as expected.");

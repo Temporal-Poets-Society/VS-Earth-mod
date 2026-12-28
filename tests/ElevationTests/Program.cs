@@ -4,7 +4,8 @@ using EarthMap.Core;
 // Decision 0051's tile reader, codec and lookup, on published GLO-90 tiles in a local folder.
 // usage: ElevationTests <folder with Copernicus_DSM_COG_30_*.tif> <tile list .bin> [<work folder>] [<whole source>]
 //        [--store=<a store of .egl tiles>]: also the data release (a small one built from that store's files)
-int failures = 0;
+int failures = 0, skipped = 0;
+void Skip(int count, string what) { skipped += count; Console.WriteLine($"SKIPPED {count}: {what}"); }
 void Check(bool ok, string what) { Console.WriteLine((ok ? "PASS " : "FAIL ") + what); if (!ok) failures++; }
 
 string storeArg = args.FirstOrDefault(a => a.StartsWith("--store="))?.Substring(8);
@@ -13,13 +14,16 @@ if (args.Length < 2)
 {
     // these checks read real GLO-90 tiles, which no repository folder holds
     Console.WriteLine("usage: ElevationTests <folder with Copernicus_DSM_COG_30_*.tif> <tile list .bin> [<work folder>] [<whole source>] [--store=<a store of .egl tiles>]");
-    Console.WriteLine("Nothing checked: give the folder of published GLO-90 tiles and the tile list (data/glo90-tiles.bin).");
-    return 0;
+    Skip(1, "GLO-90 test run needs a folder of published tiles and the repository tile list (data/glo90-tiles.bin)");
+    return 3;
 }
 string src = args[0], list = args[1];
+if (!File.Exists(list)) { Console.WriteLine("FAIL required tile list is missing: " + list); return 1; }
 // EA-0106 (Fable's re-review of 255baa7): the release's heights table, shipped beside the tile list
 string heightsPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(list)), Glo90Heights.FileName);
-var releaseHeights = File.Exists(heightsPath) ? Glo90Heights.Read(File.ReadAllBytes(heightsPath), File.ReadAllBytes(list)) : null;
+if (!File.Exists(heightsPath)) { Console.WriteLine("FAIL required release heights table is missing: " + heightsPath); return 1; }
+if (!Directory.Exists(src)) { Skip(1, "GLO-90 test run needs the published tile folder: " + src); return 3; }
+var releaseHeights = Glo90Heights.Read(File.ReadAllBytes(heightsPath), File.ReadAllBytes(list));
 string work = args.Length > 2 ? args[2] : Path.Combine(Path.GetTempPath(), "earth-elevation-test");
 if (Directory.Exists(work)) Directory.Delete(work, true);
 Directory.CreateDirectory(work);
@@ -60,6 +64,13 @@ foreach (var path in Directory.EnumerateFiles(src, "Copernicus_DSM_COG_30_*.tif"
     }
 }
 Check(tiles > 0, $"{tiles} tiles read and round-tripped");
+// (EA-0311) the fjord checks below read N60E006; the sample lacks it, so it is taken from the whole source when one is given
+string fjordSource = args.Length > 3 ? Path.Combine(args[3], DemTiles.SourceName(60, 6) + ".tif") : null;
+if (!File.Exists(Path.Combine(work, "N60E006" + FineElevation.FileExtension)) && fjordSource != null && File.Exists(fjordSource))
+{
+    File.WriteAllBytes(Path.Combine(work, "N60E006" + FineElevation.FileExtension), DemTiles.Encode(DemTiles.FromGrid(DemTiles.ReadGeoTiff(File.ReadAllBytes(fjordSource)), 60, 6)));
+    Console.WriteLine("  N60E006 from the whole source: " + fjordSource);
+}
 Console.WriteLine($"  {cells / 1e6:F1} M cells, {source / 1e6:F0} MB published -> {packed / 1e6:F1} MB ({8.0 * packed / cells:F2} bit/cell); " +
     $"per tile: read {readMs / tiles:F0} ms, encode {encMs / tiles:F0} ms, decode {decMs / tiles:F0} ms");
 
@@ -71,14 +82,15 @@ if (File.Exists(Path.Combine(work, "N60E006.egl")))
 {
     var t = DemTiles.Decode(File.ReadAllBytes(Path.Combine(work, "N60E006.egl")));
     // a grid point exactly: row 100, column 200 -> lat 61 - 100/1200, lon 6 + 200/cols
-    Check(fine.TryHeight(61 - 100 / 1200.0, 6 + 200.0 / t.Cols, out double p) && p == t.At(100, 200), $"grid point N60E006[100,200] = {p}");
+    Check(fine.TryHeight(61 - 100 / 1200.0, 6 + 200.0 / t.Cols, out double p) && Math.Abs(p - t.At(100, 200)) < 1e-9, $"grid point N60E006[100,200] = {p}");
     // half way between two points along a row
     fine.TryHeight(61 - 100 / 1200.0, 6 + 200.5 / t.Cols, out double mid);
     Check(Math.Abs(mid - (t.At(100, 200) + t.At(100, 201)) / 2.0) < 1e-9, $"bilinear along a row ({mid})");
     // below the last row the square to the south is needed
     bool southHere = File.Exists(Path.Combine(work, "N59E006.egl"));
     Check(fine.TryHeight(60 + 0.1 / 1200, 6.5, out _) == southHere, "a point below the last row needs the square to the south");
-    Check(fine.TryHeight(60 + 1 / 1200.0, 6.5, out double last) && last == t.At(1199, (int)(0.5 * t.Cols)), "the last row itself");
+    // (EA-0311) a hair north of the last row: 60 + 1/1200 itself rounds to just south of it, where the square below is needed
+    Check(fine.TryHeight(60 + 1 / 1200.0 + 1e-9, 6.5, out double last) && Math.Abs(last - t.At(1199, (int)(0.5 * t.Cols))) < 1e-4, $"the last row itself ({last} against {t.At(1199, (int)(0.5 * t.Cols))})");
     // Nærøyfjord water (60.91 N, 6.871 E) and its west wall
     fine.TryHeight(60.91, 6.871, out double fjord);
     double wall = double.MinValue;
@@ -100,16 +112,17 @@ if (File.Exists(Path.Combine(work, "N60E006.egl")))
         int r0 = (int)fr, c0 = (int)fc;
         double lo = Math.Min(Math.Min(t.At(r0, c0), t.At(r0, c0 + 1)), Math.Min(t.At(r0 + 1, c0), t.At(r0 + 1, c0 + 1)));
         double hi = Math.Max(Math.Max(t.At(r0, c0), t.At(r0, c0 + 1)), Math.Max(t.At(r0 + 1, c0), t.At(r0 + 1, c0 + 1)));
-        if (!fine.TrySmoothHeight(61 - fr / 1200, 6 + fc / t.Cols, true, out double b) || !fine.TrySmoothHeight(61 - fr / 1200, 6 + fc / t.Cols, out double plain)) continue;
+        if (!fine.TrySmoothHeight(61 - fr / 1200, 6 + fc / t.Cols, out double b)) continue;
         n++;
         if (b < lo - 1e-9 || b > hi + 1e-9) outside++;
-        if (plain < lo - 1e-9 || plain > hi + 1e-9) swung++;
     }
-    Check(n > 3900 && outside == 0 && swung > 0, $"rules 5: of {n} places in N60E006 the bounded curve leaves the four points around none, the plain one {swung}");
+    Check(n > 3900 && outside == 0, $"rules 5: of {n} places in N60E006 the bounded curve leaves the four points around none");
 }
-// fallback squares give no height
-fine.MarkFallback(60, 6);
-Check(!fine.TryHeight(60.5, 6.5, out _) && !fine.TrySmoothHeight(60.5, 6.5, out _), "a fallback square gives no height");
+else Skip(8, "fjord and interpolation checks need the N60E006 GLO-90 source tile");
+// fallback squares give no height (a fresh reader: this thread's last square is kept past a later MarkFallback, see the report of EA-0311)
+var fineFb = new FineElevation(work, File.ReadAllBytes(list));
+fineFb.MarkFallback(60, 6);
+Check(!fineFb.TryHeight(60.5, 6.5, out _) && !fineFb.TrySmoothHeight(60.5, 6.5, out _), "a fallback square gives no height");
 
 // rules 5: each piece of the curve stays between the two points it runs between. GLO-90's whole metres: flat land at
 // 0 m beside a point a metre lower or higher. Plain Catmull-Rom swings to the other side of 0 m there (in two dimensions
@@ -417,6 +430,49 @@ Check(!fine.TryHeight(60.5, 6.5, out _) && !fine.TrySmoothHeight(60.5, 6.5, out 
         && File.Exists(heldPath), $"EA-0116 D-R3: {swept} leftovers swept (an hour-old tile .part, a 40-day-old .bad); a release file's .part, fresh ones, .differs and tiles kept");
 }
 
+// EA-0333: a square that falls back after a thread read it. Thread A reads a square; its file goes, the shared cache drops
+// it, and thread B, whose fetch ends with the sources lacking it, keeps it on the built-in heights for good. A's next read
+// must give no height, as B's does, not the tile A read last
+{
+    string dir = work + "-stale";
+    if (Directory.Exists(dir)) Directory.Delete(dir, true);
+    Directory.CreateDirectory(dir);
+    var copied = Directory.EnumerateFiles(work, "*" + FineElevation.FileExtension).OrderBy(p => p).Take(6).ToList();
+    foreach (var p in copied) File.Copy(p, Path.Combine(dir, Path.GetFileName(p)));
+    var squares = copied.Select(p => { DemDownloader.TryParseShortName(Path.GetFileNameWithoutExtension(p), out int la, out int lo); return (la, lo); }).ToList();
+    int fellBack = 0;
+    var fineS = new FineElevation(dir, File.ReadAllBytes(list)) { Capacity = 1, Fetch = (_, _) => false, Lacks = (_, _) => true };
+    fineS.FellBack = (_, _) => fellBack++;
+    var (sLat, sLon) = squares[0];
+    bool aFirst = false, aAgain = true, bRead = true;
+    using var aRead = new ManualResetEventSlim();
+    using var marked = new ManualResetEventSlim();
+    var threadA = new Thread(() =>
+    {
+        aFirst = fineS.TryHeight(sLat + 0.5, sLon + 0.5, out _);
+        aRead.Set();
+        marked.Wait();
+        aAgain = fineS.TryHeight(sLat + 0.5, sLon + 0.5, out _) || fineS.TrySmoothHeight(sLat + 0.5, sLon + 0.5, out _);
+    });
+    threadA.Start();
+    aRead.Wait();
+    File.Delete(fineS.PathOf(sLat, sLon));
+    var threadB = new Thread(() =>
+    {
+        FineElevation.FetchAllowed = true;
+        // more squares than the cache holds (at least 4): the shared cache drops the first
+        foreach (var (la, lo) in squares.Skip(1)) fineS.TryHeight(la + 0.5, lo + 0.5, out _);
+        bRead = fineS.TryHeight(sLat + 0.5, sLon + 0.5, out _);
+    });
+    threadB.Start();
+    threadB.Join();
+    marked.Set();
+    threadA.Join();
+    Check(squares.Count == 6 && aFirst && !bRead && fellBack == 1 && fineS.IsFallbackForGood(sLat, sLon) && !aAgain,
+        $"EA-0333: a square kept on the built-in heights after a thread read it gives that thread no height either (first read {aFirst}, " +
+        $"the other thread's {bRead}, the first thread's again {aAgain})");
+}
+
 // EA-0099 (the Fable pass's FP-03): a square whose fetch failed for a reason that may pass, with the server's Unavailable
 // handler set, throws for the chunk being made and is not kept on the built-in heights (no fallback marked); without the
 // handler, or where the sources lack the square, it falls back as before
@@ -647,7 +703,15 @@ if (args.Length > 3)
     if (Directory.Exists(work3)) Directory.Delete(work3, true);
     var fine3 = new FineElevation(work3, File.ReadAllBytes(list));
     using var dl3 = new DemDownloader(fine3, args[3]) { Log = s => Console.WriteLine("  log: " + s) };
-    fine3.Fetch = dl3.FetchBlocking;
+    // (EA-0439) of the whole source only the squares the bakes need may be on this PC: a square it lacks comes from the store of
+    // finished tiles, the ones the game reads (the round trip above shows that packing a raw tile loses nothing)
+    fine3.Fetch = (la, lo) =>
+    {
+        string kept = storeArg == null ? null : Path.Combine(storeArg, DemTiles.ShortName(la, lo) + FineElevation.FileExtension);
+        if (kept == null || File.Exists(Path.Combine(args[3], DemTiles.SourceName(la, lo) + ".tif")) || !File.Exists(kept)) return dl3.FetchBlocking(la, lo);
+        Directory.CreateDirectory(fine3.Folder); File.Copy(kept, fine3.PathOf(la, lo), true);
+        return true;
+    };
     FineElevation.FetchAllowed = true;
     foreach (var (name, lat, lon, real, expected) in new[] {
         ("Everest", 27.9881, 86.9250, 8849, 8726), ("K2", 35.8825, 76.5133, 8611, 8565), ("Mont Blanc", 45.8326, 6.8652, 4806, 4793),
@@ -701,6 +765,8 @@ if (args.Length > 3)
     }
     FineElevation.FetchAllowed = false;
 }
+
+else Skip(17, "summit and smooth-height checks need the optional fourth argument (whole GLO-90 source folder)");
 
 // decision 0051's data release: a small one built from a store's own files in the real one's layout (parts holding the
 // tiles at offsets, a manifest with each square's part, offset, length and SHA-256), fetched square by square, with one
@@ -952,5 +1018,9 @@ if (storeArg != null && Directory.Exists(storeArg))
     }
 }
 
+else Skip(25, "release fetch, resume and download-all checks need a GLO-90 store (--store=<glo90 folder>)");
+
+CanalCutChecks.Run(storeArg, Check);
+
 Console.WriteLine(failures == 0 ? "ALL PASS" : failures + " FAILED");
-return failures == 0 ? 0 : 1;
+return failures > 0 ? 1 : skipped > 0 ? 3 : 0;

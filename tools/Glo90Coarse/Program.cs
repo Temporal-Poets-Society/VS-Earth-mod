@@ -7,7 +7,7 @@ using System.Text.Json;
 using EarthMap.Core;
 using Glo90Coarse;
 
-// Copernicus GLO-90 averaged to a coarse grid for Earth's offline default heights (src/Core/CoarseElevation.cs).
+// Copernicus GLO-90 averaged to a coarse grid for Earth's offline default heights (src/Elevation/Core/CoarseElevation.cs).
 //   Glo90Coarse measure <tif folder> <every Nth tile> <out.json>
 //       sizes of candidate grids, height steps and roughness layers on a sample of tiles
 //   Glo90Coarse build <tif folder> <work folder> [--rows 150] [--rough-rows 75] [--steps -512:1,256:2,1024:4,2560:8]

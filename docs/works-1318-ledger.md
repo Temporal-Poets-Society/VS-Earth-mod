@@ -30,7 +30,7 @@ Written by `tools/works_ledger.py` from its entries and the files the mod ships;
 - **What Earth does:** LAND|CANAL areas: the water mask's river water inside each canal's corridor is land; lake water a canal passes through stays (the Kiel Canal's lakes). The Nieuwe Waterweg is kept (table B).
 - **Source and licence:** OpenStreetMap (ODbL; Overpass 12 November 2026, QLever 13 November), cut to the GLO-90 water mask.
 - **Confidence:** high for the 29 named canals; smaller canals the mask draws as river stay (not in the list)
-- **Rules:** `Works1318` 2 and later (the Corinth, White Sea-Baltic and Ismailia canals from 4); new worlds only
+- **Rules:** `Works1318` 2 and later (the Corinth, White Sea-Baltic and Ismailia canals from 4); `CanalCutRules` 1 fills the deepest cuts (Corinth, Danube-Black Sea, Albert, Kiel); new worlds only
 - **Decision:** 0069 rule 6, 0064
 
 ### The Suez and Panama canals, the Bitter Lakes, Lake Timsah and Gatun Lake

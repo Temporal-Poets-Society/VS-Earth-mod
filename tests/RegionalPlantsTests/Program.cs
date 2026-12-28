@@ -1,5 +1,5 @@
 using EarthMap.Core;
-using System.Diagnostics;
+using EarthMap.Tests;
 using System.Text.Json;
 using static EarthMap.Core.RegionalPlantCatalog;
 
@@ -34,6 +34,26 @@ var firstCode = file.Rules[0].Codes[0];
 Throws(() => new RegionalPlantCatalog(rulesJson.Replace("\"codes\":[\"" + file.Rules[1].Codes[0] + "\"", "\"codes\":[\"" + firstCode + "\""), geography, providers), "Conflicting code rejected");
 Throws(() => new BotanicalRegions("{\"version\":2,\"regions\":[]}"), "Unsupported boundaries rejected");
 
+// ---------------------------------------------------------------- the game's reeds (ReedChecks.cs)
+passed += ReedChecks.Run(root, geography);
+// ---------------------------------------------------------------- plants of poor ground (EA-0357): the game's own limits of fertility in
+// its plant files, and the fertility of its soils
+bool WantsPoor(float limit, string code = "game:flower-heather-free") => PoorGround.Wants(limit, code);
+Check(WantsPoor(.4f) && WantsPoor(.5f, "game:fruitingbush-wild-blueberry-free") && !WantsPoor(.55f) && !WantsPoor(1), "heather (0.4) and bilberry (0.5) want poor ground, others none");
+Check(!WantsPoor(.4f, "game:flower-horsetail-free") && PoorGround.MeantBy(.4f), "horsetail loses its limit of climate, but grows on any soil");
+foreach (string poor in new[] { "floralzonesmediterraneanregion:flower-ulexeuropaeus-free", "floralzonescircumborealregion:fern-cetrariaislandica" })
+{
+    Check(PoorGround.Wants(1, poor, 2) && !PoorGround.Wants(1, poor, 1) && !PoorGround.Wants(1, poor), "EA-0489: " + poor + " wants poor ground under plant limit rules 2, and grows anywhere in worlds made before");
+    Check(all.Inventory.Any(e => e.Codes.Contains(poor)), "EA-0489: " + poor + " is a plant of the catalogue, by this very code");
+}
+var soilSites = SoilSiteGrid.Read(File.ReadAllBytes(Path.Combine(root, "assets", "earth", "config", "soil-site.bin")));
+foreach (var (place, lat, lon, sour) in new[] { ("Galicia", 43.0, -8.5, true), ("the Campine", 51.2, 5.3, true), ("the Veluwe", 52.2, 5.8, true), ("Wales", 52.6, -3.8, true), ("Norway's heaths", 61.3, 8.8, true),
+    ("Flanders' plain", 51.05, 3.45, false), ("the Lee valley", 51.61, -.035, false), ("south of Paris", 47.5, 2.0, false), ("the Kentish chalk", 51.2, .7, false), ("Ukraine's black earth", 48.0, 35.0, false) })
+    Check(PoorGround.Sour(soilSites.Value(SoilSiteGrid.Ph, lat, lon)) == sour, $"EA-0489: {place} has {(sour ? "sour" : "no sour")} soil (pH {soilSites.Value(SoilSiteGrid.Ph, lat, lon):0.0})");
+Check(!PoorGround.Sour(double.NaN) && !PoorGround.Sour(0) && !PoorGround.SourWillDo("game:flower-heather-free") && PoorGround.SourWillDo("floralzonesmediterraneanregion:flower-ulexeuropaeus-free"), "EA-0489: no pH is not sour, and heather asks the soil block alone, as in worlds made before");
+Check(!PoorGround.Wants(1, "floralzonescircumborealregion:flower-trifoliumpratense-free", 2) && PoorGround.Wants(.4f, "game:flower-heather-free", 2) && RegionalPlantCatalog.LimitRulesVersion == 2, "EA-0489: red clover grows on any soil, and heather asks as before");
+Check(new[] { 200, 250, 300 }.All(PoorGround.TooRich) && !new[] { 0, 50, 100, 120, 150 }.Any(PoorGround.TooRich), "medium soil and better is too good for them, low soil, forest floor, peat and sand are not");
+
 // ---------------------------------------------------------------- inventory coverage
 var inventory = all.Inventory;
 int species = inventory.Count(e => e.Basis == "species"), packRegion = inventory.Count(e => e.Basis == "packRegion"), climate = inventory.Count(e => e.Basis == "climateOnly");
@@ -56,6 +76,16 @@ foreach (var r in all.Rules)
     Check(r.Basis != "species" || (r.TaxonIds.Length > 0 && r.Taxa.Length > 0), r.Id + " species rule has a WCVP taxon");
 }
 Check(inventory.Where(e => e.Provider.EndsWith("cosmopolitanregion")).All(e => e.Basis != "packRegion"), "Cosmopolitan pack has no pack-region fallback");
+
+// ---------------------------------------------------------------- forest limits set right by hand (EA-0348)
+string Forest(string token) => all.Rules.Single(r => r.Codes[0].Contains(token)).Forest;
+foreach (string token in new[] { "solanumellipticum", "eucalyptussocialis" }) Check(Forest(token) == RegionalPlantCatalog.Rule.OpenLand, token + " needs no trees round it");
+foreach (string token in new[] { "cycasrevoluta" }) Check(Forest(token) == RegionalPlantCatalog.Rule.ClosedForest, token + " stands in any forest");
+Check(all.Rules.Count(r => r.Forest != null) == 3 && all.Rules.All(r => (r.Forest == null) == (r.ForestWhy == null)), "three plants, each with its reason");
+string bushTomato = all.Rules.Single(r => r.Id.EndsWith("/solanumellipticum")).Codes[0], other = all.Rules.First(r => r.Forest == null && !r.ClimateOnly).Codes[0];
+Check(Gate(new[] { bushTomato }, out _).Forest(RegionalPlantCatalog.Rule.OpenLand) && !Gate(new[] { bushTomato, other }, out _).Forest(RegionalPlantCatalog.Rule.OpenLand), "a patch is freed only when each of its plants is");
+foreach (string wrong in new[] { "\"forest\":\"sparse\",\"forestWhy\"", "\"forest\":\"open\",\"why\"" })
+    Throws(() => new RegionalPlantCatalog(rulesJson.Replace("\"forest\":\"open\",\"forestWhy\"", wrong), geography, providers), "an unknown forest, or one without its reason, is refused");
 
 // ---------------------------------------------------------------- native ranges
 (double, double) capeTown = (-33.9, 18.4), santiago = (-33.45, -70.67), losAngeles = (34.05, -118.25), sydney = (-33.87, 151.2),
@@ -119,7 +149,7 @@ Check(Gate(new[] { belladonna, maize }, out var ck) == null && ck == GateKind.Cl
 Check(all.Find(belladonna.ToUpperInvariant()) != null, "Asset codes are case-insensitive");
 var union = Gate(new[] { belladonna, flax }, out _);
 Check(union.Allows(all.RegionAt(capeTown.Item1, capeTown.Item2, false)) && union.Allows(all.RegionAt(wellington.Item1, wellington.Item2, false)), "Multi-species patch uses the union of ranges");
-Check(!new PlantGate(geography.EmptySet(), false, Array.Empty<Rule>()).Allows(-1) && !union.Allows(-1) && !union.Allows(100000), "Outside Earth / unmapped is never allowed");
+Check(!new PlantGate(Array.Empty<PlantRange>(), false, Array.Empty<Rule>()).Allows(-1) && !union.Allows(-1) && !union.Allows(100000), "Outside Earth / unmapped is never allowed");
 
 // ---------------------------------------------------------------- geography parity with the tree catalogue
 var trees = new BotanicalRegions(regionsJson);
@@ -153,15 +183,33 @@ while (landPoints.Count < 20000)
 }
 var gates = all.Rules.Where(r => !r.ClimateOnly).Select(r => Gate(r.Codes, out _)).ToArray();
 var landArray = landPoints.ToArray();
-Bench.Lookup(all, gates, landArray, 5000, false); // warm-up (JIT)
-var (coldMicros, allocated) = Bench.Lookup(all, gates, landArray, 200000, false);
-Check(allocated == 0, $"Uncached lookup allocates {allocated} bytes");
-Check(coldMicros < 2.0, $"Uncached land lookup {coldMicros:F3} µs (budget 2 µs)");
+// The limits are in steps of Measure's reference, timed in turn with the lookups, not in time: a busy PC slows both alike.
+// Seen in 32 runs on 23 December 2026, half of them on a busy PC: land 16-28, shore 60-99, sea 809-1253, open water 562-879,
+// gate 0.53-0.77. Twice the least is well over each limit: a lookup that does two places in place of one fails. A second
+// lookup at the same place costs only 1.3 to 1.5 times as much (all of it is in the cache by then) and can pass.
+const double LandSteps = 28, ShoreSteps = 100, SeaLandSteps = 1450, SeaWaterSteps = 1000, GateSteps = 0.9;
+// (few places, asked again and again: their outlines stay in the processor's cache, whose size differs from core to core)
+const int Few = 400;
+int keep = 0;
+(double Steps, double Micros, long Bytes) Lookup((double, double)[] points, int count, bool water, double limit)
+{
+    var few = points[..Few];
+    var (steps, micros) = Measure.Cost(() => keep += Bench.Lookup(all, gates, few, count, water), count, limit);
+    // (the memory over every place: an allocation may need a rare one)
+    return (steps, micros, Measure.LeastBytes(() => keep += Bench.Lookup(all, gates, points, points.Length, water)));
+}
+var cold = Lookup(landArray, Few * 10, false, LandSteps);
+Check(cold.Bytes == 0, $"Uncached lookup allocates {cold.Bytes} bytes");
+Check(cold.Steps < LandSteps, $"Uncached land lookup {cold.Steps:F0} steps ({cold.Micros:F3} µs), limit {LandSteps}");
+// (the measure itself: one small object in 10,000 calls is found)
+object kept = null;
+Check(Measure.LeastBytes(() => { for (int i = 0; i < 10000; i++) if (i == 5000) kept = new object(); }) > 0 && kept != null, "An allocation in one of 10,000 calls is seen");
 // Hot path as used per patch attempt: gate bit test after the per-chunk region cache.
 int cachedRegion = all.RegionAt(capeTown.Item1, capeTown.Item2, false);
-Bench.Cached(gates, cachedRegion, 1000);
-var (hotNanos, hotBytes) = Bench.Cached(gates, cachedRegion, 10_000_000);
-Check(hotBytes == 0 && hotNanos < 100, $"Cached gate test {hotNanos:F1} ns, {hotBytes} bytes");
+void Gates() => keep += Bench.Cached(gates, cachedRegion, 1_000_000);
+var hot = Measure.Cost(Gates, 1_000_000, GateSteps);
+long hotBytes = Measure.LeastBytes(Gates);
+Check(hotBytes == 0 && hot.Steps < GateSteps, $"Cached gate test {hot.Steps:F2} steps ({hot.Micros * 1000:F1} ns), limit {GateSteps}, {hotBytes} bytes");
 var seaPoints = new List<(double, double)>();
 while (seaPoints.Count < 2000)
 {
@@ -183,17 +231,15 @@ while (shore.Count < 2000)
     }
 }
 var shoreArray = shore.ToArray();
-Bench.Lookup(all, gates, shoreArray, 200, false);
-var (shoreMicros, shoreBytes) = Bench.Lookup(all, gates, shoreArray, 20000, false);
-Check(shoreBytes == 0 && shoreMicros < 5, $"Shore lookup {shoreMicros:F2} µs, {shoreBytes} bytes");
-Bench.Lookup(all, gates, seaArray, 200, false);
-var (seaLandMicros, _) = Bench.Lookup(all, gates, seaArray, 20000, false);
-Check(seaLandMicros < 5, $"Open-sea land lookup {seaLandMicros:F2} µs");
-Bench.Lookup(all, gates, seaArray, 200, true);
-var (seaMicros, seaBytes) = Bench.Lookup(all, gates, seaArray, seaArray.Length, true);
+var shoreCost = Lookup(shoreArray, Few * 4, false, ShoreSteps);
+Check(shoreCost.Bytes == 0 && shoreCost.Steps < ShoreSteps, $"Shore lookup {shoreCost.Steps:F0} steps ({shoreCost.Micros:F2} µs), limit {ShoreSteps}, {shoreCost.Bytes} bytes");
+var seaLand = Lookup(seaArray, Few, false, SeaLandSteps);
+Check(seaLand.Bytes == 0 && seaLand.Steps < SeaLandSteps, $"Open-sea land lookup {seaLand.Steps:F0} steps ({seaLand.Micros:F2} µs), limit {SeaLandSteps}, {seaLand.Bytes} bytes");
+var sea = Lookup(seaArray, Few, true, SeaWaterSteps);
 int nearHits = seaArray.Count(p => all.RegionAt(p.Item1, p.Item2, true) >= 0);
-Check(seaBytes == 0, $"Open-water lookup allocates {seaBytes} bytes");
-Check(seaMicros < 200, $"Open-water lookup {seaMicros:F1} µs per chunk");
+Check(sea.Bytes == 0, $"Open-water lookup allocates {sea.Bytes} bytes");
+Check(sea.Steps < SeaWaterSteps, $"Open-water lookup {sea.Steps:F0} steps ({sea.Micros:F1} µs) per chunk, limit {SeaWaterSteps}");
+GC.KeepAlive(keep);
 
 // ---------------------------------------------------------------- thread safety
 int capeRegion = all.RegionAt(capeTown.Item1, capeTown.Item2, false);
@@ -209,38 +255,28 @@ passed++;
 Console.WriteLine($"PASS {passed} regional plant checks.");
 Console.WriteLine($"Coverage: {inventory.Count} pack patches; by species range {species} ({100.0 * species / inventory.Count:F1}%), by pack region {packRegion} ({100.0 * packRegion / inventory.Count:F1}%), climate-only {climate} ({100.0 * climate / inventory.Count:F1}%; {inventory.Count(e => e.Basis == "climateOnly" && e.File == "crop.json")} wild crops), unmapped 0.");
 Console.WriteLine($"Rules {all.Rules.Count}; region parity with BotanicalRegions on {samples} random points ({land} on land): {mismatches} differences.");
-Console.WriteLine($"Perf: uncached land lookup + gate {coldMicros:F3} µs (shore points {shoreMicros:F2} µs, open sea {seaLandMicros:F2} µs), cached gate test {hotNanos:F1} ns, " +
-    $"aquatic nearest-country lookup in open water {seaMicros:F1} µs ({nearHits}/{seaPoints.Count} sea points within {WaterSearchDegrees}°); 0 bytes allocated.");
+Console.WriteLine($"Perf: uncached land lookup + gate {cold.Steps:F0} steps, {cold.Micros:F3} µs (shore points {shoreCost.Steps:F0}, {shoreCost.Micros:F2} µs; open sea {seaLand.Steps:F0}, {seaLand.Micros:F2} µs), cached gate test {hot.Steps:F2}, {hot.Micros * 1000:F1} ns, " +
+    $"aquatic nearest-country lookup in open water {sea.Steps:F0}, {sea.Micros:F1} µs ({nearHits}/{seaPoints.Count} sea points within {WaterSearchDegrees}°); 0 bytes allocated.");
 
 static class Bench
 {
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
-    public static (double Micros, long Bytes) Lookup(RegionalPlantCatalog catalog, PlantGate[] gates, (double, double)[] points, int count, bool water)
+    public static int Lookup(RegionalPlantCatalog catalog, PlantGate[] gates, (double, double)[] points, int count, bool water)
     {
         int allowed = 0;
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        long start = Stopwatch.GetTimestamp();
         for (int i = 0; i < count; i++)
         {
             var p = points[i % points.Length];
             if (gates[i % gates.Length].Allows(catalog.RegionAt(p.Item1, p.Item2, water))) allowed++;
         }
-        long ticks = Stopwatch.GetTimestamp() - start;
-        long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
-        GC.KeepAlive(allowed);
-        return (ticks * 1e6 / Stopwatch.Frequency / count, bytes);
+        return allowed;
     }
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
-    public static (double Nanos, long Bytes) Cached(PlantGate[] gates, int region, int count)
+    public static int Cached(PlantGate[] gates, int region, int count)
     {
         int allowed = 0;
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        long start = Stopwatch.GetTimestamp();
         for (int i = 0; i < count; i++) if (gates[i % gates.Length].Allows(region)) allowed++;
-        long ticks = Stopwatch.GetTimestamp() - start;
-        long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
-        GC.KeepAlive(allowed);
-        return (ticks * 1e9 / Stopwatch.Frequency / count, bytes);
+        return allowed;
     }
 }

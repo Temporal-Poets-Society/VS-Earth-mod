@@ -99,7 +99,7 @@ Check(!W(10, 10, 1.2, 0.3, 1).Wet && Math.Abs(W(10, 10, 1.2, 0.3, 1).Depth - 0.2
 Check(wt.At(new WaterTable.Column { Elevation = 80, Base = 80, Water = true, WaterSurface = 92, Wetland = 1 }).Depth == -12, "open water ignores the wetland");
 
 // block placement
-var lin = new GroundColumns.DepthCurve(1, double.PositiveInfinity);
+var lin = new DepthCurve(1, double.PositiveInfinity);
 Check(WaterTable.BlockY(valley, 120, 0.25, double.NaN, -1) == 120, "a table 0.25 m down saturates the top block");
 Check(WaterTable.BlockY(tillHill, 150, 15.25, 109, -1) == 135, "15.25 blocks down");
 Check(WaterTable.BlockY(tillHill, 150, 60, 120, -1) == 120, "never below the drainage surface outside deserts");
@@ -107,10 +107,10 @@ Check(WaterTable.BlockY(aridHill, 150, 60, 120, -1) == 90, "deserts may lie belo
 Check(WaterTable.BlockY(lake, 100, 0, 0, 111) == 111, "open water: the water's top block");
 
 // ------------------------------------------------------------------ 4. the column's layers place the table
-var col = new GroundColumns.Column();
+var col = new GroundColumn();
 // topsoil 1 m in 1 block, till to 3.5 m (kept one block more), gravel to 40 m, sandstone to 200 m, basement below
 col.Add(0, 1, 1, true); col.Add(1, 2, 3.5, true); col.Add(2, 6, 40, true); col.Add(3, 25, 200, true); col.Add(4, int.MaxValue, double.PositiveInfinity, true);
-var curve = GroundColumns.DepthCurve.Fit(9.7, 4000, 114);
+var curve = DepthCurve.Fit(9.7, 4000, 114);
 string[] names = { "topsoil", "till-grey", "gravel", "sandstone", "granite" };
 Check(Math.Abs(WaterTable.BlocksAt(col, 0.5, curve) - 0.5) < 1e-9, "0.5 m is half the topsoil block");
 Check(Math.Abs(WaterTable.BlocksAt(col, 21.75, curve) - 4) < 1e-9, "half-way down the gravel is its middle block");
@@ -292,7 +292,7 @@ Check(hex == "0A-02-18-00-18-02", "rating 0 fresh encodes as " + hex + " (a smoo
 
 // ------------------------------------------------------------------ 9. the mapped wetlands Earth ships (GLWD v2)
 var wetFile = ReadAsset(WetlandGrid.Asset);
-if (wetFile == null) Console.WriteLine("(no wetland grid in the repo: skipped)");
+if (wetFile == null) Check(false, "required wetland grid is missing: " + Path.Combine(root, "assets", WetlandGrid.Asset.Replace(':', '/')));
 else
 {
     var wgrid = WetlandGrid.Read(wetFile);
@@ -324,11 +324,11 @@ else
 // ------------------------------------------------------------------ 10. real ground columns (the rules and whatever ground tiles the repo holds offline)
 var model = GroundColumns.Load(groundJson, ReadAsset, curve, 1234);
 foreach (string m in model.Materials) Check(wt.HasMaterial(m), "model material '" + m + "' has a class");
-var real = new GroundColumns.Column();
+var real = new GroundColumn();
 foreach (var (lat, lon) in new[] { (56.95, 24.10), (57.13, 24.20), (56.65, 23.72), (61.5, 25.5) })
 {
     var s = model.At(lat, lon);
-    model.Build(s, GroundColumns.Surface.Land, real);
+    model.Build(s, GroundSurface.Land, real);
     wt.TopOf(real, model.Materials, out double k, out double pt);
     var tab = wt.At(new WaterTable.Column { Elevation = 30, Base = 20, Aridity = 1.2, TopK = k, PerchedTop = pt });
     Console.WriteLine($"{F(lat)} {F(lon)}: {model.Describe(real)}\n  top 10 m k {F(k)}, tight layer {(double.IsNaN(pt) ? "none" : F(pt) + " m")}; 10 m above the base: {wt.Describe(tab)}");

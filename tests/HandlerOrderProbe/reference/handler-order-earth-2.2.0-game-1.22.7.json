@@ -1,0 +1,3082 @@
+{
+  "signedMethodMappings": [{ "from": "EarthMap.EarthTrees.LoadedTreesPostfix", "to": "EarthMap.PatchVanilla.LoadedTreesPostfix", "target": "Vintagestory.ServerMods.WgenTreeSupplier.LoadTrees()", "kind": "postfixes", "owner": "earth", "priority": 400, "index": 0, "ruler": "SU-0013 V-R-Trees" }],
+  "probe": "tests/HandlerOrderProbe 1",
+  "game": "1.22.7",
+  "worldType": "standard",
+  "playStyle": "earth",
+  "mods": [
+    {
+      "id": "creative",
+      "version": "1.22.7",
+      "file": "VSCreativeMod.dll"
+    },
+    {
+      "id": "cylinderworld",
+      "version": "1.1.2",
+      "file": "cylinderworld-1.1.2.zip"
+    },
+    {
+      "id": "earth",
+      "version": "2.2.0",
+      "file": "earth"
+    },
+    {
+      "id": "earthhandlerorderprobe",
+      "version": "0.0.1",
+      "file": "earthhandlerorderprobe.zip"
+    },
+    {
+      "id": "game",
+      "version": "1.22.7",
+      "file": "VSEssentials.dll"
+    },
+    {
+      "id": "hydrology",
+      "version": "0.6.2",
+      "file": "hydrology-0.6.2.zip"
+    },
+    {
+      "id": "survival",
+      "version": "1.22.7",
+      "file": "VSSurvivalMod.dll"
+    }
+  ],
+  "modSystems": [
+    {
+      "order": -0.05,
+      "type": "EarthMap.EarthVerticalBootstrap",
+      "mod": "earth"
+    },
+    {
+      "order": 0,
+      "type": "Vintagestory.ServerMods.Core",
+      "mod": "game"
+    },
+    {
+      "order": 0,
+      "type": "Vintagestory.ServerMods.GenTerra",
+      "mod": "game"
+    },
+    {
+      "order": 0,
+      "type": "Vintagestory.ServerMods.GenSnowLayer",
+      "mod": "game"
+    },
+    {
+      "order": 0,
+      "type": "Vintagestory.GameContent.EntityPartitioning",
+      "mod": "game"
+    },
+    {
+      "order": 0,
+      "type": "Vintagestory.GameContent.ErrorReporter",
+      "mod": "game"
+    },
+    {
+      "order": 0,
+      "type": "Vintagestory.GameContent.ModSystemControlPoints",
+      "mod": "survival"
+    },
+    {
+      "order": 0,
+      "type": "EarthMap.PackedAssets",
+      "mod": "earth"
+    },
+    {
+      "order": 0.001,
+      "type": "Vintagestory.ServerMods.Core",
+      "mod": "creative"
+    },
+    {
+      "order": 0.001,
+      "type": "Vintagestory.GameContent.SurvivalCoreSystem",
+      "mod": "survival"
+    },
+    {
+      "order": 0.01,
+      "type": "Vintagestory.ServerMods.GenTerraPostProcess",
+      "mod": "game"
+    },
+    {
+      "order": 0.01,
+      "type": "CylinderWorld.CylinderWorldCore",
+      "mod": "cylinderworld"
+    },
+    {
+      "order": 0.04,
+      "type": "Vintagestory.ServerMods.ModCompatiblityUtil",
+      "mod": "game"
+    },
+    {
+      "order": 0.05,
+      "type": "Vintagestory.ServerMods.NoObf.ModJsonPatchLoader",
+      "mod": "game"
+    },
+    {
+      "order": 0.05,
+      "type": "EarthMap.EarthMapSystem",
+      "mod": "earth"
+    },
+    {
+      "order": 0.06,
+      "type": "EarthMap.EarthElevationSystem",
+      "mod": "earth"
+    },
+    {
+      "order": 0.06,
+      "type": "EarthMap.EarthFaunaSystem",
+      "mod": "earth"
+    },
+    {
+      "order": 0.06,
+      "type": "EarthMap.EarthWeather",
+      "mod": "earth"
+    },
+    {
+      "order": 0.069,
+      "type": "EarthMap.EarthPlacement",
+      "mod": "earth"
+    },
+    {
+      "order": 0.07,
+      "type": "EarthMap.EarthPlants",
+      "mod": "earth"
+    },
+    {
+      "order": 0.07,
+      "type": "EarthMap.EarthThunder",
+      "mod": "earth"
+    },
+    {
+      "order": 0.09,
+      "type": "CylinderWorld.EarthPolarSystem",
+      "mod": "cylinderworld"
+    },
+    {
+      "order": 0.1,
+      "type": "FluffyClouds.FluffyCloudsModSystem",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.Systems.ModSystemTfEditFromAttributes",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.Essentials.PathfindSystem",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.Essentials.PathFindDebug",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.Essentials.PathfindingAsync",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.ServerMods.JsonExport",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.ServerMods.ModBasicBlocksLoader",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.ServerMods.GenMaps",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.ServerMods.GenRockStrataNew",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.ServerMods.GenHotSprings",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.ServerMods.GenCreatures",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.ServerMods.ModSystemWorldGenStructures",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemItemRendererOptimizer",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.AiRuntimeConfig",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemSyncHarvestableDropsToClient",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemEmotes",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.LeafBlockDecay",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.POIRegistry",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.RoomRegistry",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.WeatherSystemCommands",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.WeatherSystemServer",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.SystemRemotePlayerTracking",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.WorldMapManager",
+      "mod": "game"
+    },
+    {
+      "order": 0.1,
+      "type": "CylinderWorld.PolarExposureSystem",
+      "mod": "cylinderworld"
+    },
+    {
+      "order": 0.1,
+      "type": "CylinderWorld.SeaIceSystem",
+      "mod": "cylinderworld"
+    },
+    {
+      "order": 0.1,
+      "type": "CylinderWorld.SeamBlocks",
+      "mod": "cylinderworld"
+    },
+    {
+      "order": 0.1,
+      "type": "CylinderWorld.SeamEntities",
+      "mod": "cylinderworld"
+    },
+    {
+      "order": 0.1,
+      "type": "CylinderWorld.SeamWeatherSync",
+      "mod": "cylinderworld"
+    },
+    {
+      "order": 0.1,
+      "type": "CylinderWorld.SeamRainPatch",
+      "mod": "cylinderworld"
+    },
+    {
+      "order": 0.1,
+      "type": "CylinderWorld.SeamWrapSystem",
+      "mod": "cylinderworld"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.ServerMods.WorldEdit.WorldEdit",
+      "mod": "creative"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.Systems.StoryLockableDoor",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.Client.NoObf.StoryGenFailedSystem",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.ServerMods.UpgradeTasks",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.ServerMods.ChiselBlockBulkSetMaterial",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.ServerMods.ModSystemDetailModeSync",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.ServerMods.NpcControl",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.ServerMods.ModSystemTiledDungeons",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemExplosionAffectedStability",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.MyceliumSystem",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModsystemButterflySpawnCondsExtra",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemFishInstaFlee",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemCatchCreature",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.FishingSupportModSystem",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemGliding",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemSnowShoveling",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemSubTongsDurability",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemSwoopDev",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.Timeswitch",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ClutterBookshelfUtil",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ScreenshakeToClientModSystem",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemResoArchiveCommands",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.StoryStructuresSpawnConditions",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemNPCHairStyling",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemSkinnableAdditions",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemVillagerDebug",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemAuction",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemBlockReinforcement",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.Core",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemBoatingSoundAndRatlineStamina",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.CharacterSystem",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.CustomSpawnConditions",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.VariablesModSystem",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModsystemElevator",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ActivityModSystem",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ActivityEditorSystem",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemFarming",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemCommandHandbook",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemTutorial",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.HeldItemMouseInputHandler",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemCorpseReturnTeleporter",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemNightVision",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.TobiasTeleporter",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModJournal",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.LiquidItemStackRenderer",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemStructureLocator",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModLootRandomizer",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemEntityOwnership",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemRifts",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemRiftWeather",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSleeping",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemSupportBeamPlacer",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.TeleporterManager",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModTemperature",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.SystemTemporalStability",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.TemporalStabilityEffects",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemClimateSpecificTraderTypes",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemWearableStats",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.ModSystemEditableBook",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.Mechanics.ModSystemWindTurbulence",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Vintagestory.GameContent.Mechanics.MechanicalPowerMod",
+      "mod": "survival"
+    },
+    {
+      "order": 0.1,
+      "type": "Hydrology.HydrologySystem",
+      "mod": "hydrology"
+    },
+    {
+      "order": 0.1,
+      "type": "EarthMap.EarthForestFloorSoilSystem",
+      "mod": "earth"
+    },
+    {
+      "order": 0.1,
+      "type": "EarthMap.EarthGrassWinter",
+      "mod": "earth"
+    },
+    {
+      "order": 0.1,
+      "type": "EarthMap.EarthGroundMoisture",
+      "mod": "earth"
+    },
+    {
+      "order": 0.1,
+      "type": "EarthMap.EarthOreContent",
+      "mod": "earth"
+    },
+    {
+      "order": 0.1,
+      "type": "EarthMap.SnowMeltLight",
+      "mod": "earth"
+    },
+    {
+      "order": 0.12,
+      "type": "Vintagestory.ServerMods.GenDungeons",
+      "mod": "survival"
+    },
+    {
+      "order": 0.2,
+      "type": "Vintagestory.ServerMods.GenDeposits",
+      "mod": "game"
+    },
+    {
+      "order": 0.2,
+      "type": "Vintagestory.ServerMods.NoObf.ModRegistryObjectTypeLoader",
+      "mod": "game"
+    },
+    {
+      "order": 0.2,
+      "type": "Vintagestory.GameContent.GenStoryStructures",
+      "mod": "survival"
+    },
+    {
+      "order": 0.3,
+      "type": "Vintagestory.ServerMods.LoadColorMaps",
+      "mod": "game"
+    },
+    {
+      "order": 0.3,
+      "type": "Vintagestory.ServerMods.GenCaves",
+      "mod": "game"
+    },
+    {
+      "order": 0.3,
+      "type": "Vintagestory.ServerMods.GenStructures",
+      "mod": "game"
+    },
+    {
+      "order": 0.33,
+      "type": "Vintagestory.ServerMods.WgenCommands",
+      "mod": "game"
+    },
+    {
+      "order": 0.33,
+      "type": "Vintagestory.ServerMods.WgenCommandsExt",
+      "mod": "survival"
+    },
+    {
+      "order": 0.35,
+      "type": "EarthMap.EarthGeology",
+      "mod": "earth"
+    },
+    {
+      "order": 0.36,
+      "type": "EarthMap.EarthWaterTable",
+      "mod": "earth"
+    },
+    {
+      "order": 0.399,
+      "type": "Vintagestory.ServerMods.GenDevastationLayer",
+      "mod": "survival"
+    },
+    {
+      "order": 0.4,
+      "type": "Vintagestory.ServerMods.GenBlockLayers",
+      "mod": "game"
+    },
+    {
+      "order": 0.4,
+      "type": "Vintagestory.ServerMods.GenPonds",
+      "mod": "game"
+    },
+    {
+      "order": 0.4,
+      "type": "Vintagestory.GameContent.ClothManager",
+      "mod": "game"
+    },
+    {
+      "order": 0.4,
+      "type": "Vintagestory.ServerMods.GenBlockLayersFlat",
+      "mod": "creative"
+    },
+    {
+      "order": 0.4,
+      "type": "EarthMap.EarthOres",
+      "mod": "earth"
+    },
+    {
+      "order": 0.41,
+      "type": "EarthMap.EarthDepositDepths",
+      "mod": "earth"
+    },
+    {
+      "order": 0.42,
+      "type": "EarthMap.EarthVanillaStrata",
+      "mod": "earth"
+    },
+    {
+      "order": 0.5,
+      "type": "Vintagestory.ServerMods.GenStructuresPosPass",
+      "mod": "game"
+    },
+    {
+      "order": 0.5,
+      "type": "Vintagestory.ServerMods.GenVegetationAndPatches",
+      "mod": "game"
+    },
+    {
+      "order": 0.6,
+      "type": "CylinderWorld.SeamWorldGen",
+      "mod": "cylinderworld"
+    },
+    {
+      "order": 0.6,
+      "type": "Vintagestory.GameContent.RecipeRegistrySystem",
+      "mod": "survival"
+    },
+    {
+      "order": 0.7,
+      "type": "EarthMap.EarthWorldGen",
+      "mod": "earth"
+    },
+    {
+      "order": 0.71,
+      "type": "EarthMap.EarthVolcanoes",
+      "mod": "earth"
+    },
+    {
+      "order": 0.9,
+      "type": "Vintagestory.ServerMods.GenRivulets",
+      "mod": "game"
+    },
+    {
+      "order": 0.91,
+      "type": "EarthMap.EarthSprings",
+      "mod": "earth"
+    },
+    {
+      "order": 0.92,
+      "type": "CylinderWorld.PolarRivuletGuard",
+      "mod": "cylinderworld"
+    },
+    {
+      "order": 0.95,
+      "type": "Vintagestory.ServerMods.GenLightSurvival",
+      "mod": "game"
+    },
+    {
+      "order": 0.95,
+      "type": "Vintagestory.ServerMods.GenLightCreative",
+      "mod": "creative"
+    },
+    {
+      "order": 1,
+      "type": "Vintagestory.GameContent.CollectibleBuffDebug",
+      "mod": "game"
+    },
+    {
+      "order": 1,
+      "type": "CylinderWorld.PolarTemperatureSystem",
+      "mod": "cylinderworld"
+    },
+    {
+      "order": 1,
+      "type": "Vintagestory.ServerMods.RecipeLoader",
+      "mod": "survival"
+    },
+    {
+      "order": 1,
+      "type": "Vintagestory.GameContent.ModSystemFishDepletion",
+      "mod": "survival"
+    },
+    {
+      "order": 1,
+      "type": "Vintagestory.GameContent.ModSystemWormGrunting",
+      "mod": "survival"
+    },
+    {
+      "order": 1,
+      "type": "Vintagestory.GameContent.ModSystemFireFromLightning",
+      "mod": "survival"
+    },
+    {
+      "order": 1,
+      "type": "Vintagestory.GameContent.ModSystemOreMap",
+      "mod": "survival"
+    },
+    {
+      "order": 1,
+      "type": "Vintagestory.GameContent.ModSystemSnowballs",
+      "mod": "survival"
+    },
+    {
+      "order": 1,
+      "type": "Vintagestory.GameContent.HumanoidOutfits",
+      "mod": "survival"
+    },
+    {
+      "order": 1.5,
+      "type": "EarthMap.SelfTest",
+      "mod": "earth"
+    },
+    {
+      "order": 2,
+      "type": "Vintagestory.GameContent.ModSystemDevastationEffects",
+      "mod": "survival"
+    },
+    {
+      "order": 99999,
+      "type": "Vintagestory.GameContent.DisableRecipeRegisteringSystem",
+      "mod": "survival"
+    },
+    {
+      "order": 10000000000,
+      "type": "EarthHandlerOrderProbe.HandlerOrderProbe",
+      "mod": "earthhandlerorderprobe"
+    }
+  ],
+  "worldGen": {
+    "standard": {
+      "mapRegion": [
+        {
+          "index": 0,
+          "method": "Vintagestory.ServerMods.GenMaps.OnMapRegionGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenMaps"
+        },
+        {
+          "index": 1,
+          "method": "Vintagestory.ServerMods.GenRockStrataNew.OnMapRegionGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenRockStrataNew"
+        },
+        {
+          "index": 2,
+          "method": "Vintagestory.ServerMods.GenCreatures.OnMapRegionGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenCreatures"
+        },
+        {
+          "index": 3,
+          "method": "Vintagestory.ServerMods.GenDungeons.onMapRegionGen",
+          "assembly": "VSSurvivalMod",
+          "target": "Vintagestory.ServerMods.GenDungeons"
+        },
+        {
+          "index": 4,
+          "method": "Vintagestory.ServerMods.GenDeposits.OnMapRegionGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenDeposits"
+        },
+        {
+          "index": 5,
+          "method": "EarthMap.EarthGeology.MaskSaltMap",
+          "assembly": "EarthMap",
+          "target": "EarthMap.EarthGeology"
+        },
+        {
+          "index": 6,
+          "method": "Vintagestory.ServerMods.GenVegetationAndPatches.OnMapRegionGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenVegetationAndPatches"
+        },
+        {
+          "index": 7,
+          "method": "CylinderWorld.SeamWorldGen.OnMapRegionGen",
+          "assembly": "CylinderWorld",
+          "target": "CylinderWorld.SeamWorldGen"
+        },
+        {
+          "index": 8,
+          "method": "EarthMap.EarthWorldGen.OnMapRegionGen",
+          "assembly": "EarthMap",
+          "target": "EarthMap.EarthWorldGen"
+        }
+      ],
+      "mapChunk": [
+        {
+          "index": 0,
+          "method": "Vintagestory.ServerMods.GenCaves.OnMapChunkGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenCaves"
+        }
+      ],
+      "chunkColumn": {
+        "Terrain": [
+          {
+            "index": 0,
+            "method": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass98_0.\u003CInPlaceOfGenTerraHere\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass98_0",
+            "wraps": [
+              {
+                "method": "Vintagestory.ServerMods.GenTerra.OnChunkColumnGen",
+                "assembly": "VSEssentials",
+                "target": "Vintagestory.ServerMods.GenTerra",
+                "field": "genTerra"
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "method": "EarthMap.EarthVanillaStrata\u002B\u003C\u003Ec__DisplayClass26_0.\u003CInPlaceOfVanilla\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthVanillaStrata\u002B\u003C\u003Ec__DisplayClass26_0",
+            "wraps": [
+              {
+                "method": "Vintagestory.ServerMods.GenRockStrataNew.GenChunkColumn",
+                "assembly": "VSEssentials",
+                "target": "Vintagestory.ServerMods.GenRockStrataNew",
+                "field": "vanilla"
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "method": "Vintagestory.ServerMods.GenPartial.GenChunkColumn",
+            "assembly": "VSEssentials",
+            "target": "Vintagestory.ServerMods.GenCaves"
+          },
+          {
+            "index": 3,
+            "method": "Vintagestory.ServerMods.GenDevastationLayer.OnChunkColumnGeneration",
+            "assembly": "VSSurvivalMod",
+            "target": "Vintagestory.ServerMods.GenDevastationLayer"
+          },
+          {
+            "index": 4,
+            "method": "EarthMap.BlockLayerAdjustments\u002B\u003C\u003Ec__DisplayClass32_0.\u003CInChunkScope\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.BlockLayerAdjustments\u002B\u003C\u003Ec__DisplayClass32_0",
+            "wraps": [
+              {
+                "method": "Vintagestory.ServerMods.GenBlockLayers.OnChunkColumnGeneration",
+                "assembly": "VSEssentials",
+                "target": "Vintagestory.ServerMods.GenBlockLayers",
+                "field": "blockLayers"
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "method": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0.\u003CGuarded\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0",
+            "label": "surface pass",
+            "wraps": [
+              {
+                "method": "EarthMap.EarthWorldGen.BareRock",
+                "assembly": "EarthMap",
+                "target": "EarthMap.EarthWorldGen",
+                "field": "handler"
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "method": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0.\u003CGuarded\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0",
+            "label": "known hot springs",
+            "wraps": [
+              {
+                "method": "EarthMap.EarthWorldGen.KnownHotSprings",
+                "assembly": "EarthMap",
+                "target": "EarthMap.EarthWorldGen",
+                "field": "handler"
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "method": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0.\u003CGuarded\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0",
+            "label": "roads",
+            "wraps": [
+              {
+                "method": "EarthMap.EarthWorldGen.LayRoads",
+                "assembly": "EarthMap",
+                "target": "EarthMap.EarthWorldGen",
+                "field": "handler"
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "method": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0.\u003CGuarded\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0",
+            "label": "volcano craters and ash",
+            "wraps": [
+              {
+                "method": "EarthMap.EarthVolcanoes.Craters",
+                "assembly": "EarthMap",
+                "target": "EarthMap.EarthVolcanoes",
+                "field": "handler"
+              }
+            ]
+          }
+        ],
+        "TerrainFeatures": [
+          {
+            "index": 0,
+            "method": "Vintagestory.ServerMods.GenTerraPostProcess.OnChunkColumnGen",
+            "assembly": "VSEssentials",
+            "target": "Vintagestory.ServerMods.GenTerraPostProcess"
+          },
+          {
+            "index": 1,
+            "method": "Vintagestory.ServerMods.GenHotSprings.GenChunkColumn",
+            "assembly": "VSEssentials",
+            "target": "Vintagestory.ServerMods.GenHotSprings"
+          },
+          {
+            "index": 2,
+            "method": "Vintagestory.ServerMods.GenDungeons.onChunkColumnGen",
+            "assembly": "VSSurvivalMod",
+            "target": "Vintagestory.ServerMods.GenDungeons"
+          },
+          {
+            "index": 3,
+            "method": "Vintagestory.ServerMods.GenDeposits.GenChunkColumn",
+            "assembly": "VSEssentials",
+            "target": "Vintagestory.ServerMods.GenDeposits"
+          },
+          {
+            "index": 4,
+            "method": "Vintagestory.ServerMods.GenStructures.OnChunkColumnGen",
+            "assembly": "VSEssentials",
+            "target": "Vintagestory.ServerMods.GenStructures"
+          },
+          {
+            "index": 5,
+            "method": "Vintagestory.ServerMods.GenPonds.OnChunkColumnGen",
+            "assembly": "VSEssentials",
+            "target": "Vintagestory.ServerMods.GenPonds"
+          },
+          {
+            "index": 6,
+            "method": "Vintagestory.ServerMods.GenStructures.OnChunkColumnGenPostPass",
+            "assembly": "VSEssentials",
+            "target": "Vintagestory.ServerMods.GenStructures"
+          },
+          {
+            "index": 7,
+            "method": "CylinderWorld.SeamWorldGen.\u003CStartServerSide\u003Eb__73_0",
+            "assembly": "CylinderWorld",
+            "target": "CylinderWorld.SeamWorldGen"
+          },
+          {
+            "index": 8,
+            "method": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0.\u003CGuarded\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0",
+            "label": "terrain pass",
+            "wraps": [
+              {
+                "method": "EarthMap.EarthWorldGen.SurfacePassRan",
+                "assembly": "EarthMap",
+                "target": "EarthMap.EarthWorldGen",
+                "field": "handler"
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "method": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0.\u003CGuarded\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0",
+            "label": "road surfaces",
+            "wraps": [
+              {
+                "method": "EarthMap.EarthWorldGen.RestoreRoadSurfaces",
+                "assembly": "EarthMap",
+                "target": "EarthMap.EarthWorldGen",
+                "field": "handler"
+              }
+            ]
+          }
+        ],
+        "Vegetation": [
+          {
+            "index": 0,
+            "method": "Vintagestory.GameContent.GenStoryStructures.OnChunkColumnGen",
+            "assembly": "VSSurvivalMod",
+            "target": "Vintagestory.GameContent.GenStoryStructures"
+          },
+          {
+            "index": 1,
+            "method": "Vintagestory.ServerMods.GenVegetationAndPatches.OnChunkColumnGen",
+            "assembly": "VSEssentials",
+            "target": "Vintagestory.ServerMods.GenVegetationAndPatches"
+          },
+          {
+            "index": 2,
+            "method": "CylinderWorld.SeamWorldGen.\u003CStartServerSide\u003Eb__73_1",
+            "assembly": "CylinderWorld",
+            "target": "CylinderWorld.SeamWorldGen"
+          },
+          {
+            "index": 3,
+            "method": "CylinderWorld.SeamWorldGen.FinishEarthSnow",
+            "assembly": "CylinderWorld",
+            "target": "CylinderWorld.SeamWorldGen"
+          },
+          {
+            "index": 4,
+            "method": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0.\u003CGuarded\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0",
+            "label": "rock floor",
+            "wraps": [
+              {
+                "method": "EarthMap.EarthWorldGen.FillRockFloor",
+                "assembly": "EarthMap",
+                "target": "EarthMap.EarthWorldGen",
+                "field": "handler"
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "method": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0.\u003CGuarded\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0",
+            "label": "volcano interiors",
+            "wraps": [
+              {
+                "method": "EarthMap.EarthVolcanoes.Depths",
+                "assembly": "EarthMap",
+                "target": "EarthMap.EarthVolcanoes",
+                "field": "handler"
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "method": "Vintagestory.ServerMods.GenRivulets.OnChunkColumnGen",
+            "assembly": "VSEssentials",
+            "target": "Vintagestory.ServerMods.GenRivulets"
+          },
+          {
+            "index": 7,
+            "method": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0.\u003CGuarded\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0",
+            "label": "springs",
+            "wraps": [
+              {
+                "method": "EarthMap.EarthSprings.OnVegetation",
+                "assembly": "EarthMap",
+                "target": "EarthMap.EarthSprings",
+                "field": "handler"
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "method": "CylinderWorld.SeamWorldGen.ClearRivuletsInIce",
+            "assembly": "CylinderWorld",
+            "target": "CylinderWorld.SeamWorldGen"
+          },
+          {
+            "index": 9,
+            "method": "Vintagestory.ServerMods.GenLightSurvival.OnChunkColumnGeneration",
+            "assembly": "VSEssentials",
+            "target": "Vintagestory.ServerMods.GenLightSurvival"
+          }
+        ],
+        "NeighbourSunLightFlood": [
+          {
+            "index": 0,
+            "method": "Vintagestory.ServerMods.GenSnowLayer.OnChunkColumnGen",
+            "assembly": "VSEssentials",
+            "target": "Vintagestory.ServerMods.GenSnowLayer"
+          },
+          {
+            "index": 1,
+            "method": "CylinderWorld.SeamWorldGen.ClearSeamSpill",
+            "assembly": "CylinderWorld",
+            "target": "CylinderWorld.SeamWorldGen"
+          },
+          {
+            "index": 2,
+            "method": "CylinderWorld.SeamWorldGen.FinishEarthSnow",
+            "assembly": "CylinderWorld",
+            "target": "CylinderWorld.SeamWorldGen"
+          },
+          {
+            "index": 3,
+            "method": "CylinderWorld.SeamWorldGen.ForgetColumnCache",
+            "assembly": "CylinderWorld",
+            "target": "CylinderWorld.SeamWorldGen"
+          },
+          {
+            "index": 4,
+            "method": "Vintagestory.ServerMods.GenLightSurvival.OnChunkColumnGenerationFlood",
+            "assembly": "VSEssentials",
+            "target": "Vintagestory.ServerMods.GenLightSurvival"
+          }
+        ],
+        "PreDone": [
+          {
+            "index": 0,
+            "method": "Vintagestory.ServerMods.GenCreatures.OnChunkColumnGen",
+            "assembly": "VSEssentials",
+            "target": "Vintagestory.ServerMods.GenCreatures"
+          },
+          {
+            "index": 1,
+            "method": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0.\u003CGuarded\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0",
+            "label": "water table (Hydrate or Diedrate\u0027s aquifer data)",
+            "wraps": [
+              {
+                "method": "EarthMap.EarthWaterTable.OnPreDone",
+                "assembly": "EarthMap",
+                "target": "EarthMap.EarthWaterTable",
+                "field": "handler"
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "method": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0.\u003CGuarded\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0",
+            "label": "shore strip plants",
+            "wraps": [
+              {
+                "method": "EarthMap.EarthWorldGen.ClearShorePlants",
+                "assembly": "EarthMap",
+                "target": "EarthMap.EarthWorldGen",
+                "field": "handler"
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "method": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0.\u003CGuarded\u003Eb__0",
+            "assembly": "EarthMap",
+            "target": "EarthMap.EarthWorldGen\u002B\u003C\u003Ec__DisplayClass58_0",
+            "label": "road plants",
+            "wraps": [
+              {
+                "method": "EarthMap.EarthWorldGen.ClearRoadPlants",
+                "assembly": "EarthMap",
+                "target": "EarthMap.EarthWorldGen",
+                "field": "handler"
+              }
+            ]
+          }
+        ]
+      },
+      "init": [
+        {
+          "index": 0,
+          "method": "Vintagestory.ServerMods.GenTerra.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenTerra"
+        },
+        {
+          "index": 1,
+          "method": "Vintagestory.ServerMods.GenSnowLayer.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenSnowLayer"
+        },
+        {
+          "index": 2,
+          "method": "CylinderWorld.CylinderWorldCore.\u003CStartServerSide\u003Eb__34_0",
+          "assembly": "CylinderWorld",
+          "target": "CylinderWorld.CylinderWorldCore"
+        },
+        {
+          "index": 3,
+          "method": "Vintagestory.ServerMods.GenMaps.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenMaps"
+        },
+        {
+          "index": 4,
+          "method": "Vintagestory.ServerMods.GenRockStrataNew.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenRockStrataNew"
+        },
+        {
+          "index": 5,
+          "method": "Vintagestory.ServerMods.GenHotSprings.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenHotSprings"
+        },
+        {
+          "index": 6,
+          "method": "Vintagestory.ServerMods.GenCreatures.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenCreatures"
+        },
+        {
+          "index": 7,
+          "method": "Vintagestory.ServerMods.GenDungeons.OnInitWorldGenerator",
+          "assembly": "VSSurvivalMod",
+          "target": "Vintagestory.ServerMods.GenDungeons"
+        },
+        {
+          "index": 8,
+          "method": "Vintagestory.ServerMods.GenDeposits.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenDeposits"
+        },
+        {
+          "index": 9,
+          "method": "Vintagestory.GameContent.GenStoryStructures.InitWorldGen",
+          "assembly": "VSSurvivalMod",
+          "target": "Vintagestory.GameContent.GenStoryStructures"
+        },
+        {
+          "index": 10,
+          "method": "Vintagestory.ServerMods.GenCaves.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenCaves"
+        },
+        {
+          "index": 11,
+          "method": "Vintagestory.ServerMods.GenStructures.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenStructures"
+        },
+        {
+          "index": 12,
+          "method": "Vintagestory.ServerMods.WgenCommands.InitWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.WgenCommands"
+        },
+        {
+          "index": 13,
+          "method": "Vintagestory.ServerMods.WgenCommandsExt.InitWorldGen",
+          "assembly": "VSSurvivalMod",
+          "target": "Vintagestory.ServerMods.WgenCommandsExt"
+        },
+        {
+          "index": 14,
+          "method": "Vintagestory.ServerMods.GenDevastationLayer.InitWorldGen",
+          "assembly": "VSSurvivalMod",
+          "target": "Vintagestory.ServerMods.GenDevastationLayer"
+        },
+        {
+          "index": 15,
+          "method": "Vintagestory.ServerMods.GenBlockLayers.InitWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenBlockLayers"
+        },
+        {
+          "index": 16,
+          "method": "Vintagestory.ServerMods.GenPonds.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenPonds"
+        },
+        {
+          "index": 17,
+          "method": "EarthMap.EarthOres.AfterNativeWorldGenInit",
+          "assembly": "EarthMap",
+          "target": "EarthMap.EarthOres"
+        },
+        {
+          "index": 18,
+          "method": "EarthMap.EarthDepositDepths\u002B\u003C\u003Ec__DisplayClass8_0.\u003CStartServerSide\u003Eb__0",
+          "assembly": "EarthMap",
+          "target": "EarthMap.EarthDepositDepths\u002B\u003C\u003Ec__DisplayClass8_0"
+        },
+        {
+          "index": 19,
+          "method": "EarthMap.EarthVanillaStrata.\u003CStartServerSide\u003Eb__19_0",
+          "assembly": "EarthMap",
+          "target": "EarthMap.EarthVanillaStrata"
+        },
+        {
+          "index": 20,
+          "method": "Vintagestory.ServerMods.GenVegetationAndPatches.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenVegetationAndPatches"
+        },
+        {
+          "index": 21,
+          "method": "CylinderWorld.SeamWorldGen.InitWorldGen",
+          "assembly": "CylinderWorld",
+          "target": "CylinderWorld.SeamWorldGen"
+        },
+        {
+          "index": 22,
+          "method": "EarthMap.EarthWorldGen.InitWorldGen",
+          "assembly": "EarthMap",
+          "target": "EarthMap.EarthWorldGen"
+        },
+        {
+          "index": 23,
+          "method": "EarthMap.EarthVolcanoes.Init",
+          "assembly": "EarthMap",
+          "target": "EarthMap.EarthVolcanoes"
+        },
+        {
+          "index": 24,
+          "method": "Vintagestory.ServerMods.GenRivulets.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenRivulets"
+        },
+        {
+          "index": 25,
+          "method": "EarthMap.EarthSprings.Init",
+          "assembly": "EarthMap",
+          "target": "EarthMap.EarthSprings"
+        }
+      ]
+    },
+    "superflat": {
+      "mapRegion": [
+        {
+          "index": 0,
+          "method": "Vintagestory.ServerMods.GenMaps.OnMapRegionGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenMaps"
+        },
+        {
+          "index": 1,
+          "method": "Vintagestory.ServerMods.GenCreatures.OnMapRegionGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenCreatures"
+        },
+        {
+          "index": 2,
+          "method": "Vintagestory.ServerMods.GenVegetationAndPatches.OnMapRegionGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenVegetationAndPatches"
+        }
+      ],
+      "mapChunk": [
+        {
+          "index": 0,
+          "method": "Vintagestory.ServerMods.GenCaves.OnMapChunkGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenCaves"
+        }
+      ],
+      "chunkColumn": {
+        "Terrain": [
+          {
+            "index": 0,
+            "method": "Vintagestory.ServerMods.GenBlockLayersFlat.OnChunkColumnGeneration",
+            "assembly": "VSCreativeMod",
+            "target": "Vintagestory.ServerMods.GenBlockLayersFlat"
+          }
+        ],
+        "TerrainFeatures": [],
+        "Vegetation": [
+          {
+            "index": 0,
+            "method": "Vintagestory.ServerMods.GenLightCreative.OnChunkColumnGeneration",
+            "assembly": "VSCreativeMod",
+            "target": "Vintagestory.ServerMods.GenLightCreative"
+          }
+        ],
+        "NeighbourSunLightFlood": [
+          {
+            "index": 0,
+            "method": "Vintagestory.ServerMods.GenLightCreative.OnChunkColumnGenerationFlood",
+            "assembly": "VSCreativeMod",
+            "target": "Vintagestory.ServerMods.GenLightCreative"
+          }
+        ],
+        "PreDone": []
+      },
+      "init": [
+        {
+          "index": 0,
+          "method": "Vintagestory.ServerMods.GenMaps.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenMaps"
+        },
+        {
+          "index": 1,
+          "method": "Vintagestory.ServerMods.GenCaves.initWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenCaves"
+        },
+        {
+          "index": 2,
+          "method": "Vintagestory.ServerMods.GenStructures.InitSpecialBlocks",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenStructures"
+        },
+        {
+          "index": 3,
+          "method": "Vintagestory.ServerMods.GenBlockLayers.InitWorldGen",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenBlockLayers"
+        },
+        {
+          "index": 4,
+          "method": "Vintagestory.ServerMods.GenVegetationAndPatches.initWorldGenForSuperflat",
+          "assembly": "VSEssentials",
+          "target": "Vintagestory.ServerMods.GenVegetationAndPatches"
+        }
+      ]
+    }
+  },
+  "harmony": [
+    {
+      "target": "FluffyClouds.CloudRendererMap.CloudTick(Single)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth.weather",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthWeather.CloudTickPrefix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.API.Common.Block.PerformSnowLevelUpdate(IBlockAccessor, BlockPos, Block, Single)",
+      "assembly": "VintagestoryAPI",
+      "prefixes": [
+        {
+          "owner": "earth.grasswinter",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthGrassWinter.SnowPrefix"
+        }
+      ],
+      "postfixes": [
+        {
+          "owner": "earth.snowmeltlight",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.SnowMeltLight.SnowPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.API.Common.BlockEntity.RegisterGameTickListener(Action\u00601, Int32, Int32)",
+      "assembly": "VintagestoryAPI",
+      "prefixes": [
+        {
+          "owner": "cylinderworld.seamblocks",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.TickListener"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.API.Common.BlockEntity.RegisterGameTickListener(Action\u00603, Int32, Int32)",
+      "assembly": "VintagestoryAPI",
+      "prefixes": [
+        {
+          "owner": "cylinderworld.seamblocks",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.PositionTickListener"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.API.Common.Climate.GetAdjustedTemperature(Int32, Int32)",
+      "assembly": "VintagestoryAPI",
+      "prefixes": [
+        {
+          "owner": "earth.climatelapse",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.ClimateLapse.Adjusted"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.API.Common.Climate.GetRainFall(Int32, Int32)",
+      "assembly": "VintagestoryAPI",
+      "prefixes": [
+        {
+          "owner": "earth.climatelapse",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.ClimateLapse.Rain"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.API.Common.Climate.GetScaledAdjustedTemperature(Int32, Int32)",
+      "assembly": "VintagestoryAPI",
+      "prefixes": [
+        {
+          "owner": "earth.climatelapse",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.ClimateLapse.Scaled"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.API.Common.Climate.GetScaledAdjustedTemperatureFloat(Int32, Int32)",
+      "assembly": "VintagestoryAPI",
+      "prefixes": [
+        {
+          "owner": "earth.climatelapse",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.ClimateLapse.ScaledFloat"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.API.Common.Climate.GetScaledAdjustedTemperatureFloatClient(Int32, Int32)",
+      "assembly": "VintagestoryAPI",
+      "prefixes": [
+        {
+          "owner": "earth.climatelapse",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.ClimateLapse.ScaledFloatClient"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.API.Common.InventoryBase.DidModifyItemSlot(ItemSlot, ItemStack)",
+      "assembly": "VintagestoryAPI",
+      "postfixes": [
+        {
+          "owner": "cylinderworld.seamblocks",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.AfterSlot"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Common.BlockAccessorBase.SetBlockInternal(Int32, BlockPos, IWorldChunk, Boolean, Boolean, Int32, ItemStack)",
+      "assembly": "VintagestoryLib",
+      "postfixes": [
+        {
+          "owner": "cylinderworld.seamblocks",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.AfterSet"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Common.BlockAccessorRelaxed.ExchangeBlock(Int32, BlockPos)",
+      "assembly": "VintagestoryLib",
+      "postfixes": [
+        {
+          "owner": "cylinderworld.seamblocks",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.AfterExchange"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Common.WorldChunk.MarkModified()",
+      "assembly": "VintagestoryLib",
+      "postfixes": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.EngineChunkPackFix.MarkModifiedPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Common.WorldChunk.Pack()",
+      "assembly": "VintagestoryLib",
+      "prefixes": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.EngineChunkPackFix.PackPrefix"
+        }
+      ],
+      "finalizers": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.EngineChunkPackFix.PackFinalizer"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Common.WorldChunk.TryCommitPackAndFree(Int32)",
+      "assembly": "VintagestoryLib",
+      "prefixes": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.EngineChunkPackFix.CommitPrefix"
+        }
+      ],
+      "finalizers": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.EngineChunkPackFix.CommitFinalizer"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.BlockBehaviorFiniteSpreadingLiquid.GetLiquidBlockId(IWorldAccessor, BlockPos, Block, Int32)",
+      "assembly": "VSSurvivalMod",
+      "postfixes": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.H5LiquidHooks.LabelPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.BlockBehaviorFiniteSpreadingLiquid.GetMaxNeighbourLiquidLevel(Block, IWorldAccessor, BlockPos, Boolean\u0026)",
+      "assembly": "VSSurvivalMod",
+      "prefixes": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.H5LiquidHooks.MaxNeighbourPrefix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.BlockBehaviorFiniteSpreadingLiquid.OnDelayedWaterUpdateCheck(IWorldAccessor, BlockPos, Single)",
+      "assembly": "VSSurvivalMod",
+      "prefixes": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.H5LiquidHooks.BeforeUpdate"
+        }
+      ],
+      "postfixes": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.H5LiquidHooks.AfterUpdate"
+        }
+      ],
+      "finalizers": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.H5LiquidHooks.UpdateFinalizer"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.BlockBehaviorFiniteSpreadingLiquid.RemoveOtherLowerNeighbours(Block, BlockPos, BlockFacing, IWorldAccessor)",
+      "assembly": "VSSurvivalMod",
+      "prefixes": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.H5LiquidHooks.RemoveOtherLowerNeighboursPrefix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.BlockBehaviorFiniteSpreadingLiquid.TrySpreadDownwards(IWorldAccessor, Block, Block, BlockPos)",
+      "assembly": "VSSurvivalMod",
+      "prefixes": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.H5LiquidHooks.TrySpreadDownwardsPrefix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.BlockBehaviorFiniteSpreadingLiquid.updateOwnFlowDir(Block, IWorldAccessor, BlockPos)",
+      "assembly": "VSSurvivalMod",
+      "postfixes": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.H5LiquidHooks.UpdateOwnFlowDirPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.BlockCoral.PlaceCoral(IBlockAccessor, BlockPos, IRandom, Int32, Int32, BlockPatchAttributes)",
+      "assembly": "VSSurvivalMod",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthCorals.Target"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.BlockCoral.SpawnSeaPlantWeighted(IBlockAccessor, IRandom, BlockPatchAttributes, BlockPos, Int32)",
+      "assembly": "VSSurvivalMod",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthCorals.PlantTarget"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.BlockCoral.TryPlaceBlockForWorldGenUnderwater(IBlockAccessor, BlockPos, BlockFacing, IRandom, Int32, Int32, BlockPatchAttributes)",
+      "assembly": "VSSurvivalMod",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthCorals.Attempt"
+        }
+      ],
+      "transpilers": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthCorals.ReadTargets"
+        }
+      ],
+      "finalizers": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthCorals.EndAttempt"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.BlockFruitTreeBranch.TryPlaceBlockForWorldGen(IBlockAccessor, BlockPos, BlockFacing, IRandom, BlockPatchAttributes)",
+      "assembly": "VSSurvivalMod",
+      "prefixes": [
+        {
+          "owner": "earth.placement",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthPlacement.FruitTreePrefix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.BlockSoil.OnServerGameTick(IWorldAccessor, BlockPos, Object)",
+      "assembly": "VSSurvivalMod",
+      "prefixes": [
+        {
+          "owner": "earth.grasswinter",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthGrassWinter.OnTickPrefix"
+        },
+        {
+          "owner": "earth.groundmoisture",
+          "priority": 400,
+          "index": 1,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthGroundMoisture.OnTickPrefix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.BlockSoil.ShouldReceiveServerGameTicks(IWorldAccessor, BlockPos, Random, Object\u0026)",
+      "assembly": "VSSurvivalMod",
+      "postfixes": [
+        {
+          "owner": "earth.grasswinter",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthGrassWinter.ShouldTickPostfix"
+        },
+        {
+          "owner": "earth.groundmoisture",
+          "priority": 400,
+          "index": 1,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthGroundMoisture.ShouldTickPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.CloudRenderer.CloudTick(Single)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth.weather",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthWeather.CloudTickPrefix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.Mechanics.BEBehaviorMPWaterWheel.CheckWater(Single)",
+      "assembly": "VSSurvivalMod",
+      "postfixes": [
+        {
+          "owner": "hydrology.liquids",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "Hydrology.Rules.H8Wheels.CheckWaterPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.WeatherDataReaderBase.pgetBlendedCloudThicknessAt(Int32, Int32)",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.weather",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthWeather.CloudThicknessPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.WeatherSimulationRegion.GetWindSpeed(Double)",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.weather",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthWeather.RegionWindPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.WeatherSimulationRegion.RandomWeatherPattern()",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth.weather",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthWeather.RandomWeatherPatternPrefix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.WeatherSimulationRegion.TickEvery25ms(Single)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth.thunder",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthThunder.RegionTickPrefix"
+        }
+      ],
+      "postfixes": [
+        {
+          "owner": "earth.weather",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthWeather.RegionClientUpdatePostfix"
+        }
+      ],
+      "finalizers": [
+        {
+          "owner": "earth.thunder",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthThunder.RegionTickFinalizer"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.WeatherSimulationRegion.UpdateWeatherData()",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.weather",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthWeather.RegionFogPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.WeatherSimulationSnowAccum.OnServerTick100ms(Single)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "cylinderworld.seamblocks.snow",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.BeforeSnow"
+        }
+      ],
+      "finalizers": [
+        {
+          "owner": "cylinderworld.seamblocks.snow",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.AfterSnow"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.WeatherSystemBase.Event_OnGetWindSpeed(Vec3d, Vec3d\u0026)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth.weather",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthWeather.VanillaWindHandlerPrefix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.WeatherSystemBase.GetPrecipitationState(Vec3d, Double)",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.weather",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthWeather.PrecipitationStatePostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.WeatherSystemBase.GetRainCloudness(ClimateCondition, Double, Double, Double)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "cylinderworld.rain",
+          "priority": 0,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamRainPatch.Fold"
+        },
+        {
+          "owner": "earth.weather",
+          "priority": 400,
+          "index": 1,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthWeather.RainCloudnessSkipPrefix"
+        }
+      ],
+      "postfixes": [
+        {
+          "owner": "earth.weather",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthWeather.RainCloudnessPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.GameContent.WeatherSystemCommands.RainStopFunc(IPlayer, Boolean)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth.weather",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthWeather.RainStopPrefix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Server.PhysicsManager.UpdateTrackedEntityState(Entity, List\u00601, Int32)",
+      "assembly": "VintagestoryLib",
+      "transpilers": [
+        {
+          "owner": "cylinderworld.seamentities",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamEntities.RingDistance"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Server.ServerSystemBlockSimulation.tryTickBlock(Block, BlockPos)",
+      "assembly": "VintagestoryLib",
+      "prefixes": [
+        {
+          "owner": "cylinderworld.seamblocks",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.RandomTick"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Server.ServerSystemEntitySpawner.CanSpawnAt_offthread(EntityProperties, BlockPos, RuntimeSpawnConditions, IWorldChunk[])",
+      "assembly": "VintagestoryLib",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.SpawnRangeGuards.RuntimeSpawnRangeGuard"
+        }
+      ],
+      "postfixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.WaterSpawnDepth.RuntimePostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Server.ServerSystemSupplyChunks.mainThreadLoadChunkColumn(ChunkColumnLoadRequest)",
+      "assembly": "VintagestoryLib",
+      "prefixes": [
+        {
+          "owner": "cylinderworld.seamblocks",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.BeforeColumn"
+        }
+      ],
+      "finalizers": [
+        {
+          "owner": "cylinderworld.seamblocks",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.AfterColumn"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Server.ServerSystemUnloadChunks.SendOutOfRangeChunkUnloads(ConnectedClient)",
+      "assembly": "VintagestoryLib",
+      "prefixes": [
+        {
+          "owner": "cylinderworld.preload",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamPreloader.HidePrepared"
+        }
+      ],
+      "finalizers": [
+        {
+          "owner": "cylinderworld.preload",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamPreloader.RestorePrepared"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Server.ServerWorldMap.MarkBlockEntityDirty(BlockPos)",
+      "assembly": "VintagestoryLib",
+      "postfixes": [
+        {
+          "owner": "cylinderworld.seamblocks",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.AfterDirty"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Server.ServerWorldMap.MarkBlockModified(BlockPos, Boolean)",
+      "assembly": "VintagestoryLib",
+      "postfixes": [
+        {
+          "owner": "cylinderworld.seamblocks",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.AfterDirty"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Server.ServerWorldMap.MarkDecorsDirty(BlockPos)",
+      "assembly": "VintagestoryLib",
+      "postfixes": [
+        {
+          "owner": "cylinderworld.seamblocks",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.AfterDirty"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Server.ServerWorldMap.RemoveBlockEntity(BlockPos)",
+      "assembly": "VintagestoryLib",
+      "postfixes": [
+        {
+          "owner": "cylinderworld.seamblocks",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.AfterDirty"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.Server.ServerWorldMap.SendBlockUpdateBulkMinimal(Dictionary\u00602)",
+      "assembly": "VintagestoryLib",
+      "postfixes": [
+        {
+          "owner": "cylinderworld.seamblocks",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.SeamBlocks.AfterBulk"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.AnywhereDiscGenerator.GetYMinMax(BlockPos, Double\u0026, Double\u0026)",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.depositdepths",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.DepositDepth.AnywhereRange"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.AnywhereDiscGenerator.loadYPosAndThickness(IMapChunk, Int32, Int32, BlockPos, Double)",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.depositdepths",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.DepositDepth.AnywhereColumn"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.DiscDepositGenerator.GetPropickReading(BlockPos, Int32, Int32[], Double\u0026, Double\u0026)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.RockFloorPass.RockFloorReading"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.FollowSealevelDiscGenerator.GetYMinMax(BlockPos, Double\u0026, Double\u0026)",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.depositdepths",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.DepositDepth.SealevelRange"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.FollowSealevelDiscGenerator.Init()",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.sealeveldeposits",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.SealevelDeposits.InitPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.FollowSealevelDiscGenerator.loadYPosAndThickness(IMapChunk, Int32, Int32, BlockPos, Double)",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.depositdepths",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.DepositDepth.SealevelColumn"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.FollowSurfaceDiscGenerator.GetYMinMax(BlockPos, Double\u0026, Double\u0026)",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.depositdepths",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.DepositDepth.SurfaceRange"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.FollowSurfaceDiscGenerator.loadYPosAndThickness(IMapChunk, Int32, Int32, BlockPos, Double)",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.depositdepths",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.DepositDepth.SurfaceColumn"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.ForestFloorSystem.GenPatches(IBlockAccessor, BlockPos, Single, EnumTreeType, IRandom)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth.regionalplants",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthPlants.ForestFloorPrefix"
+        }
+      ],
+      "transpilers": [
+        {
+          "owner": "earth.regionalplants",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthPlants.ForestFloorTranspiler"
+        }
+      ],
+      "finalizers": [
+        {
+          "owner": "earth.regionalplants",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthPlants.ForestFloorFinalizer"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenBlockLayers.InitWorldGen()",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.regionalgeology",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthGeology.AfterBlockLayersInit"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenBlockLayers.LoadBlockLayers(Double, Single, Single, Int32, Int32, BlockPos, Int32, Boolean, Int32)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.BlockLayerAdjustments.FloodRainPrefix"
+        }
+      ],
+      "transpilers": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.BlockLayerAdjustments.SoilFertilityTranspiler"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenBlockLayers.OnChunkColumnGeneration(IChunkColumnGenerateRequest)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.BlockLayerAdjustments.TopsoilChunkPrefix"
+        }
+      ],
+      "postfixes": [
+        {
+          "owner": "earth.regionalgeology",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthGeology.AfterSoil"
+        },
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 1,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.BlockLayerAdjustments.TopsoilChunkPostfix"
+        }
+      ],
+      "transpilers": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.BlockLayerAdjustments.AridFillTranspiler"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenBlockLayers.PlaceTallGrass(Int32, Int32, Int32, IServerChunk[], Single, Single, Single, Single, Int32)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.BlockLayerAdjustments.TallGrassCoverPrefix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenCreatures.CanSpawnAtPosition(IBlockAccessor, EntityProperties, BlockPos, BaseSpawnConditions)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.SpawnRangeGuards.WorldgenSpawnRangeGuard"
+        }
+      ],
+      "postfixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.WaterSpawnDepth.WorldgenPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenDeposits.GenChunkColumn(IChunkColumnGenerateRequest)",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.regionalgeology",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthGeology.AfterDeposits"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenDeposits.GenDeposit(IServerChunk[], Int32, Int32, BlockPos, DepositVariant)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth.regionalgeology",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthGeology.BeforeDeposit"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenDeposits.reloadWorldGen()",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.regionalgeology",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthGeology.AfterDepositReload"
+        },
+        {
+          "owner": "earth.depositdepths",
+          "priority": 400,
+          "index": 1,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthDepositDepths.AfterReload"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenHotSprings.genHotspring(Int32, Int32, Vec3i, HotSpringGenData)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "cylinderworld.earthpolar",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.EarthPolarSystem.HotSpringGuard"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenPonds.TryPlacePondAt(Int32, Int32, Int32, Int32, Int32, Int32)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.SpringsAndPonds.PondGuard"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenRivulets.OnChunkColumnGen(IChunkColumnGenerateRequest)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "cylinderworld.polarrivulets",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.PolarRivuletGuard.BeforeRivulets"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenRivulets.tryGenMountainSideRivers(IServerChunk[], Int32, Int32, Int32)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.SpringsAndPonds.SideRiverGuard"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenRivulets.tryGenRivulet(IServerChunk[], Int32, Int32, Single, Boolean)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.SpringsAndPonds.SpringGuard"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenRockStrataNew.GenChunkColumn(IChunkColumnGenerateRequest)",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.regionalgeology",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthGeology.AfterStrata"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenRockStrataNew.OnMapRegionGen(IMapRegion, Int32, Int32, ITreeAttribute)",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.vanillastrata",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthVanillaStrata.RegionPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenVegetationAndPatches.genShrubs(Int32, Int32)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthTrees.ChunkPrefix"
+        }
+      ],
+      "finalizers": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthTrees.ChunkFinalizer"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenVegetationAndPatches.genTrees(Int32, Int32)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthTrees.ChunkPrefix"
+        }
+      ],
+      "finalizers": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthTrees.ChunkFinalizer"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.GenVegetationAndPatches.initWorldGen()",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth.placement",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthPlacement.InitWorldGenPostfix"
+        },
+        {
+          "owner": "earth.regionalplants",
+          "priority": 400,
+          "index": 1,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthPlants.InitWorldGenPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.ModStdWorldGen.GenerateGrass(ICoreServerAPI, IChunkColumnGenerateRequest, LCGRandom, GenBlockLayers)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.BlockLayerAdjustments.GrassChunkPrefix"
+        }
+      ],
+      "finalizers": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.BlockLayerAdjustments.GrassChunkFinalizer"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.NoObf.BlockPatch.Generate(IBlockAccessor, IRandom, Int32, Int32, Int32, Int32, ActionBoolReturn\u00602)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.StructurePlacementGuards.ReservationPatchGuard"
+        },
+        {
+          "owner": "earth.regionalplants",
+          "priority": 400,
+          "index": 1,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthPlants.GeneratePrefix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.WgenTreeSupplier.GetRandomGenForClimate(LCGRandom, TreeVariant[], Int32, Int32, Int32, Boolean)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthTrees.PickPrefix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.WgenTreeSupplier.LoadTrees()",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.EarthTrees.LoadedTreesPostfix"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.WorldGenStructure.TryGenerate(IBlockAccessor, IWorldAccessor, BlockPos, Int32, Int32, Int32, Int32, Int32, String)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.StructurePlacementGuards.StructureWherePeopleLivedGuard"
+        },
+        {
+          "owner": "cylinderworld.earthpolar",
+          "priority": 400,
+          "index": 1,
+          "before": [],
+          "after": [],
+          "method": "CylinderWorld.EarthPolarSystem.TraderGuard"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.WorldGenStructure.TryGenerateAtSurface(IBlockAccessor, IWorldAccessor, BlockPos, String)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.StructurePlacementGuards.SurfaceStructureGuard"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.WorldGenStructure.TryGenerateInShallowWater(IBlockAccessor, IWorldAccessor, BlockPos, String)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.StructurePlacementGuards.RiverStructureGuard"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.WorldGenStructure.TryGenerateRuinAtSurface(IBlockAccessor, IWorldAccessor, BlockPos, String)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.StructurePlacementGuards.SurfaceStructureGuard"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.WorldGenStructure.TryGenerateUnderground(IBlockAccessor, IWorldAccessor, BlockPos, String)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.StructurePlacementGuards.DeferUndergroundStructureGuard"
+        }
+      ],
+      "finalizers": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.StructurePlacementGuards.ClearDeferredUndergroundGuard"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.WorldGenStructure.WouldOverlapAt(IBlockAccessor, BlockPos, BlockSchematicStructure, String)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.StructurePlacementGuards.DeferredUndergroundGuard"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.WorldGenVillage.CanGenerateStructureAt(BlockSchematicStructure, IBlockAccessor, Cuboidi)",
+      "assembly": "VSEssentials",
+      "postfixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.StructurePlacementGuards.VillageBuildingGuard"
+        }
+      ]
+    },
+    {
+      "target": "Vintagestory.ServerMods.WorldGenVillage.TryGenerate(IBlockAccessor, IWorldAccessor, BlockPos, Int32, Int32, Int32, Int32, DidGenerate, BlockPos)",
+      "assembly": "VSEssentials",
+      "prefixes": [
+        {
+          "owner": "earth",
+          "priority": 400,
+          "index": 0,
+          "before": [],
+          "after": [],
+          "method": "EarthMap.StructurePlacementGuards.VillageWherePeopleLivedGuard"
+        }
+      ]
+    }
+  ]
+}

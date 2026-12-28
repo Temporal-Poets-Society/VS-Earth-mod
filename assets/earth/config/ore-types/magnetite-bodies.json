@@ -1,0 +1,11 @@
+{
+  "says": "Black iron ore in thick steep lenses, beside granite and in old lava.",
+  "map": "magnetite",
+  "resource": "iron",
+  "ore": "game:ore-*-magnetite-{rock}",
+  "grades": ["poor", "medium", "rich"],
+  "hosts": ["andesite", "slate", "gneiss", "claystone", "conglomerate", "chalk", "phyllite", "granite", "basalt", "limestone", "schist", "whitemarble"],
+  "scattered": {"long": [20, 36], "broad": [3, 5], "tall": [12, 22], "lean": 0.5, "filled": 0.95, "top": [4, 50]},
+  "known": {"long": [110, 150], "broad": [14, 22], "tall": [60, 80], "lean": 0.5, "filled": 0.95, "top": [4, 20], "apart": 60},
+  "sources": ["Solid Earth 17, 297 (2026): Kiirunavaara 4 km long, 80 m thick, dips 50-60 degrees (seen in a search excerpt, page not opened)", "shape from general geology; the sizes are Earth's own estimate, no source found", "the sizes at known places are Earth's own choice: the form of the real body, large enough to hold the amount in ore-settings.json"]
+}

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SU-0013 (Codex's review of claude/pilot-prereqs): tests/HandlerOrderProbe's PatchRunOrder and the JSON its Harmony() writes, with real
+       Harmony patches on dummy methods, in this process: no server, no game start. Harmony is the game's (Lib/0Harmony.dll, built for .NET 10),
+       so this compiles against the .NET 10 runtime's assemblies as the probe does, and runs on .NET 10 through the
+       runtimeconfig.json beside it (the SDK on this PC is 8, which writes no framework into a runtimeconfig without its
+       implicit references). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework><LangVersion>12</LangVersion><NoWarn>CA1416</NoWarn><Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings><UseAppHost>false</UseAppHost>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences><UseSharedCompilation>false</UseSharedCompilation>
+    <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
+    <NetCoreRuntimeDir>$([System.IO.Directory]::GetDirectories('$(NetCoreRoot)shared\Microsoft.NETCore.App', '10.*')[0])</NetCoreRuntimeDir>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\HandlerOrderProbe\PatchRunOrder.cs" Link="PatchRunOrder.cs" />
+    <!-- the probe itself, so the test reads the JSON its Harmony() writes (Codex's second review: reverting only the call
+         site must fail); the game's API is found at run time beside the game (Program.cs, AssemblyResolve) -->
+    <Compile Include="..\HandlerOrderProbe\Probe.cs" Link="Probe.cs" />
+    <!-- (SU-0013 B1, R2) the probe's session mode, which Probe.cs calls -->
+    <Compile Include="..\HandlerOrderProbe\Sessions.cs" Link="Sessions.cs" />
+    <Reference Include="VintagestoryAPI"><HintPath>$(VintageStoryPath)/VintagestoryAPI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="$(NetCoreRuntimeDir)\System.*.dll" Exclude="$(NetCoreRuntimeDir)\System.Private.*.dll;$(NetCoreRuntimeDir)\System.IO.Compression.Native.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.Private.CoreLib.dll;$(NetCoreRuntimeDir)\netstandard.dll;$(NetCoreRuntimeDir)\mscorlib.dll" Private="false" />
+    <Reference Include="0Harmony"><HintPath>$(VintageStoryPath)/Lib/0Harmony.dll</HintPath><Private>true</Private></Reference>
+    <None Include="HandlerOrderProbeTests.runtimeconfig.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- (1.23 port P3a) refuses a game below 1.23; absent in a copy built outside the repo -->
+  <Import Project="$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\GameVersion\GameVersion.targets')" />
+</Project>

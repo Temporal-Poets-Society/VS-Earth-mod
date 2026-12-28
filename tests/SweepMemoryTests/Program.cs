@@ -33,7 +33,13 @@ static class Sweep
         string root = args.Length > 0 ? Path.GetFullPath(args[0]) : Directory.GetCurrentDirectory();
         var parts = args.Length > 1 ? args.Skip(1).ToHashSet() : new HashSet<string> { "islands", "same", "alloc", "raster" };
         string store = FindStore();
-        if (store == null) { Console.WriteLine("skip: a 1:10 GLO-90 world needs the data store (EARTH_STORE or ModData\\earth)"); return 3; }
+        if (store == null)
+        {
+            int count = (parts.Contains("islands") ? 2 : 0) + (parts.Contains("same") ? Patches.Length + 2 : 0)
+                + (parts.Contains("alloc") ? 12 : 0) + (parts.Contains("raster") ? 4 : 0);
+            Console.WriteLine($"SKIPPED {count}: sweep checks and allocation probe rows ({string.Join(", ", parts)}) need a 1:10 GLO-90 world and data store (EARTH_STORE or ModData\\earth)");
+            return 3;
+        }
         var sw = Stopwatch.StartNew();
         var data = LoadData(root, store);
         var p = NewWorldParams(root, data, "10");
@@ -299,10 +305,10 @@ static class Sweep
                     default: wc.SetString(kv.Name, kv.Value.GetString()); break;
                 }
         SpawnSearch.SizeFor(scale, out int W, out int L, out _);
-        int H = wc.GetInt("earthWorldHeight", 384);
+        int H = WorldOptions.Height(wc, out _);
         var w = new NewWorld
         {
-            MapSizeX = W, MapSizeY = H, SeaLevel = EarthWorldOptions.Terrain(wc, H).SeaLevel(H, 165), Seed = 386217, WorldConfig = wc, HydrologyQuery = 3,
+            MapSizeX = W, MapSizeY = H, SeaLevel = WorldOptions.Terrain(wc, H).SeaLevel(H, 165), Seed = 386217, WorldConfig = wc, HydrologyQuery = 3,
             CwJumpInset = (W - 2 * L) / 2, CwCircumference = 2 * L, CwSeamHalfWidth = (W - 2 * L) / 2 + 672,
             CwEquatorZ = L / 2.0, CwPoleDistance = L / 2.0 - 48, CwSeabedY = 70, CylinderKeepsEarthSeam = () => true,
         };
@@ -329,8 +335,8 @@ static class Sweep
         if (p.RiverOutlines >= 1)
         {
             int v = RiverOutlineData.Usable(p.RiverOutlines);
-            model.RiverOutlines = RiverOutlineData.Layer(RiverOutlineData.Read(File.ReadAllBytes(Path.Combine(g, RiverOutlineData.FileName(v)))), model.Geometry, p.DropsNarrowRiverPieces, model.CourseDrawsAt,
-                p.ChannelRules >= TerrainModel.FlowChannelRules ? model.FlowCarriesAt : null);
+            model.RiverOutlines = LakeOutlineLayer.FromRivers(RiverOutlineData.Read(File.ReadAllBytes(Path.Combine(g, RiverOutlineData.FileName(v)))), model.Geometry, p.DropsNarrowRiverPieces, model.CourseDrawsAt,
+                p.ChannelRules >= 1 ? model.FlowCarriesAt : null);
         }
         if (flow != null) { model.Flow = flow; model.FlowRules = Math.Min(p.FlowRules, RiverFlowData.FileVersion); }
         return model;

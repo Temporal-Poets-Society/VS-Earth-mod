@@ -84,6 +84,7 @@ namespace EarthMap.Tests
             TerrainTiles();
             FixesPinTheirClimate();
             DamagedBrotli();
+            WeatherRules10();
             Console.WriteLine($"{sw.Elapsed.TotalSeconds:0} s; " + (failures == 0 ? "ALL OK" : failures + " FAILED"));
             return failures == 0 ? 0 : 1;
         }
@@ -371,6 +372,143 @@ namespace EarthMap.Tests
             Array.Copy(packed, 0, changed, 16, n);
             Check(Throws(() => LoadClimate(name => name == "climate.bin" ? changed : Current(name))),
                 "climate fixes 1 and 2 made against another climate.bin are refused");
+        }
+
+        // ------------------------------------------------------------------------------------------ weather rules 10
+
+        /// <summary>
+        /// (Weather rules 10, the fix window's F7) The seams rules 10 closes, each against rules 9, which the worlds made with
+        /// it keep: the rain torn along the equator (EA-0102), a storm's rain ending at its radius and the cold seas' deck and
+        /// fog ending at the half-land contour (EA-0114), and the rain fields steered slower than the storms above 75.5°
+        /// (EA-0297). Also the winter east coasts, where a deck from cold land air would be wrong (Fable's review of rules 10).
+        /// The weather's own tests (WeatherTests, WeatherContractTests) are the ruler's; these are the group's.
+        /// </summary>
+        static void WeatherRules10()
+        {
+            Console.WriteLine("weather rules 10");
+            const double DaysPerYear = 108, HoursPerDay = 24, YearHours = DaysPerYear * HoursPerDay;
+            var data = EarthData.LoadFromFolder(root, false);
+            if (data.Weather == null || data.WeatherGround == null) { Check(false, "weather rules 10: weather.bin and the weather's ground load"); return; }
+            int W = 256000, L = 102400;
+            var geo = EarthLayout.Build(new LayoutInput
+            {
+                WorldWidth = W, CwRingStart = 25600, CwRingLength = 204800, CwEquatorZ = L / 2.0, CwPoleDistance = L / 2.0 - 48, CwBandInner = 608,
+            }, data, out _);
+            WeatherModel Model(int rules)
+            {
+                var m = new WeatherModel(data.Weather, geo, new WeatherSettings { DaysPerYear = DaysPerYear, HoursPerDay = HoursPerDay, Rules = rules }, 12345);
+                m.Ground = data.WeatherGround;
+                return m;
+            }
+            double MonthHours(int y, int mo) => (y * DaysPerYear + (mo + 0.5) / 12.0 * DaysPerYear) * HoursPerDay;
+            // (EA-0337, EA-0094) new worlds get rules 12, which keeps every rules-10 flag
+            var newest = new WeatherSettings();
+            Check(WeatherSettings.Newest == 12 && newest.Rules == 12 && newest.SmoothEquator && newest.StormEdgeFade && newest.CoastalDecks && newest.OneSteeringClamp,
+                "new worlds get weather rules 12, with rules 10's flags");
+
+            foreach (int rules in new[] { 9, 10 })
+            {
+                var m = Model(rules);
+                bool now = rules >= 10;
+                string tag = now ? "rules 10" : "rules 9 (kept for its worlds)";
+
+                // EA-0102: the rain cloudness's mean change one block apart, across the equator and on lines beside it
+                double Step(double lat)
+                {
+                    var rnd = new Random(7);
+                    double sum = 0;
+                    for (int i = 0; i < 4000; i++)
+                    {
+                        double lon = -180 + 360 * rnd.NextDouble(), h = rnd.NextDouble() * 3 * YearHours;
+                        geo.FromGeo(lat, lon, out double x, out double z);
+                        sum += Math.Abs(m.Cloudness(x, z - 0.5, h) - m.Cloudness(x, z + 0.5, h));
+                    }
+                    return sum / 4000;
+                }
+                double eq = Step(0), north = Step(3), south = Step(-3), side = 2 * Math.Max(north, south);
+                Console.WriteLine($"  {tag}: the rain cloudness's change one block apart: across the equator {eq:0.0000}, at 3° N {north:0.0000}, at 3° S {south:0.0000}");
+                Check(now ? eq <= side : eq > 10 * side, $"EA-0102 {tag}: {(now ? "no" : "a")} seam in the rain along the equator");
+
+                // EA-0114: a storm's rain one per cent of its radius inside and outside its edge, the largest step over many storms
+                double worstEdge = 0;
+                int storms = 0, edges = 0;
+                for (int t = 0; t < 40; t++)
+                {
+                    double h = 2 * YearHours + t * 61.3, wh = h * m.Settings.Pace;
+                    foreach (var s in m.Storms.AliveIn(wh))
+                    {
+                        if (!s.AliveAt(wh)) continue;
+                        s.At(wh, out double clat, out double clon, out double inten);
+                        if (inten <= 0 || Math.Abs(clat) > 70) continue;
+                        storms++;
+                        for (int k = 0; k < 8; k++)
+                        {
+                            double a = k * Math.PI / 4;
+                            double In(double r) => m.Storms.Influence(clat + r * Math.Sin(a) / 111.32, clon + r * Math.Cos(a) / (111.32 * Math.Cos(clat * Math.PI / 180)), h).RainBoost;
+                            // only where no other storm reaches just outside it, so the step is this storm's own
+                            if (In(1.01 * s.RadiusKm) != 0 || In(1.03 * s.RadiusKm) != 0) continue;
+                            edges++;
+                            worstEdge = Math.Max(worstEdge, Math.Abs(In(0.99 * s.RadiusKm)));
+                        }
+                    }
+                }
+                Console.WriteLine($"  {tag}: the largest step of the storms' rain across their edge, {storms} storms, {edges} edges alone: {worstEdge:0.000} sd");
+                Check(now ? worstEdge < 0.05 : worstEdge > 0.2, $"EA-0114 {tag}: a storm's rain {(now ? "fades out before" : "ends at")} its edge");
+
+                // EA-0114: Lima (the town, its weather cell 0.82 land) in July: the month's cover and days with sea fog
+                geo.FromGeo(-12.05, -77.0, out double lx, out double lz);
+                double cover = m.MonthCover(lx, lz, MonthHours(3, 6));
+                int fogDays = 0;
+                for (int d = 0; d < 90; d++)
+                {
+                    bool fog = false;
+                    double h0 = (3 * DaysPerYear + 6 * DaysPerYear / 12 + d % 9 + (d / 9) * DaysPerYear) * HoursPerDay;
+                    for (int hh = 0; hh < 24 && !fog; hh++) { var f = m.FogAt(lx, lz, h0 + hh); fog = f.Sea && f.Ground > 0.5; }
+                    if (fog) fogDays++;
+                }
+                Console.WriteLine($"  {tag}: Lima in July: the month's cover {cover:P0}, days with sea fog {fogDays / 90.0:P0}");
+                Check(now ? cover > 0.5 && fogDays > 27 : cover < 0.5 && fogDays == 0, $"EA-0114 {tag}: the cold sea's deck and fog {(now ? "reach" : "stop short of")} Lima");
+
+                // the deck's largest one-block step off Peru in July (the half-land contour's cliff before)
+                double cliff = 0;
+                for (double lat = -18; lat <= -6; lat += 0.05)
+                    for (double lon = -82; lon < -70; lon += 0.02)
+                    {
+                        geo.FromGeo(lat, lon, out double x, out double z);
+                        cliff = Math.Max(cliff, Math.Abs(m.MonthCover(x - 0.5, z, MonthHours(3, 6)) - m.MonthCover(x + 0.5, z, MonthHours(3, 6))));
+                    }
+                Console.WriteLine($"  {tag}: off Peru in July, the month's cover's largest step one block apart: {cliff:0.000}");
+                Check(now ? cliff < 0.05 : cliff > 0.3, $"EA-0114 {tag}: {(now ? "no" : "a")} cliff in the deck along Peru's coast");
+
+                // upwelling coasts keep their deck; winter shelf seas beside cold continents (rules 6's ColdWater reads their cold
+                // land air as upwelling) get none from rules 10: it needs the sea cold in the local midsummer too
+                if (now)
+                {
+                    var m9 = Model(9);
+                    foreach (var (name, lat, lon, upwelling) in new[] { ("Lima", -12.05, -77.0, true), ("Walvis Bay", -22.95, 14.5, true),
+                        ("San Francisco", 37.77, -122.42, true), ("New York", 40.7, -74.0, false), ("Boston", 42.36, -71.06, false), ("Qingdao", 36.07, 120.38, false) })
+                    {
+                        geo.FromGeo(lat, lon, out double x, out double z);
+                        double j9 = m9.MonthCover(x, z, MonthHours(3, 0)), j = m.MonthCover(x, z, MonthHours(3, 0));
+                        double u9 = m9.MonthCover(x, z, MonthHours(3, 6)), u = m.MonthCover(x, z, MonthHours(3, 6));
+                        Console.WriteLine($"  {name}: the month's cover in January {j9:P0} -> {j:P0}, in July {u9:P0} -> {u:P0} (rules 9 -> 10)");
+                        // (each of the three has its deck's peak in July)
+                        if (upwelling) Check(u >= 0.45 && u > u9 + 0.1, $"rules 10: {name} keeps its cold-sea deck (July, reaching the coast)");
+                        else Check(j <= j9 + 0.01, $"rules 10: no winter deck at {name} in January from its cold shelf sea");
+                    }
+                }
+
+                // EA-0297: at 80° the rain fields move east as fast (degrees an hour) as the storms that carry them
+                double itcz = data.Weather.ItczLat(20, 0.5);
+                foreach (double lat in new[] { 80.0, -80.0 })
+                {
+                    m.SteeringBlocks(lat, itcz, out double vx, out _);
+                    WeatherModel.SteeringKmh(lat, itcz, m.Settings.SmoothEquator, out double east, out _);
+                    double rainDeg = vx / geo.BlocksPerDegreeX, stormDeg = east / (111.32 * Math.Max(0.1, PortableMath.Cos(lat * Math.PI / 180)));
+                    Console.WriteLine($"  {tag}: at {lat:0}° the rain fields move {rainDeg:0.000}°/h east, the storms {stormDeg:0.000}°/h");
+                    Check(now ? Math.Abs(rainDeg / stormDeg - 1) < 1e-9 : rainDeg / stormDeg < 0.8, $"EA-0297 {tag}: at {lat:0}° the rain fields {(now ? "keep up with" : "lag")} the storms");
+                }
+            }
         }
     }
 }

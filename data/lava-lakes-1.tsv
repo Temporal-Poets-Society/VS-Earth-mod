@@ -1,0 +1,13 @@
+# The volcanoes with persistent lava lakes in the historical record (Earth's Geothermal.LavaLakes; decision 0057 part 2), by hand.
+# Lake and crater radius and crater depth in metres; the vent is searched for within search_m of the GVP's place, or of lat/lon where
+# the lake is elsewhere (NaN: at the GVP's place). Kilauea's lake is Halemaumau, in the southwest of its caldera; Ambrym's is Marum.
+# Written by tests/VolcanoTests --write-catalogues from the compiled-in array of Earth 2baaa2dc (SU-0013 step Vo, docs/architecture/target.md 16.4).
+number	name	lat	lon	radius_m	crater_radius_m	crater_depth_m	search_m
+221080	Erta Ale	NaN	NaN	50	150	80	600
+223030	Nyiragongo	NaN	NaN	120	600	250	1000
+332010	Kilauea	19.4069	-155.2834	150	450	85	200
+390020	Erebus	NaN	NaN	20	125	100	800
+344100	Masaya	NaN	NaN	25	250	150	200
+357120	Villarrica	NaN	NaN	15	100	120	800
+257040	Ambrym	NaN	NaN	30	400	250	1500
+223020	Nyamulagira	NaN	NaN	50	500	150	1200

@@ -1,0 +1,101 @@
+# SU-0013 plan 7.1: the paths that make up the ruler. A commit that touches any of them must touch only these paths
+# (alone in its commit) and carry a signed trailer line "Ruler-change: <who>: <why>"; tools/Test-ProtectedPaths.ps1
+# fails a merge otherwise. Patterns are git pathspec globs relative to the repository root (one per line, # comments).
+# The list itself is read from the ruler commit, never from the candidate.
+
+# the ruler: level A and B code, the probe mod, its matrix and tolerances
+tests/Ruler/**
+# the stable probe interface (only its wiring may change, alone in its commit), and the one model builder it builds with
+src/Probing/**
+src/Root/EarthModelBuilder.cs
+# what compiles them into EarthMap.dll (the files it includes, the embedded resources, the packer it runs), and every file
+# MSBuild would read into that build on its own (a Directory.Build file anywhere in the tree)
+EarthMap.csproj
+tools/package-earth.py
+# every file MSBuild, the SDK or the compiler reads on its own, at any folder level (gate 1 round 3, Codex: a committed
+# EarthMap.csproj.user is imported after the project); Invoke-Ruler also refuses any of them that is not the ruler's
+Directory.Build.*
+**/Directory.Build.*
+Directory.Packages.props
+**/Directory.Packages.props
+Directory.Solution.*
+**/Directory.Solution.*
+*.csproj.user
+**/*.csproj.user
+global.json
+**/global.json
+NuGet.config
+**/NuGet.config
+*.rsp
+**/*.rsp
+.editorconfig
+**/.editorconfig
+.globalconfig
+**/.globalconfig
+# the tools that build, run and compare
+tools/Invoke-Ruler.ps1
+tools/Test-ProtectedPaths.ps1
+tools/Ruler-StoreManifest.ps1
+tools/Ruler-Coverage.ps1
+tools/Ruler-Timing.ps1
+tools/Compare-BaseBranch.ps1
+tools/Start-HeadlessEarth.ps1
+tools/run_selftest.sh
+tools/FixtureCompare/**
+# reference outputs, wherever they live
+tests/SavedWorldDigestTests/worlds/**
+# (fix window T2, EA-0306) the saved-world digest's check of its fixtures against their pinned keys: a branch could weaken it
+tests/SavedWorldDigestTests/**
+tests/RealWorlds/base-values.json
+tests/RealWorlds/FixtureValues.cs
+tests/RealWorlds/RealWorlds.cs
+tests/EarthWorldOptionsTests/new-world-params.txt
+tests/EarthWorldOptionsTests/worlds-before-2/**
+tests/HandlerOrderProbe/**
+tests/DepGraphTests/ratchet.json
+# (SU-0013 weather pilot, G4: Fable finding 11) the structure rulers of D78 point 7, enforced here too: the layer check's
+# tool and tests (code and fixture, beside the ratchet above), the start-order reader, and the wall's game-free compile
+tests/DepGraphTests/**
+tools/DepGraph/**
+tools/ModSystemOrder/**
+tests/Earth.Core.Tests.Common/Earth.Core.Tests.Common.csproj
+tests/WeatherContractTests/**
+# (SU-0013 weather pilot, gate 1 Fable W5) the weather's own tests and the role's consumer probe: they run on the candidate's
+# tree in Run-All, so a branch could weaken them; the weather ruler itself is tests/Ruler/Weather.cs (-Level Weather)
+tests/WeatherTests/**
+tools/weatherprobe/**
+# (SU-0013 step R) the roads' own tests and the road probe: they run on the candidate's tree, so a branch could weaken
+# them; the roads ruler itself is tests/Ruler/Roads.cs
+tests/RoadsTests/**
+tools/RoadProbe/**
+# Run-All's project table (the whole script: the table and how each row is run)
+tests/Run-All.ps1
+# (SU-0013 B1, R1) the handler-order compare: target.md 14.13, Fable C3 and N2, Codex 3
+tools/HandlerOrderCompare/**
+# (SU-0013 B1, R2) same-process reload: the checker, its planted tests and the bench sequence (target.md 14.13, Codex 3)
+tools/Test-SameProcessReload.ps1
+tools/Test-SameProcessReload.Tests.ps1
+tools/Start-ReloadBench.ps1
+# (SU-0013 B1, after Codex's G4 review) the bench sequence's planted test, run by Run-All
+tools/Start-ReloadBench.Tests.ps1
+# (SU-0013 step B1) the composition tests guard the root's hand-off order, the binders' tables and the forwarders (Fable G4 B1
+# condition 9); added after the merge because on the branch the rule would apply to B1-4 and B1-5, which created them
+tests/CompositionTests/**
+# (SU-0013 step Vo, target.md 16.5 V1-T0) the volcano tests pin the catalogues, the plans digest and the init rule from
+# the base arrays, and write the data files: they measure Vo, so Vo may not change them unsigned
+tests/VolcanoTests/**
+# (SU-0013 step Vo, target.md 16.5 V2-R0a) the planted test of Invoke-Ruler's pinned allowances for new data files (Vo's,
+# then P-D's four, target.md 18.12 item 7)
+tools/Invoke-Ruler.Tests.ps1
+# (SU-0013 B2-Probe) the self-test, a test mod of its own, and the tests of the start-order tool
+tests/SelfTestProbe/**
+tests/SelfTestPlacesTests/**
+tests/ModSystemOrderTests/**
+# (SU-0013 P-D, target.md 18.8) the four data tables' load, initialisation and publication tests pin the base's tables
+tests/DataTablesTests/**
+# SU-0013 V-R-Trees: exact bridge identity, its patch-order plants, and the ICurrent test implementer.
+tools/Test-PatchOrder.ps1
+tools/Test-PatchOrder.Tests.ps1
+tests/PatchVanillaTests/**
+# (1.23 port P3a) the game-version check the protected test projects import into their builds
+tests/GameVersion/**
