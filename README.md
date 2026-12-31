@@ -1,6 +1,6 @@
-# Earth 2.2.1 — Vintage Story 1.22
+# Earth 2.2.2 — Vintage Story 1.22
 
-**2.2.1 (December 2026).** Earth 2.0 is one mod and makes new worlds. Worlds from older Earth versions (0.x, 1.x
+**2.2.2.** Earth 2.0 is one mod and makes new worlds. Worlds from older Earth versions (0.x, 1.x
 and the 2.0.0 release candidates) are not supported: start a new world. From 2.0.0 on, saves are kept working. 2.2.0
 gives new worlds lakes and rivers on GLO-90's own grid, rivers that end at the sea, streams at 1:25 and 1:10,
 River width and Smallest stream on the Earth tab, lakes at their real depths and the lakes of 1318 (Texcoco, the Aral
@@ -8,7 +8,8 @@ at its 14th-century low, the Salton Sea dry), soil from the real soil map (reali
 rock layers and ores below the real ground and a finer map for regional rock, brings fish to lakes and rivers above
 sea level in every world, takes ground columns and Earth's ore maps off the world screen, and stops a new world that
 can't have a data file it needs instead of making it without. 2.2.1 turns the game's windmills by their own
-reading of Earth's wind, with a setting for the wind that turns them at full speed. Every version's changes are in
+reading of Earth's wind, with a setting for the wind that turns them at full speed; 2.2.2
+lets fish bite in rivers. Every version's changes are in
 [CHANGELOG.md](CHANGELOG.md).
 
 Earth generates the real Earth in new worlds of its play styles: land and sea floor from real elevation (Copernicus

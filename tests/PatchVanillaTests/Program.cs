@@ -385,6 +385,8 @@ static partial class Checks
         RunTerrainPass();
         // windmills' own reading of Earth's wind, only the rotor patched (WindmillChecks.cs, EA-0428)
         RunWindmills();
+        // the game's rod in river water: its fish may be in the blocks Earth's rivers are made of (RiverFishingChecks.cs, HY-0075)
+        RunRiverFishing(Environment.GetCommandLineArgs().Skip(1).FirstOrDefault() ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../..")));
 
         Console.WriteLine($"PatchVanilla checks: {checks} passed ({Enum.GetValues<Feature>().Length} features in {Tables} tables).");
     }

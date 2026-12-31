@@ -2,6 +2,14 @@
 
 What each version changed. What the current version needs and does is in [README.md](README.md).
 
+## 2.2.2 (for game 1.22)
+
+Only fishing changes; worlds, terrain and saves are as in 2.2.1, and the dependencies are the same.
+- **Fish bite in rivers** (HY-0075, also for worlds you already play): a rod caught nothing in flowing water unless a living
+  fish happened to swim onto the hook, because Earth's list of river water was written in a way the game does not read. A
+  river now gives its fish as a lake does, and the line holds the float: before, the current carried it off and the line
+  snapped after 14 to 22 seconds.
+
 ## 2.2.1 (December 2026, for game 1.22)
 
 Only windmills change; worlds, terrain and saves are as in 2.2.0, and the dependencies are the same.

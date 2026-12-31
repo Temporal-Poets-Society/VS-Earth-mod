@@ -1,0 +1,8 @@
+[
+  {
+    "op": "add",
+    "file": "game:entities/nonliving/bobber.json",
+    "path": "/server/behaviors/-",
+    "value": { "code": "EarthLineHoldsFloat" }
+  }
+]
