@@ -52,6 +52,30 @@ static partial class Checks
         double x = 0, z = 0;
         LineHoldsFloat.Hold(.5, .5, ref x, ref z);
         Check(x == 0 && z == 0, "HY-0075: near where it fell the float is left alone");
+        BaitLists();
+    }
+
+    /// <summary>HY-0075: another mod's fish without baitTags made the game's choice of a fish fail on every tick, in all water.</summary>
+    static void BaitLists()
+    {
+        EntityProperties Animal(string code, string attributes, SpawnConditions spawn) => new()
+        {
+            Code = new AssetLocation("test", code),
+            Attributes = attributes == null ? null : JsonObject.FromJson(attributes),
+            Server = new EntityServerProperties(Array.Empty<JsonObject>(), null) { SpawnConditions = spawn },
+        };
+        SpawnConditions Mapped() => new() { Runtime = new RuntimeSpawnConditions { MapCode = "fish1" } };
+        var types = new[]
+        {
+            Animal("untagged", "{ \"note\": 1 }", Mapped()), Animal("bare", null, Mapped()), Animal("word", "{ \"baitTags\": \"bait-worm\" }", new SpawnConditions { Climate = new ClimateSpawnCondition { MapCode = "fish2" } }),
+            Animal("tagged", "{ \"baitTags\": [\"bait-worm\"] }", Mapped()), Animal("wolf", "{}", new SpawnConditions { Runtime = new RuntimeSpawnConditions() }), Animal("trader", "{}", null),
+        };
+        var tagged = types[3].Attributes;
+        var completed = FishBaitLists.Complete(types).Select(c => c.Path).ToArray();
+        Check(completed.SequenceEqual(new[] { "untagged", "bare", "word" }), "HY-0075: the animals the game asks for baits and that name none get a list: " + string.Join(", ", completed));
+        Check(types.Take(3).All(t => t.Attributes["baitTags"].AsArray<string>() is { Length: 0 }) && types[0].Attributes["note"].AsInt() == 1, "HY-0075: the list is empty, and what else the animal says stays");
+        Check(types[3].Attributes == tagged && !types[4].Attributes["baitTags"].Exists && !types[5].Attributes["baitTags"].Exists, "HY-0075: fish with baits and animals the game does not ask stay as they are");
+        Check(FishBaitLists.Complete(types).Count == 0, "HY-0075: a second time there is nothing to do");
     }
 
     /// <summary>How far a float gets in a minute of a current along both axes, by EntityBehaviorPassivePhysics' numbers for water (drag, then the push, then

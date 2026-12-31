@@ -2,7 +2,16 @@
 
 What each version changed. What the current version needs and does is in [README.md](README.md).
 
-## 2.2.2 (for game 1.22)
+## 2.2.3 (31 December 2026, for game 1.22)
+
+Only fishing changes; worlds, terrain and saves are as in 2.2.2, and the dependencies are the same.
+- **Fish bite again beside other mods' water animals** (HY-0075, also for worlds you already play): some mods add animals that live
+  where the game's fish do but name no baits, such as the serpents of Sabersnout Leviathan. Game 1.22 then failed each time it chose
+  what bites, so in such places nothing was ever caught, in rivers, lakes and the sea, with any rod, and the server log filled with
+  "Exception while ticking entity ... EntityBobber". Those animals now simply take no bait, and the fish bite. The server log names
+  them ("Fishing: ... name no baits").
+
+## 2.2.2 (31 December 2026, for game 1.22)
 
 Only fishing changes; worlds, terrain and saves are as in 2.2.1, and the dependencies are the same.
 - **Fish bite in rivers** (HY-0075, also for worlds you already play): a rod caught nothing in flowing water unless a living
