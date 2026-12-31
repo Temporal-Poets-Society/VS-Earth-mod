@@ -86,8 +86,15 @@ namespace EarthMap
                         ?? throw new Exception("WeatherSystemBase.Event_OnGetWindSpeed not found"), prefix: new HarmonyMethod(typeof(EarthWeather), nameof(VanillaWindHandlerPrefix)));
                     WindHandlerPatched = true;
                 });
-                Try("wind sound and weather regions", () => harmony.Patch(AccessTools.Method(typeof(WeatherSimulationRegion), nameof(WeatherSimulationRegion.GetWindSpeed))
-                    ?? throw new Exception("GetWindSpeed not found"), postfix: new HarmonyMethod(typeof(EarthWeather), nameof(RegionWindPostfix))));
+                Try("wind sound and weather regions", () =>
+                {
+                    harmony.Patch(AccessTools.Method(typeof(WeatherSimulationRegion), nameof(WeatherSimulationRegion.GetWindSpeed))
+                        ?? throw new Exception("GetWindSpeed not found"), postfix: new HarmonyMethod(typeof(EarthWeather), nameof(RegionWindPostfix)));
+                    RegionWindPatched = true;
+                });
+                // (EA-0428) windmills turn by their own reading of Earth's wind; no other reader of the wind changes
+                Try("windmills' own wind", () => harmony.Patch(AccessTools.Method(typeof(Vintagestory.GameContent.Mechanics.BEBehaviorWindmillRotor), "CheckWindSpeed", new[] { typeof(float) })
+                    ?? throw new Exception("BEBehaviorWindmillRotor.CheckWindSpeed not found"), postfix: new HarmonyMethod(typeof(EarthWeather), nameof(WindmillRotorPostfix))));
                 // (rain, snow and hail blow with the wind without a patch since the wind became a vector, 7 November 2026:
                 // vanilla's weather particles take X and Z of GetWindSpeedAt as a velocity; Earth's old transpiler, which turned
                 // an X-only strength to Earth's direction, would now turn it twice)
@@ -134,6 +141,7 @@ namespace EarthMap
                 Active.Clear();
                 RainPatched = false;
                 WindHandlerPatched = false;
+                RegionWindPatched = false;
                 cloudFields.Clear();
             }
         }

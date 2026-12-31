@@ -2,6 +2,16 @@
 
 What each version changed. What the current version needs and does is in [README.md](README.md).
 
+## 2.2.1 (December 2026, for game 1.22)
+
+Only windmills change; worlds, terrain and saves are as in 2.2.0, and the dependencies are the same.
+- **Windmills turn** (EA-0428): the game's windmills are made for its own stronger wind, so in Earth's real wind they
+  needed a gale for full speed and stood nearly still most days. They now get their own reading of Earth's wind: by
+  default a real 7 m/s at the sails (an open coast or ridge) gives full speed, and a calm day still turns them slowly. The
+  wind for full speed is a new setting on the Earth tab (Weather · Windmills: wind for full speed: 3, 5, 7 or 10 m/s,
+  or Real wind), also for worlds you already play (Modify world, or `/worldconfig earthWindmillWind`). Only windmills
+  change; the weather, waves, trees and everything else keep the real wind.
+
 ## 2.2.0 (21 November 2026)
 
 New worlds get their lakes and rivers on GLO-90's own grid, streams at 1:25 and 1:10, lakes at their real depths and

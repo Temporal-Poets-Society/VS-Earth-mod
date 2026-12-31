@@ -1,13 +1,14 @@
-# Earth 2.2.0 — Vintage Story 1.22
+# Earth 2.2.1 — Vintage Story 1.22
 
-**2.2.0 (21 November 2026).** Earth 2.0 is one mod and makes new worlds. Worlds from older Earth versions (0.x, 1.x
-and the 2.0.0 release candidates) are not supported: start a new world. From 2.0.0 on, saves are kept working. This
-release gives new worlds lakes and rivers on GLO-90's own grid, rivers that end at the sea, streams at 1:25 and 1:10,
+**2.2.1 (December 2026).** Earth 2.0 is one mod and makes new worlds. Worlds from older Earth versions (0.x, 1.x
+and the 2.0.0 release candidates) are not supported: start a new world. From 2.0.0 on, saves are kept working. 2.2.0
+gives new worlds lakes and rivers on GLO-90's own grid, rivers that end at the sea, streams at 1:25 and 1:10,
 River width and Smallest stream on the Earth tab, lakes at their real depths and the lakes of 1318 (Texcoco, the Aral
 at its 14th-century low, the Salton Sea dry), soil from the real soil map (realistic tiers by default), the game's
 rock layers and ores below the real ground and a finer map for regional rock, brings fish to lakes and rivers above
 sea level in every world, takes ground columns and Earth's ore maps off the world screen, and stops a new world that
-can't have a data file it needs instead of making it without. Every version's changes are in
+can't have a data file it needs instead of making it without. 2.2.1 turns the game's windmills by their own
+reading of Earth's wind, with a setting for the wind that turns them at full speed. Every version's changes are in
 [CHANGELOG.md](CHANGELOG.md).
 
 Earth generates the real Earth in new worlds of its play styles: land and sea floor from real elevation (Copernicus
@@ -302,6 +303,7 @@ Standard survival's preset plus Earth's defaults, with the Earth size, world hei
 | Include extinct animals | `earthIncludeExtinctAnimals` | off | used with 1318; also spawns species that died out before 1318 (mammoths, cave lions) from supported animal mods. Animals still alive in 1318 (aurochs, moa) spawn without it |
 | Chickens everywhere | `earthChickensEverywhere` | on | used with 1318: on lets wild chickens spawn wherever the climate suits them (every region but Antarctica); off keeps them where people kept them around 1318 |
 | Weather | `earthWeather` | earth | real-climate rain, storms, clouds and wind, or vanilla weather |
+| Windmills: wind for full speed (2.2.1) | `earthWindmillWind` | 7 | with Earth's weather: the real wind at the sails that turns a windmill at full speed, `3`, `5`, `7` or `10` m/s (weaker wind turns it slower in proportion), or `real` (the game reads Earth's wind as it is: full speed only in a gale, about 15 m/s). The only Earth-tab choice a running world may change (Modify world, or `/worldconfig earthWindmillWind`: the server's windmills follow at once, players' windmill info after they join again); nothing else that feels the wind changes |
 
 Not on the world screen, but read from a world configuration:
 

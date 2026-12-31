@@ -383,6 +383,8 @@ static partial class Checks
         RunColorMaps();
         // a chunk without Earth's terrain: the handoff and the refusal's names (TerrainPassChecks.cs, EA-0162)
         RunTerrainPass();
+        // windmills' own reading of Earth's wind, only the rotor patched (WindmillChecks.cs, EA-0428)
+        RunWindmills();
 
         Console.WriteLine($"PatchVanilla checks: {checks} passed ({Enum.GetValues<Feature>().Length} features in {Tables} tables).");
     }

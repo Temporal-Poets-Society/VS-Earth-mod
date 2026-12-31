@@ -306,7 +306,9 @@ foreach(var attr in doc.RootElement.GetProperty("worldConfigAttributes").Enumera
     string code=attr.GetProperty("code").GetString();
     Check(code.StartsWith("earth"),"Only Earth-owned keys");
     Check(!new[]{"earthTerrainDetail","earthAlpineEcology","earthRockExposure"}.Contains(code),"Test option still in menu");
-    Check(attr.GetProperty("onlyDuringWorldCreate").GetBoolean(),"Creation only");
+    // (EA-0428) the windmills' wind is read live by the weather, not frozen into the world's params: changeable on a running world
+    Check(attr.GetProperty("onlyDuringWorldCreate").GetBoolean()==(code!="earthWindmillWind"),
+        code+": creation only, except the windmills' wind, which a running world may change");
     Check(lang.RootElement.TryGetProperty("worldattribute-"+code+"-desc",out _),"Missing option description");
     if(attr.TryGetProperty("values",out var options))foreach(var option in options.EnumerateArray())
         Check(option.GetString()!="legacy" && lang.RootElement.TryGetProperty("worldconfig-"+code+"-"+option.GetString(),out _),"Missing/legacy menu value");
